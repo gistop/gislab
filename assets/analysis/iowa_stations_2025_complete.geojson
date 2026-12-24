@@ -1,0 +1,6148 @@
+{
+ "type": "FeatureCollection",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:OGC:1.3:CRS84"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.51917,
+     41.08623
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAAD0002",
+    "name": "CRESTON 8.3 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 700.5,
+    "annual_prcp_in": 27.58,
+    "elev_m": 385.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.28507,
+     43.40174
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAAL0005",
+    "name": "LANSING 4.1 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 709.2,
+    "annual_prcp_in": 27.92,
+    "elev_m": 341.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.4926,
+     43.1409
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAAL0006",
+    "name": "POSTVILLE 5.5 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 743.5,
+    "annual_prcp_in": 29.27,
+    "elev_m": 329.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.19841,
+     43.11454
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAAL0007",
+    "name": "HARPERS FERRY 6.4 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 694.9,
+    "annual_prcp_in": 27.36,
+    "elev_m": 324.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.01192,
+     40.68204
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAAP0009",
+    "name": "NUMA 1.7 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 898.7,
+    "annual_prcp_in": 35.38,
+    "elev_m": 319.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.0204,
+     40.885
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAAP0011",
+    "name": "MELROSE 6.8 SSE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 787.4,
+    "annual_prcp_in": 31.0,
+    "elev_m": 303.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.03609,
+     40.7183
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAAP0012",
+    "name": "JEROME 0.4 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 897.6,
+    "annual_prcp_in": 35.34,
+    "elev_m": 313.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.70663,
+     42.55206
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABC0009",
+    "name": "WINTHROP 5.6 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1009.1,
+    "annual_prcp_in": 39.73,
+    "elev_m": 343.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.341,
+     42.465
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABH0006",
+    "name": "WATERLOO 1.9 SSE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1019.0,
+    "annual_prcp_in": 40.12,
+    "elev_m": 278.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.44182,
+     42.50186
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABH0007",
+    "name": "CEDAR FALLS 1.4 SSE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 813.8,
+    "annual_prcp_in": 32.04,
+    "elev_m": 271.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.22527,
+     42.4307
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABH0017",
+    "name": "GILBERTVILLE 1.0 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 951.7,
+    "annual_prcp_in": 37.47,
+    "elev_m": 272.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.21993,
+     42.50495
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABH0026",
+    "name": "WATERLOO 6.7 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 919.7,
+    "annual_prcp_in": 36.21,
+    "elev_m": 280.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.24254,
+     42.37717
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABH0029",
+    "name": "LA PORTE CITY 5.1 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 893.1,
+    "annual_prcp_in": 35.16,
+    "elev_m": 256.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.01,
+     42.02
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABN0003",
+    "name": "OGDEN 1.6 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 982.0,
+    "annual_prcp_in": 38.66,
+    "elev_m": 328.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.8752,
+     41.94839
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABN0013",
+    "name": "MADRID 5.8 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 989.6,
+    "annual_prcp_in": 38.96,
+    "elev_m": 321.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.10643,
+     42.28677
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABT0011",
+    "name": "MOUNT AUBURN 2.2 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 844.0,
+    "annual_prcp_in": 33.23,
+    "elev_m": 261.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.83676,
+     41.96223
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABT0012",
+    "name": "FAIRFAX 4.0 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 770.1,
+    "annual_prcp_in": 30.32,
+    "elev_m": 268.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.87009,
+     42.05091
+    ]
+   },
+   "properties": {
+    "station_id": "US1IABT0016",
+    "name": "SHELLSBURG 2.9 S",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 717.5,
+    "annual_prcp_in": 28.25,
+    "elev_m": 259.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.04546,
+     41.83052
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACD0010",
+    "name": "CLARENCE 3.9 S",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 737.9,
+    "annual_prcp_in": 29.05,
+    "elev_m": 287.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.42871,
+     42.16548
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACF0002",
+    "name": "SCHLESWIG 0.4 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 811.5,
+    "annual_prcp_in": 31.95,
+    "elev_m": 451.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.80864,
+     42.46637
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACH0007",
+    "name": "LYTTON 4.0 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 764.3,
+    "annual_prcp_in": 30.09,
+    "elev_m": 377.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.94959,
+     41.04831
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACL0003",
+    "name": "MURRAY 0.5 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 761.0,
+    "annual_prcp_in": 29.96,
+    "elev_m": 371.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.98046,
+     41.04128
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACL0004",
+    "name": "MURRAY 1.7 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 731.0,
+    "annual_prcp_in": 28.78,
+    "elev_m": 369.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.78269,
+     41.02778
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACL0011",
+    "name": "OSCEOLA 0.5 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 772.9,
+    "annual_prcp_in": 30.43,
+    "elev_m": 350.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.72746,
+     41.84364
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACN0002",
+    "name": "CALAMUS 2.0 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 895.1,
+    "annual_prcp_in": 35.24,
+    "elev_m": 218.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.27506,
+     41.80008
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACN0005",
+    "name": "CAMANCHE 1.2 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 764.5,
+    "annual_prcp_in": 30.1,
+    "elev_m": 181.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.49841,
+     41.97619
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACN0017",
+    "name": "CHARLOTTE 1.9 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 817.4,
+    "annual_prcp_in": 32.18,
+    "elev_m": 247.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.45683,
+     41.86034
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACN0020",
+    "name": "DE WITT 5.4 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 748.5,
+    "annual_prcp_in": 29.47,
+    "elev_m": 206.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.18641,
+     41.85687
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACN0025",
+    "name": "CLINTON 1.3 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 784.4,
+    "annual_prcp_in": 30.88,
+    "elev_m": 181.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.06076,
+     41.90779
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACR0007",
+    "name": "MANNING 0.2 ESE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 837.7,
+    "annual_prcp_in": 32.98,
+    "elev_m": 411.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.96502,
+     41.49434
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACS0005",
+    "name": "ATLANTIC 7.1 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 796.8,
+    "annual_prcp_in": 31.37,
+    "elev_m": 410.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.52332,
+     42.81136
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACT0008",
+    "name": "ELKADER 6.8 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 913.1,
+    "annual_prcp_in": 35.95,
+    "elev_m": 253.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.28983,
+     43.06986
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACT0009",
+    "name": "MCGREGOR 6.4 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 740.4,
+    "annual_prcp_in": 29.15,
+    "elev_m": 339.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.32037,
+     43.05535
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACW0002",
+    "name": "NEW HAMPTON 0.4 SW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1073.9,
+    "annual_prcp_in": 42.28,
+    "elev_m": 350.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.31595,
+     43.06428
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACW0003",
+    "name": "NEW HAMPTON 0.3 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 990.1,
+    "annual_prcp_in": 38.98,
+    "elev_m": 353.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.1984,
+     42.9599
+    ]
+   },
+   "properties": {
+    "station_id": "US1IACW0005",
+    "name": "FREDERICKSBURG 0.3 S",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 861.3,
+    "annual_prcp_in": 33.91,
+    "elev_m": 333.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.7156,
+     42.5107
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADB0027",
+    "name": "DUBUQUE 1.4 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 867.9,
+    "annual_prcp_in": 34.17,
+    "elev_m": 273.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.56267,
+     42.40516
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADB0031",
+    "name": "BELLEVUE 12.2 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 909.3,
+    "annual_prcp_in": 35.8,
+    "elev_m": 327.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.97581,
+     40.88761
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADC0005",
+    "name": "GRAND RIVER 4.8 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 813.6,
+    "annual_prcp_in": 32.03,
+    "elev_m": 307.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.93477,
+     40.88199
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADC0007",
+    "name": "GRAND RIVER 4.6 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 782.1,
+    "annual_prcp_in": 30.79,
+    "elev_m": 345.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.59685,
+     40.58532
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADC0008",
+    "name": "LINEVILLE 3.8 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 829.1,
+    "annual_prcp_in": 32.64,
+    "elev_m": 311.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.67459,
+     40.7305
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADC0009",
+    "name": "LEON 4.2 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 834.6,
+    "annual_prcp_in": 32.86,
+    "elev_m": 324.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.30795,
+     43.40305
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADK0003",
+    "name": "LAKE PARK 3.2 SSE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 676.9,
+    "annual_prcp_in": 26.65,
+    "elev_m": 438.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.1442,
+     43.31391
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADK0012",
+    "name": "MILFORD 1.0 SSE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 740.2,
+    "annual_prcp_in": 29.14,
+    "elev_m": 431.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.90831,
+     41.7032
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADL0026",
+    "name": "DALLAS CENTER 4.1 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 893.8,
+    "annual_prcp_in": 35.19,
+    "elev_m": 313.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.95535,
+     41.68151
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADL0031",
+    "name": "DALLAS CENTER 1.5 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 969.0,
+    "annual_prcp_in": 38.15,
+    "elev_m": 324.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.01858,
+     41.60681
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADL0034",
+    "name": "ADEL 0.6 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 974.1,
+    "annual_prcp_in": 38.35,
+    "elev_m": 302.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.83369,
+     41.82819
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADL0041",
+    "name": "MADRID 3.3 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 891.0,
+    "annual_prcp_in": 35.08,
+    "elev_m": 287.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.1897,
+     40.72962
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADM0007",
+    "name": "BURLINGTON 6.5 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 856.0,
+    "annual_prcp_in": 33.7,
+    "elev_m": 169.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.3527,
+     41.01086
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADM0015",
+    "name": "YARMOUTH 1.9 SW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 811.5,
+    "annual_prcp_in": 31.95,
+    "elev_m": 229.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.36855,
+     40.85995
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADM0018",
+    "name": "DANVILLE 2.9 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 784.4,
+    "annual_prcp_in": 30.88,
+    "elev_m": 217.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.61552,
+     40.70488
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0002",
+    "name": "MOULTON 3.6 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 805.4,
+    "annual_prcp_in": 31.71,
+    "elev_m": 295.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.4543,
+     40.62617
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0003",
+    "name": "BLOOMFIELD 8.6 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 799.3,
+    "annual_prcp_in": 31.47,
+    "elev_m": 276.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.4885,
+     40.77675
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0007",
+    "name": "BLOOMFIELD 4.2 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 872.5,
+    "annual_prcp_in": 34.35,
+    "elev_m": 265.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.29492,
+     40.73552
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0008",
+    "name": "BLOOMFIELD 6.5 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 726.7,
+    "annual_prcp_in": 28.61,
+    "elev_m": 242.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.44063,
+     40.68872
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0009",
+    "name": "BLOOMFIELD 4.3 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 755.6,
+    "annual_prcp_in": 29.75,
+    "elev_m": 264.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.34319,
+     40.85602
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0010",
+    "name": "BLOOMFIELD 8.4 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 825.2,
+    "annual_prcp_in": 32.49,
+    "elev_m": 244.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.20566,
+     40.61023
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0011",
+    "name": "MILTON 4.8 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 881.6,
+    "annual_prcp_in": 34.71,
+    "elev_m": 246.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.55313,
+     40.8897
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0013",
+    "name": "DRAKESVILLE 7.4 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 622.0,
+    "annual_prcp_in": 24.49,
+    "elev_m": 268.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.5589,
+     40.83248
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADV0014",
+    "name": "DRAKESVILLE 4.7 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 814.6,
+    "annual_prcp_in": 32.07,
+    "elev_m": 233.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.34103,
+     42.30418
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADW0006",
+    "name": "HOPKINTON 5.4 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 931.9,
+    "annual_prcp_in": 36.69,
+    "elev_m": 289.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.53201,
+     42.59629
+    ]
+   },
+   "properties": {
+    "station_id": "US1IADW0010",
+    "name": "DUNDEE 1.4 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 887.2,
+    "annual_prcp_in": 34.93,
+    "elev_m": 310.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.02712,
+     43.00869
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAFY0003",
+    "name": "WAUCOMA 3.2 S",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 897.4,
+    "annual_prcp_in": 35.33,
+    "elev_m": 313.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.37493,
+     42.01948
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAGN0008",
+    "name": "JEFFERSON 0.1 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 799.6,
+    "annual_prcp_in": 31.48,
+    "elev_m": 324.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.3093,
+     41.79913
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAGT0001",
+    "name": "JAMAICA 3.2 S",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1026.7,
+    "annual_prcp_in": 40.42,
+    "elev_m": 321.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.07819,
+     42.36515
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAHD0005",
+    "name": "ELDORA 1.2 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 987.0,
+    "annual_prcp_in": 38.86,
+    "elev_m": 297.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.8242,
+     42.45298
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAHM0004",
+    "name": "WEBSTER CITY 0.8 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1067.8,
+    "annual_prcp_in": 42.04,
+    "elev_m": 334.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.57222,
+     41.54948
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAHR0004",
+    "name": "PERSIA 2.0 S",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 876.0,
+    "annual_prcp_in": 34.49,
+    "elev_m": 363.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.80578,
+     41.65
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAHR0016",
+    "name": "LOGAN 0.8 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 985.0,
+    "annual_prcp_in": 38.78,
+    "elev_m": 368.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.5629,
+     40.84213
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAHY0005",
+    "name": "SALEM 3.1 ESE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 831.1,
+    "annual_prcp_in": 32.72,
+    "elev_m": 213.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.08475,
+     41.76208
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAIA0002",
+    "name": "MARENGO 2.6 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 778.0,
+    "annual_prcp_in": 30.63,
+    "elev_m": 246.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.96503,
+     41.8074
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAIA0006",
+    "name": "AMANA 4.7 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 711.2,
+    "annual_prcp_in": 28.0,
+    "elev_m": 233.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.00542,
+     41.58239
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAIA0013",
+    "name": "PARNELL 0.1 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 766.8,
+    "annual_prcp_in": 30.19,
+    "elev_m": 264.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.01537,
+     41.66051
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAIA0021",
+    "name": "WILLIAMSBURG 0.6 SW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 939.3,
+    "annual_prcp_in": 36.98,
+    "elev_m": 256.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.36285,
+     42.28304
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAID0004",
+    "name": "ARTHUR 3.7 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 873.8,
+    "annual_prcp_in": 34.4,
+    "elev_m": 452.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.91067,
+     41.07731
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJF0012",
+    "name": "FAIRFIELD 5.7 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 791.5,
+    "annual_prcp_in": 31.16,
+    "elev_m": 231.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.9577,
+     41.0
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJF0014",
+    "name": "FAIRFIELD 0.7 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 742.2,
+    "annual_prcp_in": 29.22,
+    "elev_m": 230.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.48908,
+     41.80398
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0001",
+    "name": "SOLON 0.3 ESE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 696.2,
+    "annual_prcp_in": 27.41,
+    "elev_m": 245.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.60297,
+     41.67017
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0020",
+    "name": "CORALVILLE 1.4 S",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 670.1,
+    "annual_prcp_in": 26.38,
+    "elev_m": 237.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.58,
+     41.68066
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0022",
+    "name": "CORALVILLE 1.3 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 720.3,
+    "annual_prcp_in": 28.36,
+    "elev_m": 227.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.61515,
+     41.73183
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0027",
+    "name": "NORTH LIBERTY 0.7 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 726.7,
+    "annual_prcp_in": 28.61,
+    "elev_m": 239.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.50136,
+     41.80655
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0037",
+    "name": "SOLON 0.4 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 696.0,
+    "annual_prcp_in": 27.4,
+    "elev_m": 228.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.37076,
+     41.64161
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0038",
+    "name": "WEST BRANCH 2.3 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 629.4,
+    "annual_prcp_in": 24.78,
+    "elev_m": 232.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.52364,
+     41.66933
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0039",
+    "name": "IOWA CITY 1.0 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 708.7,
+    "annual_prcp_in": 27.9,
+    "elev_m": null,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.48357,
+     41.66544
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0041",
+    "name": "IOWA CITY 2.7 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 674.6,
+    "annual_prcp_in": 26.56,
+    "elev_m": 242.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.65878,
+     41.81717
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0049",
+    "name": "SWISHER 2.6 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 669.8,
+    "annual_prcp_in": 26.37,
+    "elev_m": 232.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.54823,
+     41.64907
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0052",
+    "name": "IOWA CITY 0.9 SW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 609.3,
+    "annual_prcp_in": 23.99,
+    "elev_m": 214.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.49077,
+     41.65337
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0054",
+    "name": "IOWA CITY 2.3 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 774.7,
+    "annual_prcp_in": 30.5,
+    "elev_m": 218.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.55719,
+     41.65218
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0057",
+    "name": "IOWA CITY 1.2 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 588.8,
+    "annual_prcp_in": 23.18,
+    "elev_m": 233.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.52957,
+     41.67862
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0058",
+    "name": "IOWA CITY 1.4 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 706.1,
+    "annual_prcp_in": 27.8,
+    "elev_m": 233.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.57181,
+     41.65111
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0061",
+    "name": "IOWA CITY 2.0 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 666.2,
+    "annual_prcp_in": 26.23,
+    "elev_m": 214.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.52145,
+     41.65964
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJH0062",
+    "name": "IOWA CITY 0.7 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 531.1,
+    "annual_prcp_in": 20.91,
+    "elev_m": 218.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.14046,
+     42.11303
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJN0010",
+    "name": "CENTER JUNCTION 2.6 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 747.8,
+    "annual_prcp_in": 29.44,
+    "elev_m": 296.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.27003,
+     42.10564
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJN0016",
+    "name": "ANAMOSA 0.6 ESE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 762.5,
+    "annual_prcp_in": 30.02,
+    "elev_m": 249.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.84047,
+     41.57689
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAJS0010",
+    "name": "SULLY 0.3 ESE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1018.5,
+    "annual_prcp_in": 40.1,
+    "elev_m": 276.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.24993,
+     41.26277
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAKK0007",
+    "name": "HAYESVILLE 0.2 SW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 762.5,
+    "annual_prcp_in": 30.02,
+    "elev_m": 244.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.22739,
+     43.20552
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAKS0005",
+    "name": "BURT 0.5 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1002.3,
+    "annual_prcp_in": 39.46,
+    "elev_m": 362.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.37528,
+     43.41729
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAKS0006",
+    "name": "SWEA CITY 4.0 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 828.3,
+    "annual_prcp_in": 32.61,
+    "elev_m": 367.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.2564,
+     41.0924
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALC0010",
+    "name": "WILLIAMSON 0.3 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 724.7,
+    "annual_prcp_in": 28.53,
+    "elev_m": 312.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.56228,
+     40.78449
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALE0011",
+    "name": "WEST POINT 7.5 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 813.8,
+    "annual_prcp_in": 32.04,
+    "elev_m": 197.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.40583,
+     40.72216
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALE0019",
+    "name": "WEST POINT 2.4 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 704.8,
+    "annual_prcp_in": 27.75,
+    "elev_m": 221.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.37719,
+     40.6827
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALE0020",
+    "name": "FORT MADISON 4.5 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 910.3,
+    "annual_prcp_in": 35.84,
+    "elev_m": 216.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.58073,
+     41.87051
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0003",
+    "name": "ELY 0.5 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 735.6,
+    "annual_prcp_in": 28.96,
+    "elev_m": 231.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.6543,
+     42.1983
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0007",
+    "name": "CENTRAL CITY 6.7 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 801.9,
+    "annual_prcp_in": 31.57,
+    "elev_m": 287.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.6072,
+     42.05523
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0027",
+    "name": "MARION 1.7 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 789.4,
+    "annual_prcp_in": 31.08,
+    "elev_m": 263.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.6326,
+     42.0007
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0031",
+    "name": "CEDAR RAPIDS 2.7 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 829.8,
+    "annual_prcp_in": 32.67,
+    "elev_m": 257.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.69971,
+     41.9931
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0049",
+    "name": "CEDAR RAPIDS 2.1 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 863.3,
+    "annual_prcp_in": 33.99,
+    "elev_m": 265.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.66042,
+     42.0696
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0053",
+    "name": "ROBINS 0.8 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 892.6,
+    "annual_prcp_in": 35.14,
+    "elev_m": 260.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.59235,
+     42.04044
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0059",
+    "name": "MARION 0.4 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 865.4,
+    "annual_prcp_in": 34.07,
+    "elev_m": 247.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.6535,
+     42.0559
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0062",
+    "name": "CEDAR RAPIDS 5.8 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 855.7,
+    "annual_prcp_in": 33.69,
+    "elev_m": 258.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.57771,
+     42.04306
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0063",
+    "name": "MARION 0.9 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 835.9,
+    "annual_prcp_in": 32.91,
+    "elev_m": 259.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.77516,
+     42.19171
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALN0066",
+    "name": "CENTER POINT 0.5 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 848.4,
+    "annual_prcp_in": 33.4,
+    "elev_m": 259.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.21972,
+     41.09861
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALS0002",
+    "name": "MORNING SUN 1.7 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 779.3,
+    "annual_prcp_in": 30.68,
+    "elev_m": 212.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.13017,
+     41.11442
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALS0005",
+    "name": "WAPELLO 5.4 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 871.7,
+    "annual_prcp_in": 34.32,
+    "elev_m": 172.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.4313,
+     43.4721
+    ]
+   },
+   "properties": {
+    "station_id": "US1IALY0009",
+    "name": "LARCHWOOD 1.2 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 680.7,
+    "annual_prcp_in": 26.8,
+    "elev_m": 449.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.03329,
+     41.44997
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAMC0020",
+    "name": "MUSCATINE 3.0 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 682.5,
+    "annual_prcp_in": 26.87,
+    "elev_m": 189.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.15991,
+     41.4964
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAMD0003",
+    "name": "EARLHAM 2.0 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 948.7,
+    "annual_prcp_in": 37.35,
+    "elev_m": 338.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.82193,
+     41.29887
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAMD0006",
+    "name": "ST CHARLES 1.1 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 885.2,
+    "annual_prcp_in": 34.85,
+    "elev_m": 321.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.77366,
+     41.03947
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAML0006",
+    "name": "GLENWOOD 1.7 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 842.8,
+    "annual_prcp_in": 33.18,
+    "elev_m": 360.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.90361,
+     41.12795
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAMR0006",
+    "name": "LOVILIA 0.6 SSE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 826.8,
+    "annual_prcp_in": 32.55,
+    "elev_m": 286.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.55403,
+     42.96313
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPA0005",
+    "name": "WEST BEND 5.4 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 913.4,
+    "annual_prcp_in": 35.96,
+    "elev_m": 360.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.89483,
+     42.63654
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPC0008",
+    "name": "FONDA 4.5 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 874.3,
+    "annual_prcp_in": 34.42,
+    "elev_m": 383.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.1235,
+     40.62485
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPG0003",
+    "name": "COLLEGE SPRINGS 0.3 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 689.6,
+    "annual_prcp_in": 27.15,
+    "elev_m": 350.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.69559,
+     41.60663
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0003",
+    "name": "DES MOINES 4.5 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 891.3,
+    "annual_prcp_in": 35.09,
+    "elev_m": 260.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.79987,
+     41.78327
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0036",
+    "name": "MADRID 6.4 S",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 848.9,
+    "annual_prcp_in": 33.42,
+    "elev_m": 296.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.6995,
+     41.5981
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0037",
+    "name": "WINDSOR HEIGHTS 0.8 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 864.6,
+    "annual_prcp_in": 34.04,
+    "elev_m": 263.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.7462,
+     41.6061
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0068",
+    "name": "CLIVE 1.2 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 918.7,
+    "annual_prcp_in": 36.17,
+    "elev_m": 257.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.60632,
+     41.63605
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0073",
+    "name": "DES MOINES 4.1 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 948.9,
+    "annual_prcp_in": 37.36,
+    "elev_m": 258.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.46584,
+     41.63125
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0083",
+    "name": "ALTOONA 1.5 SSE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1019.8,
+    "annual_prcp_in": 40.15,
+    "elev_m": 294.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.70573,
+     41.61721
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0088",
+    "name": "DES MOINES 5.4 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 875.0,
+    "annual_prcp_in": 34.45,
+    "elev_m": 294.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.66973,
+     41.6127
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0095",
+    "name": "DES MOINES 3.7 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 882.6,
+    "annual_prcp_in": 34.75,
+    "elev_m": 308.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.59088,
+     41.74376
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0097",
+    "name": "ANKENY 1.5 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 989.8,
+    "annual_prcp_in": 38.97,
+    "elev_m": 281.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.7194,
+     41.787
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0115",
+    "name": "POLK CITY 1.0 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 894.6,
+    "annual_prcp_in": 35.22,
+    "elev_m": 267.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.45306,
+     41.57685
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0121",
+    "name": "PLEASANT HILL 3.2 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 858.5,
+    "annual_prcp_in": 33.8,
+    "elev_m": 278.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.731,
+     41.64919
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPK0125",
+    "name": "URBANDALE 1.0 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 983.5,
+    "annual_prcp_in": 38.72,
+    "elev_m": 295.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.15045,
+     42.7849
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPL0009",
+    "name": "LE MARS 1.0 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 877.6,
+    "annual_prcp_in": 34.55,
+    "elev_m": 391.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.51534,
+     42.6985
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPL0010",
+    "name": "WESTFIELD 6.1 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 678.7,
+    "annual_prcp_in": 26.72,
+    "elev_m": 413.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.84798,
+     41.21159
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPT0013",
+    "name": "COUNCIL BLUFFS 2.1 SSE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 691.6,
+    "annual_prcp_in": 27.23,
+    "elev_m": 297.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.58994,
+     41.81651
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAPW0006",
+    "name": "MALCOM 7.7 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 874.3,
+    "annual_prcp_in": 34.42,
+    "elev_m": 300.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.99992,
+     42.4129
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASC0007",
+    "name": "SAC CITY 0.6 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 701.0,
+    "annual_prcp_in": 27.6,
+    "elev_m": 388.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.2531,
+     41.7181
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASH0006",
+    "name": "KIRKMAN 1.0 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 959.6,
+    "annual_prcp_in": 37.78,
+    "elev_m": 392.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.38624,
+     41.75267
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASH0008",
+    "name": "EARLING 2.4 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 838.2,
+    "annual_prcp_in": 33.0,
+    "elev_m": 439.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.61736,
+     42.04478
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASR0002",
+    "name": "AMES 1.5 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1086.1,
+    "annual_prcp_in": 42.76,
+    "elev_m": 298.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.62666,
+     42.05442
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASR0012",
+    "name": "AMES 2.1 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 880.4,
+    "annual_prcp_in": 34.66,
+    "elev_m": 292.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.65112,
+     42.10789
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASR0019",
+    "name": "GILBERT 0.2 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1056.6,
+    "annual_prcp_in": 41.6,
+    "elev_m": 302.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.6741,
+     42.01905
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASR0029",
+    "name": "AMES 2.5 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 970.8,
+    "annual_prcp_in": 38.22,
+    "elev_m": 309.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.65903,
+     42.03693
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASR0045",
+    "name": "AMES 2.0 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 953.3,
+    "annual_prcp_in": 37.53,
+    "elev_m": 296.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.68153,
+     42.0757
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASR0047",
+    "name": "AMES 4.6 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 998.2,
+    "annual_prcp_in": 39.3,
+    "elev_m": 294.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.59677,
+     42.18979
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASR0049",
+    "name": "STORY CITY 0.4 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1017.0,
+    "annual_prcp_in": 40.04,
+    "elev_m": 310.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.54382,
+     41.68855
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAST0003",
+    "name": "PARK VIEW 0.2 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 900.7,
+    "annual_prcp_in": 35.46,
+    "elev_m": 241.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.58707,
+     41.64466
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAST0030",
+    "name": "ELDRIDGE 0.7 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 826.8,
+    "annual_prcp_in": 32.55,
+    "elev_m": 236.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.591,
+     41.5445
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAST0037",
+    "name": "DAVENPORT 0.9 WNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 924.8,
+    "annual_prcp_in": 36.41,
+    "elev_m": 204.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.46752,
+     41.54319
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAST0042",
+    "name": "RIVERDALE 0.5 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 780.5,
+    "annual_prcp_in": 30.73,
+    "elev_m": 206.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.50779,
+     41.57276
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAST0065",
+    "name": "DAVENPORT 4.3 NE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 896.6,
+    "annual_prcp_in": 35.3,
+    "elev_m": 213.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.4329,
+     41.5769
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAST0070",
+    "name": "BETTENDORF 2.4 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 879.9,
+    "annual_prcp_in": 34.64,
+    "elev_m": 226.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.05268,
+     43.00598
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASX0009",
+    "name": "ORANGE CITY 0.3 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 851.4,
+    "annual_prcp_in": 33.52,
+    "elev_m": 426.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.05573,
+     43.00857
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASX0012",
+    "name": "ORANGE CITY 0.4 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 962.9,
+    "annual_prcp_in": 37.91,
+    "elev_m": 439.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.07413,
+     43.0032
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASX0013",
+    "name": "ORANGE CITY 0.8 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 219.7,
+    "annual_prcp_in": 8.65,
+    "elev_m": 431.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.33247,
+     43.05453
+    ]
+   },
+   "properties": {
+    "station_id": "US1IASX0015",
+    "name": "IRETON 5.5 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 857.2,
+    "annual_prcp_in": 33.75,
+    "elev_m": 435.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.3816,
+     41.9911
+    ]
+   },
+   "properties": {
+    "station_id": "US1IATM0004",
+    "name": "VINING 0.2 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1318.0,
+    "annual_prcp_in": 51.89,
+    "elev_m": 276.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.9102,
+     40.8006
+    ]
+   },
+   "properties": {
+    "station_id": "US1IATY0002",
+    "name": "NEW MARKET 4.7 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 744.7,
+    "annual_prcp_in": 29.32,
+    "elev_m": 358.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.73031,
+     40.67613
+    ]
+   },
+   "properties": {
+    "station_id": "US1IATY0004",
+    "name": "BEDFORD 0.5 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 662.4,
+    "annual_prcp_in": 26.08,
+    "elev_m": 372.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.80515,
+     40.6308
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAVB0003",
+    "name": "FARMINGTON 3.5 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 905.8,
+    "annual_prcp_in": 35.66,
+    "elev_m": 201.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.7409,
+     40.6394
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAVB0007",
+    "name": "FARMINGTON 0.3 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 860.6,
+    "annual_prcp_in": 33.88,
+    "elev_m": 139.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.78481,
+     40.63279
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAVB0008",
+    "name": "FARMINGTON 2.4 W",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 883.2,
+    "annual_prcp_in": 34.77,
+    "elev_m": 207.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.74206,
+     40.64365
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAVB0009",
+    "name": "FARMINGTON 0.4 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 838.7,
+    "annual_prcp_in": 33.02,
+    "elev_m": 171.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.15044,
+     42.51929
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWB0003",
+    "name": "FORT DODGE 1.6 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1135.4,
+    "annual_prcp_in": 44.7,
+    "elev_m": 340.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.18398,
+     42.53145
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWB0017",
+    "name": "FORT DODGE 1.7 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 962.4,
+    "annual_prcp_in": 37.89,
+    "elev_m": 339.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.92442,
+     42.65854
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWG0006",
+    "name": "EAGLE GROVE 1.3 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 954.3,
+    "annual_prcp_in": 37.57,
+    "elev_m": 341.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.64429,
+     43.34391
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWH0001",
+    "name": "DECORAH 7.9 ENE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 959.1,
+    "annual_prcp_in": 37.76,
+    "elev_m": 289.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.70295,
+     43.26481
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWH0005",
+    "name": "DECORAH 4.9SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 783.3,
+    "annual_prcp_in": 30.84,
+    "elev_m": 336.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.38551,
+     41.46014
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWR0005",
+    "name": "HARTFORD 1.0 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 808.5,
+    "annual_prcp_in": 31.83,
+    "elev_m": 248.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.57289,
+     41.35047
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWR0007",
+    "name": "INDIANOLA 0.8 SSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 773.4,
+    "annual_prcp_in": 30.45,
+    "elev_m": 288.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.54115,
+     41.39645
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWS0002",
+    "name": "AINSWORTH 7.4 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 968.8,
+    "annual_prcp_in": 38.14,
+    "elev_m": 219.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.76073,
+     41.45811
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWS0007",
+    "name": "WELLMAN 4.0 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 710.9,
+    "annual_prcp_in": 27.99,
+    "elev_m": 230.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.26944,
+     40.71604
+    ]
+   },
+   "properties": {
+    "station_id": "US1IAWY0007",
+    "name": "ALLERTON 5.1 E",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 912.9,
+    "annual_prcp_in": 35.94,
+    "elev_m": 325.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.37027,
+     40.70392
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130149",
+    "name": "ALLERTON",
+    "network": "COOP",
+    "annual_prcp_mm": 886.0,
+    "annual_prcp_in": 34.88,
+    "elev_m": 332.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.8022,
+     42.7536
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130157",
+    "name": "ALLISON",
+    "network": "COOP",
+    "annual_prcp_mm": 991.6,
+    "annual_prcp_in": 39.04,
+    "elev_m": 316.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.77428,
+     42.02097
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130200",
+    "name": "AMES 8 WSW",
+    "network": "COOP",
+    "annual_prcp_mm": 999.5,
+    "annual_prcp_in": 39.35,
+    "elev_m": 338.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.5655,
+     41.9519
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130203",
+    "name": "AMES 5 SE",
+    "network": "COOP",
+    "annual_prcp_mm": 1133.6,
+    "annual_prcp_in": 44.63,
+    "elev_m": 265.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.30196,
+     42.07821
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130214",
+    "name": "ANAMOSA 3 SSW",
+    "network": "COOP",
+    "annual_prcp_mm": 754.9,
+    "annual_prcp_in": 29.72,
+    "elev_m": 278.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.0041,
+     41.4175
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130364",
+    "name": "ATLANTIC 1 NE",
+    "network": "COOP",
+    "annual_prcp_mm": 816.4,
+    "annual_prcp_in": 32.14,
+    "elev_m": 351.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.9222,
+     41.7069
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130385",
+    "name": "AUDUBON",
+    "network": "COOP",
+    "annual_prcp_mm": 795.5,
+    "annual_prcp_in": 31.32,
+    "elev_m": 390.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.275,
+     40.7472
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130389",
+    "name": "AUGUSTA",
+    "network": "COOP",
+    "annual_prcp_mm": 856.5,
+    "annual_prcp_in": 33.72,
+    "elev_m": 191.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.57487,
+     42.37004
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130512",
+    "name": "BATTLE CREEK 3NE",
+    "network": "COOP",
+    "annual_prcp_mm": 921.8,
+    "annual_prcp_in": 36.29,
+    "elev_m": 377.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.27642,
+     41.88136
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130600",
+    "name": "BELLE PLAINE",
+    "network": "COOP",
+    "annual_prcp_mm": 737.9,
+    "annual_prcp_in": 29.05,
+    "elev_m": 234.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.4231,
+     42.2611
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130608",
+    "name": "BELLEVUE L/D 12",
+    "network": "COOP",
+    "annual_prcp_mm": 845.8,
+    "annual_prcp_in": 33.3,
+    "elev_m": 183.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.89088,
+     42.04167
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130807",
+    "name": "BOONE",
+    "network": "COOP",
+    "annual_prcp_mm": 1215.1,
+    "annual_prcp_in": 47.84,
+    "elev_m": 315.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.44,
+     41.7394
+    ]
+   },
+   "properties": {
+    "station_id": "USC00130933",
+    "name": "BROOKLYN",
+    "network": "COOP",
+    "annual_prcp_mm": 952.2,
+    "annual_prcp_in": 37.49,
+    "elev_m": 270.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.11641,
+     40.77479
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131060",
+    "name": "BURLINGTON 2S",
+    "network": "COOP",
+    "annual_prcp_mm": 611.6,
+    "annual_prcp_in": 24.08,
+    "elev_m": 210.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.862,
+     43.1876
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131126",
+    "name": "CALMAR NE",
+    "network": "COOP",
+    "annual_prcp_mm": 774.4,
+    "annual_prcp_in": 30.49,
+    "elev_m": 376.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.85,
+     42.065
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131233",
+    "name": "CARROLL",
+    "network": "COOP",
+    "annual_prcp_mm": 942.3,
+    "annual_prcp_in": 37.1,
+    "elev_m": 378.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.0116,
+     42.2979
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131257",
+    "name": "CASCADE",
+    "network": "COOP",
+    "annual_prcp_mm": 806.4,
+    "annual_prcp_in": 31.75,
+    "elev_m": 248.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.5881,
+     42.0496
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131319",
+    "name": "CEDAR RAPIDS NO. 1",
+    "network": "COOP",
+    "annual_prcp_mm": 950.7,
+    "annual_prcp_in": 37.43,
+    "elev_m": 247.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.52332,
+     42.20011
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131363",
+    "name": "CENTRAL CITY",
+    "network": "COOP",
+    "annual_prcp_mm": 829.8,
+    "annual_prcp_in": 32.67,
+    "elev_m": 252.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.2791,
+     41.0163
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131394",
+    "name": "CHARITON 1 E",
+    "network": "COOP",
+    "annual_prcp_mm": 742.4,
+    "annual_prcp_in": 29.23,
+    "elev_m": 294.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.5377,
+     42.7572
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131442",
+    "name": "CHEROKEE",
+    "network": "COOP",
+    "annual_prcp_mm": 909.8,
+    "annual_prcp_in": 35.82,
+    "elev_m": 368.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.01918,
+     40.7242
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131533",
+    "name": "CLARINDA",
+    "network": "COOP",
+    "annual_prcp_mm": 614.9,
+    "annual_prcp_in": 24.21,
+    "elev_m": 299.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.26415,
+     41.79493
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131635",
+    "name": "CLINTON NO 1",
+    "network": "COOP",
+    "annual_prcp_mm": 665.5,
+    "annual_prcp_in": 26.2,
+    "elev_m": 181.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.405,
+     42.08
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131704",
+    "name": "CLUTIER",
+    "network": "COOP",
+    "annual_prcp_mm": 904.2,
+    "annual_prcp_in": 35.6,
+    "elev_m": 266.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.75889,
+     40.98833
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131833",
+    "name": "CORNING",
+    "network": "COOP",
+    "annual_prcp_mm": 653.8,
+    "annual_prcp_in": 25.74,
+    "elev_m": 362.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.3936,
+     41.0372
+    ]
+   },
+   "properties": {
+    "station_id": "USC00131962",
+    "name": "CRESTON 2 SW",
+    "network": "COOP",
+    "annual_prcp_mm": 653.0,
+    "annual_prcp_in": 25.71,
+    "elev_m": 395.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.58025,
+     41.61191
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132070",
+    "name": "DAVENPORT WFO",
+    "network": "COOP",
+    "annual_prcp_mm": 832.1,
+    "annual_prcp_in": 32.76,
+    "elev_m": 228.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.7952,
+     43.3043
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132110",
+    "name": "DECORAH",
+    "network": "COOP",
+    "annual_prcp_mm": 1093.0,
+    "annual_prcp_in": 43.03,
+    "elev_m": 262.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.7236,
+     41.7366
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132209",
+    "name": "DES MOINES WSFO-JOHNSTON",
+    "network": "COOP",
+    "annual_prcp_mm": 958.1,
+    "annual_prcp_in": 37.72,
+    "elev_m": 292.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.5405,
+     41.8108
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132235",
+    "name": "DEWITT",
+    "network": "COOP",
+    "annual_prcp_mm": 847.3,
+    "annual_prcp_in": 33.36,
+    "elev_m": 208.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.564,
+     40.6458
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132299",
+    "name": "DONNELLSON",
+    "network": "COOP",
+    "annual_prcp_mm": 940.6,
+    "annual_prcp_in": 37.03,
+    "elev_m": 214.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.7325,
+     42.4087
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132362",
+    "name": "DUBUQUE #3",
+    "network": "COOP",
+    "annual_prcp_mm": 862.1,
+    "annual_prcp_in": 33.94,
+    "elev_m": 328.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.6461,
+     42.5399
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132364",
+    "name": "DUBUQUE L&D 11",
+    "network": "COOP",
+    "annual_prcp_mm": 806.4,
+    "annual_prcp_in": 31.75,
+    "elev_m": 189.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.4537,
+     42.7754
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132603",
+    "name": "ELKADER 6 SSW",
+    "network": "COOP",
+    "annual_prcp_mm": 936.2,
+    "annual_prcp_in": 36.86,
+    "elev_m": 240.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.6833,
+     43.1024
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132689",
+    "name": "EMMETSBURG",
+    "network": "COOP",
+    "annual_prcp_mm": 740.4,
+    "annual_prcp_in": 29.15,
+    "elev_m": 373.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.7472,
+     43.4036
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132724",
+    "name": "ESTHERVILLE 4E",
+    "network": "COOP",
+    "annual_prcp_mm": 565.1,
+    "annual_prcp_in": 22.25,
+    "elev_m": 402.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.95463,
+     41.01805
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132789",
+    "name": "FAIRFIELD",
+    "network": "COOP",
+    "annual_prcp_mm": 876.8,
+    "annual_prcp_in": 34.52,
+    "elev_m": 228.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.83025,
+     42.88262
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132864",
+    "name": "FAYETTE",
+    "network": "COOP",
+    "annual_prcp_mm": 844.3,
+    "annual_prcp_in": 33.24,
+    "elev_m": 349.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.2005,
+     42.5836
+    ]
+   },
+   "properties": {
+    "station_id": "USC00132999",
+    "name": "FORT DODGE 5NNW",
+    "network": "COOP",
+    "annual_prcp_mm": 1028.4,
+    "annual_prcp_in": 40.49,
+    "elev_m": 339.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.33372,
+     40.62227
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133007",
+    "name": "FORT MADISON",
+    "network": "COOP",
+    "annual_prcp_mm": 891.8,
+    "annual_prcp_in": 35.11,
+    "elev_m": 160.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.6703,
+     42.09022
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133120",
+    "name": "GARWIN",
+    "network": "COOP",
+    "annual_prcp_mm": 977.1,
+    "annual_prcp_in": 38.47,
+    "elev_m": 285.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.44564,
+     41.29415
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133438",
+    "name": "GREENFIELD",
+    "network": "COOP",
+    "annual_prcp_mm": 757.7,
+    "annual_prcp_in": 29.83,
+    "elev_m": 401.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.7502,
+     41.7196
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133473",
+    "name": "GRINNELL 3 SW",
+    "network": "COOP",
+    "annual_prcp_mm": 874.8,
+    "annual_prcp_in": 34.44,
+    "elev_m": 278.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.7594,
+     42.3647
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133487",
+    "name": "GRUNDY CENTER",
+    "network": "COOP",
+    "annual_prcp_mm": 915.7,
+    "annual_prcp_in": 36.05,
+    "elev_m": 300.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.4972,
+     41.6686
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133509",
+    "name": "GUTHRIE CENTER",
+    "network": "COOP",
+    "annual_prcp_mm": 987.0,
+    "annual_prcp_in": 38.86,
+    "elev_m": 324.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.0958,
+     42.7858
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133517",
+    "name": "GUTTENBERG L AND D 10",
+    "network": "COOP",
+    "annual_prcp_mm": 899.2,
+    "annual_prcp_in": 35.4,
+    "elev_m": 188.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.202,
+     42.756
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133584",
+    "name": "HAMPTON",
+    "network": "COOP",
+    "annual_prcp_mm": 1103.9,
+    "annual_prcp_in": 43.46,
+    "elev_m": 336.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.05772,
+     42.28428
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133900",
+    "name": "HORNICK 4 NNE",
+    "network": "COOP",
+    "annual_prcp_mm": 801.4,
+    "annual_prcp_in": 31.55,
+    "elev_m": 343.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.61108,
+     42.54639
+    ]
+   },
+   "properties": {
+    "station_id": "USC00133910",
+    "name": "HOLSTEIN 5 NNW",
+    "network": "COOP",
+    "annual_prcp_mm": 664.0,
+    "annual_prcp_in": 26.14,
+    "elev_m": 424.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.57333,
+     41.35056
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134063",
+    "name": "INDIANOLA 1SW",
+    "network": "COOP",
+    "annual_prcp_mm": 728.7,
+    "annual_prcp_in": 28.69,
+    "elev_m": 291.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.49799,
+     43.03376
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134094",
+    "name": "IONIA 2 W",
+    "network": "COOP",
+    "annual_prcp_mm": 1084.6,
+    "annual_prcp_in": 42.7,
+    "elev_m": 318.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.5051,
+     41.6093
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134101",
+    "name": "IOWA CITY",
+    "network": "COOP",
+    "annual_prcp_mm": 687.3,
+    "annual_prcp_in": 27.06,
+    "elev_m": 195.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.2536,
+     42.5188
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134142",
+    "name": "IOWA FALLS",
+    "network": "COOP",
+    "annual_prcp_mm": 1065.3,
+    "annual_prcp_in": 41.94,
+    "elev_m": 321.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.39523,
+     42.0103
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134228",
+    "name": "JEFFERSON",
+    "network": "COOP",
+    "annual_prcp_mm": 932.2,
+    "annual_prcp_in": 36.7,
+    "elev_m": 321.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.37488,
+     40.39699
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134381",
+    "name": "KEOKUK L&D 19",
+    "network": "COOP",
+    "annual_prcp_mm": 824.2,
+    "annual_prcp_in": 32.45,
+    "elev_m": 159.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.95745,
+     40.7468
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134389",
+    "name": "KEOSAUQUA",
+    "network": "COOP",
+    "annual_prcp_mm": 734.6,
+    "annual_prcp_in": 28.92,
+    "elev_m": 205.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.9083,
+     42.6611
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134402",
+    "name": "KESLEY",
+    "network": "COOP",
+    "annual_prcp_mm": 903.0,
+    "annual_prcp_in": 35.55,
+    "elev_m": 306.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.30828,
+     43.40347
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134561",
+    "name": "LAKE PARK 3SSE",
+    "network": "COOP",
+    "annual_prcp_mm": 684.5,
+    "annual_prcp_in": 26.95,
+    "elev_m": 442.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.9343,
+     40.6233
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134585",
+    "name": "LAMONI",
+    "network": "COOP",
+    "annual_prcp_mm": 832.6,
+    "annual_prcp_in": 32.78,
+    "elev_m": 343.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.4005,
+     41.5747
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134705",
+    "name": "LE CLAIRE L&D 14",
+    "network": "COOP",
+    "annual_prcp_mm": 863.3,
+    "annual_prcp_in": 33.99,
+    "elev_m": 175.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.15097,
+     42.79092
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134735",
+    "name": "LE MARS",
+    "network": "COOP",
+    "annual_prcp_mm": 785.4,
+    "annual_prcp_in": 30.92,
+    "elev_m": 395.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.0505,
+     41.8263
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134874",
+    "name": "LITTLE SIOUX 2NW",
+    "network": "COOP",
+    "annual_prcp_mm": 968.0,
+    "annual_prcp_in": 38.11,
+    "elev_m": 312.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.806,
+     41.65
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134894",
+    "name": "LOGAN 1 WNW",
+    "network": "COOP",
+    "annual_prcp_mm": 988.3,
+    "annual_prcp_in": 38.91,
+    "elev_m": 361.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.9222,
+     41.86044
+    ]
+   },
+   "properties": {
+    "station_id": "USC00134963",
+    "name": "LOWDEN",
+    "network": "COOP",
+    "annual_prcp_mm": 1001.3,
+    "annual_prcp_in": 39.42,
+    "elev_m": 224.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.4516,
+     42.4732
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135086",
+    "name": "MANCHESTER #2",
+    "network": "COOP",
+    "annual_prcp_mm": 1031.5,
+    "annual_prcp_in": 40.61,
+    "elev_m": 281.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.75691,
+     42.19042
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135123",
+    "name": "MAPLETON NO.2",
+    "network": "COOP",
+    "annual_prcp_mm": 834.4,
+    "annual_prcp_in": 32.85,
+    "elev_m": 359.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.9244,
+     42.0647
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135198",
+    "name": "MARSHALLTOWN",
+    "network": "COOP",
+    "annual_prcp_mm": 990.6,
+    "annual_prcp_in": 39.0,
+    "elev_m": 265.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.908,
+     42.0655
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135203",
+    "name": "MARSHALLTWN POL CN PL",
+    "network": "COOP",
+    "annual_prcp_mm": 1027.9,
+    "annual_prcp_in": 40.47,
+    "elev_m": 265.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.54939,
+     41.58354
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135650",
+    "name": "MONTEZUMA 1 W",
+    "network": "COOP",
+    "annual_prcp_mm": 799.1,
+    "annual_prcp_in": 31.46,
+    "elev_m": 289.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.1732,
+     42.2411
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135669",
+    "name": "MONTICELLO",
+    "network": "COOP",
+    "annual_prcp_mm": 901.4,
+    "annual_prcp_in": 35.49,
+    "elev_m": 249.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.2427,
+     40.7052
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135769",
+    "name": "MOUNT AYR",
+    "network": "COOP",
+    "annual_prcp_mm": 625.9,
+    "annual_prcp_in": 24.64,
+    "elev_m": 347.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.5851,
+     40.96011
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135796",
+    "name": "MOUNT PLEASANT 1 SW",
+    "network": "COOP",
+    "annual_prcp_mm": 816.6,
+    "annual_prcp_in": 32.15,
+    "elev_m": 220.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.0727,
+     41.4076
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135837",
+    "name": "MUSCATINE",
+    "network": "COOP",
+    "annual_prcp_mm": 1029.5,
+    "annual_prcp_in": 40.53,
+    "elev_m": 167.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.0463,
+     41.4713
+    ]
+   },
+   "properties": {
+    "station_id": "USC00135844",
+    "name": "MUSCATINE 2N",
+    "network": "COOP",
+    "annual_prcp_mm": 1013.5,
+    "annual_prcp_in": 39.9,
+    "elev_m": 212.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.07771,
+     41.51555
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136076",
+    "name": "NORTH ENGLISH",
+    "network": "COOP",
+    "annual_prcp_mm": 798.6,
+    "annual_prcp_in": 31.44,
+    "elev_m": 255.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.3844,
+     41.3044
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136151",
+    "name": "OAKLAND",
+    "network": "COOP",
+    "annual_prcp_mm": 701.5,
+    "annual_prcp_in": 27.62,
+    "elev_m": 384.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.05578,
+     43.00247
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136273",
+    "name": "ORANGE CITY",
+    "network": "COOP",
+    "annual_prcp_mm": 862.1,
+    "annual_prcp_in": 33.94,
+    "elev_m": 432.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.7502,
+     41.0194
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136316",
+    "name": "OSCEOLA",
+    "network": "COOP",
+    "annual_prcp_mm": 928.1,
+    "annual_prcp_in": 36.54,
+    "elev_m": 313.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.38133,
+     41.03343
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136392",
+    "name": "OTTUMWA #1",
+    "network": "COOP",
+    "annual_prcp_mm": 762.5,
+    "annual_prcp_in": 30.02,
+    "elev_m": 245.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.9202,
+     41.3761
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136527",
+    "name": "PELLA 1S",
+    "network": "COOP",
+    "annual_prcp_mm": 812.5,
+    "annual_prcp_in": 31.99,
+    "elev_m": 237.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.1105,
+     41.8394
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136566",
+    "name": "PERRY",
+    "network": "COOP",
+    "annual_prcp_mm": 982.7,
+    "annual_prcp_in": 38.69,
+    "elev_m": 289.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.6613,
+     42.7291
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136719",
+    "name": "POCAHONTAS",
+    "network": "COOP",
+    "annual_prcp_mm": 864.6,
+    "annual_prcp_in": 34.04,
+    "elev_m": 369.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.62919,
+     43.08617
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136800",
+    "name": "PRIMGHAR",
+    "network": "COOP",
+    "annual_prcp_mm": 846.3,
+    "annual_prcp_in": 33.32,
+    "elev_m": 463.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.90264,
+     40.81918
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136910",
+    "name": "RATHBUN DAM",
+    "network": "COOP",
+    "annual_prcp_mm": 874.3,
+    "annual_prcp_in": 34.42,
+    "elev_m": 295.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.2419,
+     41.0036
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136940",
+    "name": "RED OAK",
+    "network": "COOP",
+    "annual_prcp_mm": 681.7,
+    "annual_prcp_in": 26.84,
+    "elev_m": 317.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.97469,
+     42.81022
+    ]
+   },
+   "properties": {
+    "station_id": "USC00136976",
+    "name": "REMSEN NO. 2",
+    "network": "COOP",
+    "annual_prcp_mm": 861.6,
+    "annual_prcp_in": 33.92,
+    "elev_m": 409.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.16894,
+     43.42897
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137147",
+    "name": "ROCK RAPIDS",
+    "network": "COOP",
+    "annual_prcp_mm": 646.9,
+    "annual_prcp_in": 25.47,
+    "elev_m": 410.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.30608,
+     43.20464
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137152",
+    "name": "ROCK VALLEY",
+    "network": "COOP",
+    "annual_prcp_mm": 757.7,
+    "annual_prcp_in": 29.83,
+    "elev_m": 379.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.6291,
+     42.3969
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137161",
+    "name": "ROCKWELL CITY",
+    "network": "COOP",
+    "annual_prcp_mm": 867.9,
+    "annual_prcp_in": 34.17,
+    "elev_m": 370.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.9761,
+     42.4194
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137312",
+    "name": "SAC CITY",
+    "network": "COOP",
+    "annual_prcp_mm": 846.1,
+    "annual_prcp_in": 33.31,
+    "elev_m": 368.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.62121,
+     40.83553
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137363",
+    "name": "SALEM1 S",
+    "network": "COOP",
+    "annual_prcp_mm": 730.2,
+    "annual_prcp_in": 28.75,
+    "elev_m": 202.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.66392,
+     43.18169
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137386",
+    "name": "SANBORN",
+    "network": "COOP",
+    "annual_prcp_mm": 762.8,
+    "annual_prcp_in": 30.03,
+    "elev_m": 465.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.85319,
+     43.18031
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137594",
+    "name": "SHELDON",
+    "network": "COOP",
+    "annual_prcp_mm": 746.8,
+    "annual_prcp_in": 29.4,
+    "elev_m": 436.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.3738,
+     40.77165
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137613",
+    "name": "SHENANDOAH",
+    "network": "COOP",
+    "annual_prcp_mm": 701.5,
+    "annual_prcp_in": 27.62,
+    "elev_m": 295.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.74986,
+     43.40231
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137664",
+    "name": "SIBLEY",
+    "network": "COOP",
+    "annual_prcp_mm": 729.0,
+    "annual_prcp_in": 28.7,
+    "elev_m": 467.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.2279,
+     41.3371
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137678",
+    "name": "SIGOURNEY",
+    "network": "COOP",
+    "annual_prcp_mm": 880.6,
+    "annual_prcp_in": 34.67,
+    "elev_m": 223.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.1525,
+     43.0558
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137700",
+    "name": "SIOUX CENTER 2 SE",
+    "network": "COOP",
+    "annual_prcp_mm": 791.0,
+    "annual_prcp_in": 31.14,
+    "elev_m": 414.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.37669,
+     42.39594
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137702",
+    "name": "SIOUX CITY ANG",
+    "network": "COOP",
+    "annual_prcp_mm": 702.1,
+    "annual_prcp_in": 27.64,
+    "elev_m": 333.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.1469,
+     42.8928
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137726",
+    "name": "SIOUX RAPIDS",
+    "network": "COOP",
+    "annual_prcp_mm": 844.5,
+    "annual_prcp_in": 33.25,
+    "elev_m": 392.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.14683,
+     43.16522
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137844",
+    "name": "SPENCER 1 N",
+    "network": "COOP",
+    "annual_prcp_mm": 756.2,
+    "annual_prcp_in": 29.77,
+    "elev_m": 404.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.8632,
+     42.6333
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137892",
+    "name": "STANLEY",
+    "network": "COOP",
+    "annual_prcp_mm": 947.7,
+    "annual_prcp_in": 37.31,
+    "elev_m": 321.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.19336,
+     42.647
+    ]
+   },
+   "properties": {
+    "station_id": "USC00137979",
+    "name": "STORM LAKE",
+    "network": "COOP",
+    "annual_prcp_mm": 866.6,
+    "annual_prcp_in": 34.12,
+    "elev_m": 438.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.533,
+     42.6853
+    ]
+   },
+   "properties": {
+    "station_id": "USC00138009",
+    "name": "STRAWBERRY POINT",
+    "network": "COOP",
+    "annual_prcp_mm": 1026.7,
+    "annual_prcp_in": 40.42,
+    "elev_m": 365.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.6923,
+     41.8483
+    ]
+   },
+   "properties": {
+    "station_id": "USC00138062",
+    "name": "SWISHER #2",
+    "network": "COOP",
+    "annual_prcp_mm": 744.2,
+    "annual_prcp_in": 29.3,
+    "elev_m": 248.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.58046,
+     42.03543
+    ]
+   },
+   "properties": {
+    "station_id": "USC00138296",
+    "name": "TOLEDO 3N",
+    "network": "COOP",
+    "annual_prcp_mm": 854.7,
+    "annual_prcp_in": 33.65,
+    "elev_m": 285.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.4722,
+     42.1865
+    ]
+   },
+   "properties": {
+    "station_id": "USC00138315",
+    "name": "TRAER",
+    "network": "COOP",
+    "annual_prcp_mm": 991.1,
+    "annual_prcp_in": 39.02,
+    "elev_m": 285.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.0125,
+     42.1463
+    ]
+   },
+   "properties": {
+    "station_id": "USC00138568",
+    "name": "VINTON",
+    "network": "COOP",
+    "annual_prcp_mm": 905.3,
+    "annual_prcp_in": 35.64,
+    "elev_m": 242.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.7078,
+     41.2824
+    ]
+   },
+   "properties": {
+    "station_id": "USC00138688",
+    "name": "WASHINGTON",
+    "network": "COOP",
+    "annual_prcp_mm": 805.4,
+    "annual_prcp_in": 31.71,
+    "elev_m": 209.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.7974,
+     42.4685
+    ]
+   },
+   "properties": {
+    "station_id": "USC00138806",
+    "name": "WEBSTER CITY",
+    "network": "COOP",
+    "annual_prcp_mm": 1089.2,
+    "annual_prcp_in": 42.88,
+    "elev_m": 326.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.9977,
+     41.6649
+    ]
+   },
+   "properties": {
+    "station_id": "USC00139067",
+    "name": "WILLIAMSBURG 1E",
+    "network": "COOP",
+    "annual_prcp_mm": 810.8,
+    "annual_prcp_in": 31.92,
+    "elev_m": 237.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.01466,
+     41.40248
+    ]
+   },
+   "properties": {
+    "station_id": "USC00139132",
+    "name": "WINTERSET 4N",
+    "network": "COOP",
+    "annual_prcp_mm": 898.4,
+    "annual_prcp_in": 35.37,
+    "elev_m": 297.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.42833,
+     40.45972
+    ]
+   },
+   "properties": {
+    "station_id": "USW00004921",
+    "name": "KEOKUK MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 162.8,
+    "annual_prcp_in": 6.41,
+    "elev_m": 204.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.04667,
+     41.40722
+    ]
+   },
+   "properties": {
+    "station_id": "USW00014930",
+    "name": "ATLANTIC MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 606.0,
+    "annual_prcp_in": 23.86,
+    "elev_m": 360.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.12546,
+     40.77291
+    ]
+   },
+   "properties": {
+    "station_id": "USW00014931",
+    "name": "BURLINGTON MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 777.2,
+    "annual_prcp_in": 30.6,
+    "elev_m": 208.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.65313,
+     41.53395
+    ]
+   },
+   "properties": {
+    "station_id": "USW00014933",
+    "name": "DES MOINES INTL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 893.6,
+    "annual_prcp_in": 35.18,
+    "elev_m": 286.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.54455,
+     41.6394
+    ]
+   },
+   "properties": {
+    "station_id": "USW00014937",
+    "name": "IOWA CITY MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 654.3,
+    "annual_prcp_in": 25.76,
+    "elev_m": 198.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.37948,
+     42.39169
+    ]
+   },
+   "properties": {
+    "station_id": "USW00014943",
+    "name": "SIOUX CITY AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 699.3,
+    "annual_prcp_in": 27.53,
+    "elev_m": 332.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.44453,
+     41.10079
+    ]
+   },
+   "properties": {
+    "station_id": "USW00014950",
+    "name": "OTTUMWA INDUSTRIAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 512.6,
+    "annual_prcp_in": 20.18,
+    "elev_m": 254.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.72459,
+     41.88292
+    ]
+   },
+   "properties": {
+    "station_id": "USW00014990",
+    "name": "CEDAR RAPIDS MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 656.3,
+    "annual_prcp_in": 25.84,
+    "elev_m": 256.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.2855,
+     41.5562
+    ]
+   },
+   "properties": {
+    "station_id": "USW00054902",
+    "name": "DES MOINES 17 E",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 791.2,
+    "annual_prcp_in": 31.15,
+    "elev_m": 280.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.70913,
+     42.39834
+    ]
+   },
+   "properties": {
+    "station_id": "USW00094908",
+    "name": "DUBUQUE REGIONAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 816.1,
+    "annual_prcp_in": 32.13,
+    "elev_m": 317.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.40131,
+     42.55437
+    ]
+   },
+   "properties": {
+    "station_id": "USW00094910",
+    "name": "WATERLOO MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 900.7,
+    "annual_prcp_in": 35.46,
+    "elev_m": 264.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.59484,
+     41.61334
+    ]
+   },
+   "properties": {
+    "station_id": "USW00094982",
+    "name": "DAVENPORT MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 809.0,
+    "annual_prcp_in": 31.85,
+    "elev_m": 227.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -92.91635,
+     42.11061
+    ]
+   },
+   "properties": {
+    "station_id": "USW00094988",
+    "name": "MARSHALLTOWN MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 892.6,
+    "annual_prcp_in": 35.14,
+    "elev_m": 295.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.61852,
+     41.99045
+    ]
+   },
+   "properties": {
+    "station_id": "USW00094989",
+    "name": "AMES MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 1130.0,
+    "annual_prcp_in": 44.49,
+    "elev_m": 281.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.90045,
+     40.63064
+    ]
+   },
+   "properties": {
+    "station_id": "USW00094991",
+    "name": "LAMONI MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 810.0,
+    "annual_prcp_in": 31.89,
+    "elev_m": 345.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.91667,
+     41.7
+    ]
+   },
+   "properties": {
+    "station_id": "USW00094998",
+    "name": "AUDUBON MUNICIPAL AP",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 602.5,
+    "annual_prcp_in": 23.72,
+    "elev_m": 392.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.613,
+     42.47565
+    ]
+   },
+   "properties": {
+    "station_id": "US1ILJD0011",
+    "name": "EAST DUBUQUE 1.7 SE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 855.5,
+    "annual_prcp_in": 33.68,
+    "elev_m": 193.2,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.44238,
+     42.416
+    ]
+   },
+   "properties": {
+    "station_id": "US1ILJD0016",
+    "name": "GALENA 0.8 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 896.1,
+    "annual_prcp_in": 35.28,
+    "elev_m": 235.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.48411,
+     41.49455
+    ]
+   },
+   "properties": {
+    "station_id": "US1ILRI0013",
+    "name": "MOLINE 0.7 NNE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 961.6,
+    "annual_prcp_in": 37.86,
+    "elev_m": 213.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.1545,
+     41.8978
+    ]
+   },
+   "properties": {
+    "station_id": "USC00113290",
+    "name": "FULTON L&D # 13",
+    "network": "COOP",
+    "annual_prcp_mm": 718.1,
+    "annual_prcp_in": 28.27,
+    "elev_m": 180.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.0234,
+     40.8821
+    ]
+   },
+   "properties": {
+    "station_id": "USC00113455",
+    "name": "GLADSTONE L/D 18",
+    "network": "COOP",
+    "annual_prcp_mm": 757.2,
+    "annual_prcp_in": 29.81,
+    "elev_m": 164.0,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.0094,
+     41.4255
+    ]
+   },
+   "properties": {
+    "station_id": "USC00114355",
+    "name": "ILLINOIS CITY DAM 16",
+    "network": "COOP",
+    "annual_prcp_mm": 948.9,
+    "annual_prcp_in": 37.36,
+    "elev_m": 167.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.05737,
+     41.19254
+    ]
+   },
+   "properties": {
+    "station_id": "USC00116080",
+    "name": "NEW BOSTON DAM 17",
+    "network": "COOP",
+    "annual_prcp_mm": 884.7,
+    "annual_prcp_in": 34.83,
+    "elev_m": 166.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -90.5647,
+     41.518
+    ]
+   },
+   "properties": {
+    "station_id": "USC00117388",
+    "name": "ROCK ISLAND L&D 15",
+    "network": "COOP",
+    "annual_prcp_mm": 897.4,
+    "annual_prcp_in": 35.33,
+    "elev_m": 173.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.71524,
+     43.52377
+    ]
+   },
+   "properties": {
+    "station_id": "US1MNNB0010",
+    "name": "BIGELOW 1.8 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 561.6,
+    "annual_prcp_in": 22.11,
+    "elev_m": 506.3,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.36146,
+     43.5296
+    ]
+   },
+   "properties": {
+    "station_id": "US1MNRK0005",
+    "name": "HILLS 0.2 NW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 679.7,
+    "annual_prcp_in": 26.76,
+    "elev_m": 453.5,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.76141,
+     43.52433
+    ]
+   },
+   "properties": {
+    "station_id": "USC00214990",
+    "name": "MABEL",
+    "network": "COOP",
+    "annual_prcp_mm": 926.6,
+    "annual_prcp_in": 36.48,
+    "elev_m": 338.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.88788,
+     40.53581
+    ]
+   },
+   "properties": {
+    "station_id": "US1MOND0006",
+    "name": "HOPKINS 3.9 WSW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 813.1,
+    "annual_prcp_in": 32.01,
+    "elev_m": 366.1,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.14613,
+     41.55589
+    ]
+   },
+   "properties": {
+    "station_id": "US1NEWS0004",
+    "name": "BLAIR 0.9 NNW",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1076.5,
+    "annual_prcp_in": 42.38,
+    "elev_m": 330.4,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.13982,
+     41.55689
+    ]
+   },
+   "properties": {
+    "station_id": "US1NEWS0005",
+    "name": "BLAIR 0.9 N",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 1052.1,
+    "annual_prcp_in": 41.42,
+    "elev_m": 322.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.8866,
+     40.6986
+    ]
+   },
+   "properties": {
+    "station_id": "USC00255810",
+    "name": "NEBRASKA CITY 2NW",
+    "network": "COOP",
+    "annual_prcp_mm": 764.0,
+    "annual_prcp_in": 30.08,
+    "elev_m": 321.6,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -95.90186,
+     41.31186
+    ]
+   },
+   "properties": {
+    "station_id": "USW00014942",
+    "name": "OMAHA EPPLEY AIRFIELD",
+    "network": "ASOS/AWOS",
+    "annual_prcp_mm": 628.1,
+    "annual_prcp_in": 24.73,
+    "elev_m": 298.7,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.63576,
+     43.52683
+    ]
+   },
+   "properties": {
+    "station_id": "US1SDMH0126",
+    "name": "SIOUX FALLS 4.9 ESE",
+    "network": "CoCoRaHS",
+    "annual_prcp_mm": 603.8,
+    "annual_prcp_in": 23.77,
+    "elev_m": 439.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -96.58772,
+     43.31122
+    ]
+   },
+   "properties": {
+    "station_id": "USC00391392",
+    "name": "CANTON",
+    "network": "COOP",
+    "annual_prcp_mm": 532.9,
+    "annual_prcp_in": 20.98,
+    "elev_m": 400.8,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.0985,
+     43.2118
+    ]
+   },
+   "properties": {
+    "station_id": "USC00474937",
+    "name": "LYNXVILLE DAM 9",
+    "network": "COOP",
+    "annual_prcp_mm": 818.4,
+    "annual_prcp_in": 32.22,
+    "elev_m": 192.9,
+    "months_reported": 12
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -91.1349,
+     43.0515
+    ]
+   },
+   "properties": {
+    "station_id": "USC00476827",
+    "name": "PRAIRIE DU CHIEN",
+    "network": "COOP",
+    "annual_prcp_mm": 726.7,
+    "annual_prcp_in": 28.61,
+    "elev_m": 200.6,
+    "months_reported": 12
+   }
+  }
+ ]
+}

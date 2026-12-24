@@ -1,0 +1,18 @@
+# ---- 本地工作记录（含服务器/密钥等私有信息，绝不进仓库）----
+.workbuddy/
+
+# ---- 验证产物（截图 / 调试脚本 / 临时导出文件，共 ~160MB）----
+verify/
+*.log
+
+# ---- 大体积/需单独分发或本地配置的数据 ----
+# cube.bin 6.3MB 体数据：发布时上传 OSS，不进技能包（README 有说明）
+assets/rs-cube/data/cube.bin
+# 天地图代理地址/token 本地配置（模板见 assets/tdt-config.example.js）
+assets/tdt-config.local.js
+
+# ---- 系统/编辑器 ----
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

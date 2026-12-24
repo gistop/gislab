@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>等高线 · 三维地形与水平切面</title>
+<link rel="stylesheet" href="./css/app.css" />
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- 左：三维舞台 -->
+  <div class="stage">
+    <canvas id="view"></canvas>
+
+    <!-- 左上标题 -->
+    <div class="stage-head">
+      <h1>等高线从哪来</h1>
+      <p>水平面切过山体，交线投到平面</p>
+    </div>
+
+    <!-- 高度刻度轴 -->
+    <div class="elev-axis" id="elevAxis" aria-label="高程刻度">
+      <div class="elev-ticks" id="elevTicks"></div>
+      <div class="elev-label">Elevation (m)</div>
+    </div>
+
+    <!-- 右下：操作提示 -->
+    <div class="stage-tip">拖动旋转 · 滚轮缩放 · 右键平移</div>
+
+    <!-- 加载 -->
+    <div class="loading" id="loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <span id="loadingText">正在载入三维地形…</span>
+    </div>
+  </div>
+
+  <!-- 右：控制面板 -->
+  <aside class="panel">
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="brand-text">
+        <h1>等高线实验室</h1>
+        <p>三维地形 · 切平面 · 投影</p>
+      </div>
+    </header>
+
+    <!-- 切面数量 -->
+    <section class="block">
+      <h2 class="block-title">切平面数量</h2>
+      <div class="seg" id="segCount" role="group" aria-label="切平面数量">
+        <button data-n="1" aria-pressed="true">1</button>
+        <button data-n="3" aria-pressed="false">3</button>
+        <button data-n="5" aria-pressed="false">5</button>
+        <button data-n="7" aria-pressed="false">7</button>
+      </div>
+      <p class="hint" id="countHint">一条切面：只看到当前高度的那条等高线</p>
+    </section>
+
+    <!-- 等高距 -->
+    <section class="block">
+      <h2 class="block-title">等高距</h2>
+      <div class="seg" id="segInterval" role="group" aria-label="等高距">
+        <button data-i="0" aria-pressed="false">100 m</button>
+        <button data-i="1" aria-pressed="false">150 m</button>
+        <button data-i="2" aria-pressed="true">300 m</button>
+        <button data-i="3" aria-pressed="false">600 m</button>
+      </div>
+    </section>
+
+    <!-- 当前高度 -->
+    <section class="block">
+      <h2 class="block-title">当前切面高度</h2>
+      <div class="slider-row">
+        <input type="range" id="alti" min="0" max="100" value="55" aria-label="切面高度" />
+        <output id="altiVal">900 m</output>
+      </div>
+      <p class="hint">拖动滑块，这条线在山体上上下移动</p>
+    </section>
+
+    <!-- 模型缩放 -->
+    <section class="block">
+      <h2 class="block-title">模型缩放</h2>
+      <div class="slider-row">
+        <input type="range" id="zoom" min="20" max="300" value="100" aria-label="模型缩放" />
+        <output id="zoomVal">1.0×</output>
+      </div>
+      <p class="hint">放大 / 缩小模型，看整体与细节</p>
+    </section>
+
+    <!-- 显示 -->
+    <section class="block">
+      <h2 class="block-title">显示</h2>
+      <label class="check"><input type="checkbox" id="ckTerrain" checked /><span>三维山体</span></label>
+      <label class="check"><input type="checkbox" id="ckPlanes" checked /><span>半透明切平面</span></label>
+      <label class="check"><input type="checkbox" id="ckContours" checked /><span>等高线</span></label>
+      <label class="check"><input type="checkbox" id="ckBase" checked /><span>投影到底面（压平）</span></label>
+    </section>
+
+    <!-- 数据 -->
+    <section class="block">
+      <h2 class="block-title">地形数据</h2>
+      <div class="stat-row"><span>最高</span><b id="demMax">—</b></div>
+      <div class="stat-row"><span>最低</span><b id="demMin">—</b></div>
+      <div class="stat-row"><span>网格</span><b id="demGrid">—</b></div>
+    </section>
+
+    <footer class="panel-foot">
+      <button class="link-btn" id="btnReset">重置视角</button>
+    </footer>
+  </aside>
+
+</div>
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
