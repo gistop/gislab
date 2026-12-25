@@ -6159,6 +6159,15 @@ body.drawer-open { overflow: hidden; }
               <aside class="ss-side" aria-label="克里金参数">
                 <div class="ss-panel-title">数据 <small id="ssKrigDataName">iowa_stations_2025</small></div>
                 <label class="ss-row">
+                  <span>数据源</span>
+                  <div class="ss-btns" id="ssKrigSrc">
+                    <button data-src="iowa" aria-pressed="true" title="爱荷华州 323 个气象站 · 2025 年降水量（mm）">爱荷华降水</button>
+                    <button data-src="ukno2" aria-pressed="false" title="英国 AURN 背景站 74 个 · 2025 年 NO₂ 年均值（µg/m³）">英国 NO₂</button>
+                    <button data-src="meuse" aria-pressed="false" title="荷兰 Meuse 河漫滩 155 个表土样点 · 锌（mg/kg，对数域插值）">Meuse 锌</button>
+                    <button data-src="jura" aria-pressed="false" title="瑞士汝拉山区 359 个土壤样点 · 镉（mg/kg，对数域插值）">Jura 镉</button>
+                  </div>
+                </label>
+                <label class="ss-row">
                   <span>模型</span>
                   <div class="ss-btns" id="ssKrigModel">
                     <button data-model="exp" aria-pressed="true">指数</button>
@@ -6178,7 +6187,7 @@ body.drawer-open { overflow: hidden; }
                 </label>
                 <div class="ss-panel-title">读数</div>
                 <div class="ss-stats" id="ssKrigStats"></div>
-                <div class="ss-note">爱荷华州 323 个气象站 <b>2025 年年降水量</b>（mm，年值 163–1318）。<br>半变异函数由数据估计：块金 c₀ 8000 → 基台 ≈ 21000 mm²，变程 a 约 150 km。<br>调模型 / 变程 / 块金 → 克里金权重 λ 重新求解。</div>
+                <div class="ss-note" id="ssKrigNote2">爱荷华州 323 个气象站 <b>2025 年年降水量</b>（mm，年值 163–1318）。<br>半变异函数由数据估计：块金 c₀ 8000 → 基台 ≈ 21000 mm²，变程 a 约 150 km。<br>调模型 / 变程 / 块金 → 克里金权重 λ 重新求解。</div>
               </aside>
             </div>
           </div>
@@ -18425,19 +18434,63 @@ function meta0(res, n) {
 }
 
 /* ============================================================
-   ⑦ 克里金插值（Ordinary Kriging）—— 真实数据：爱荷华州 323 个气象站 2025 年年降水量
-   数据：assets/analysis/iowa_stations_2025_complete.geojson
-      properties: station_id, name, network, annual_prcp_mm, annual_prcp_in, elev_m, months_reported
-   半变异（由数据估计）：块金 c0≈8000 mm²，基台 c0+c1≈21000 mm²，变程 a≈150 km
+   ⑦ 克里金插值（Ordinary Kriging）—— 四套真实数据可切换（前端插值，纯 JS）
+   - iowa    : 爱荷华州 323 个气象站 2025 年年降水量（mm）          assets/analysis/iowa_stations_2025_complete.geojson
+   - ukno2   : 英国 AURN 背景站 74 个 2025 年 NO₂ 年均值（µg/m³）      assets/analysis/krig_uk_no2.json（+ uk_outline.geojson 裁剪）
+   - meuse   : 荷兰 Meuse 河漫滩 155 个表土样点 · 锌（mg/kg，对数域）  assets/analysis/krig_meuse.json（+ 3103 网格点）
+   - jura    : 瑞士汝拉山区 359 个土壤样点 · 镉（mg/kg，对数域）      assets/analysis/krig_jura.json（+ 5957 网格点）
+   数据来源：USGS / Defra UK-AIR (OGL v3.0) / gstat 教科书数据 / PyGStat（MIT）。
+   所有克里金都在「等距平面坐标」（km）下计算；经纬度数据先按视野中心做等距平面近似。
    ============================================================ */
-var KRIGO = { inited: false, map: null, ov: null, model: 'exp', aKm: 150, c0: 8000,
-              sta: null, ready: false, bounds: null, iowa: null };
+var KRIGO = { inited: false, map: null, ov: null, src: 'iowa',
+              model: 'exp', aKm: 150, c0: 8000,
+              sta: null, ready: false, bounds: null, iowa: null,
+              data: {},           /* srcId -> 已加载的数据 */
+              srcDef: null };
 
-/* 半变异函数模型（h 单位 km；a 变程；c0 块金；c1 基台） */
+/* 每套数据的配置：单位、坐标类型、量程（滑块 a/c0 与读数随源自适应）、默认模型 */
+var KRIG_SRCS = {
+  iowa: {
+    id: 'iowa', label: '爱荷华降水', dataName: 'iowa_stations_2025',
+    coord: 'll', varName: '年降水量', unit: 'mm', logV: false,
+    aMin: 50, aMax: 400, aStep: 10, aDef: 150,
+    c0Min: 0, c0Max: 15000, c0Step: 500, c0Def: 8000, sill: 21000,
+    model: 'exp', view: { center: [-93.5, 42.0], zoom: 6.6 },
+    note: '爱荷华州 323 个气象站 <b>2025 年年降水量</b>（mm，年值 163–1318）。<br>半变异函数由数据估计：块金 c₀ 8000 → 基台 ≈ 21000 mm²，变程 a 约 150 km。<br>调模型 / 变程 / 块金 → 克里金权重 λ 重新求解。'
+  },
+  ukno2: {
+    id: 'ukno2', label: '英国 NO₂', dataName: 'UK AURN NO₂ 2025',
+    coord: 'll', varName: 'NO₂ 年均值', unit: 'µg/m³', logV: false,
+    aMin: 20, aMax: 300, aStep: 10, aDef: 120,
+    c0Min: 0, c0Max: 30, c0Step: 1, c0Def: 0, sill: 26,
+    model: 'sph', view: { center: [-2.2, 54.2], zoom: 5.4 },
+    note: '英国 <b>AURN 背景站 74 个</b>（2025 年 NO₂ 年均值，µg/m³，数据捕获率 ≥ 75%；交通站仅作对照不参与插值）。<br>全国均值 11.9、范围 1.5–24.8：站点稀疏、相关性弱 → 插值面较平，越透明处（方差大）越不可靠。<br>底图用 Natural Earth 英国轮廓裁剪。'
+  },
+  meuse: {
+    id: 'meuse', label: 'Meuse 锌', dataName: 'Meuse topsoil · zinc',
+    coord: 'rd', varName: '表土锌', unit: 'mg/kg', logV: true,
+    aMin: 100, aMax: 1500, aStep: 50, aDef: 600,
+    c0Min: 0, c0Max: 0.6, c0Step: 0.02, c0Def: 0.05, sill: 0.6,
+    model: 'sph', view: { c3857: [639323, 6616772], zoom: 13.2 },   /* RD(180000,331700) → EPSG:3857（proj4） */
+    extent: [178.46, 181.54, 329.62, 333.74],
+    note: '荷兰 Meuse 河漫滩 <b>155 个表土样点</b>（gstat 教科书数据），目标变量 <b>锌 zinc</b>（mg/kg，113–1839）。<br>右偏 → 对 log(zinc) 插值再反变换（结果是中位数而非均值）；变程 a≈600 m，块金很小。<br>坐标 EPSG:28992（RD），40 m 网格 3103 点预测。'
+  },
+  jura: {
+    id: 'jura', label: 'Jura 镉', dataName: 'Jura soil · cadmium',
+    coord: 'km', varName: '土壤镉', unit: 'mg/kg', logV: true,
+    aMin: 0.2, aMax: 3.0, aStep: 0.1, aDef: 1.0,
+    c0Min: 0, c0Max: 0.8, c0Step: 0.02, c0Def: 0.35, sill: 0.85,
+    model: 'sph', view: { c3857: [783165, 5946501], zoom: 12.2 },   /* 本地 km(2.7,3.0) ≈ 2056 原点 + km → 3857：7.03E,47.03N（瑞士汝拉山区） */
+    extent: [0.45, 4.97, 0.48, 5.73],
+    _juraOrigin: [2566639, 1205532],   /* EPSG:2056 的 (7.0E,47.0N) 米坐标 ≈ 本地 km 原点 */
+    note: '瑞士汝拉山区 <b>359 个土壤样点</b>（PyGStat 教程数据），目标变量 <b>镉 Cd</b>（mg/kg，0.14–5.13，右偏）。<br>对 log(Cd) 插值再反变换（中位数）；变程 a≈1.0 km，块金 0.35。<br>本地公里坐标（Xloc/Yloc，km），97×117 网格 5957 点预测。'
+  }
+};
+
+/* 半变异函数模型（h 与 a 同单位；c0 块金；c1 偏基台） */
 function krigVario(h, a, model, c0, c1) {
-  var r = h / Math.max(1e-6, a);
+  var r = h / Math.max(1e-9, a);
   if (model === 'gauss') { r = r * 1.73; return c0 + c1 * (1 - Math.exp(-3 * r * r)); }
-  /* 高斯模型在远距离时权重可为负 → 画面出现径向条纹；这里用 1.73 倍变程并限制最大外推距离 */
   if (model === 'exp') return c0 + c1 * (1 - Math.exp(-3 * r));
   if (r >= 1) return c0 + c1;
   return c0 + c1 * (1.5 * r - 0.5 * r * r * r);
@@ -18463,7 +18516,7 @@ function krigSolve(A, b) {
   return M.map(function (row) { return row[n]; });
 }
 
-/* 普通克里金：样点（km 平面坐标）+ 最近 k 个 → 估计与方差 */
+/* 普通克里金：样点（平面坐标，与 a 同单位）+ 最近 k 个 → 估计与方差；返回 var 已按基台上界归一 */
 function krigPredict(samples, x, y, a, model, c0, c1) {
   var n = samples.length;
   var idx = [];
@@ -18478,18 +18531,10 @@ function krigPredict(samples, x, y, a, model, c0, c1) {
     idx = idx.filter(function (ii) {
       return Math.hypot(samples[ii].x - x, samples[ii].y - y) <= 3 * a;
     });
-    if (!idx.length) { /* 视野外没有近点 → 用最近 4 个 */
-      idx = [];
-      for (var t0 = 0; t0 < n; t0++) idx.push(t0);
-      idx.sort(function (p, q) {
-        var dp = (samples[p].x - x) * (samples[p].x - x) + (samples[p].y - y) * (samples[p].y - y);
-        var dq = (samples[q].x - x) * (samples[q].x - x) + (samples[q].y - y) * (samples[q].y - y);
-        return dp - dq;
-      });
-      idx = idx.slice(0, 4);
-    }
+    if (!idx.length) idx = idx.slice(0, 4);
   }
   var k = Math.min(16, n, idx.length);
+  if (!k) return null;
   var A = [], b = [];
   for (var i2 = 0; i2 < k; i2++) {
     var si = samples[idx[i2]];
@@ -18520,15 +18565,63 @@ function krigPredict(samples, x, y, a, model, c0, c1) {
   return { est: est, var: Math.max(0, varK) };
 }
 
+/* 注册 RD（EPSG:28992）投影到 OL / proj4（Meuse 视图用；若注册失败退回 3857 近似视图） */
+(function initRdProj() {
+  if (typeof proj4 === 'undefined' || !window.ol) return;
+  try {
+    if (!proj4.defs('EPSG:28992')) {
+      proj4.defs('EPSG:28992', '+proj=sterea +lat_0=52.15616055555555 +lon_0=5.38763888888889 +k=0.9999079 +x_0=155000 +y_0=463000 +ellps=bessel +towgs84=565.2369,50.0087,465.658,-0.406857,0.350733,-1.87035,4.0812 +units=m +no_defs +over');
+    }
+    if (ol.proj && ol.proj.proj4 && ol.proj.proj4.register) ol.proj.proj4.register(proj4);
+    if (!ol.proj.get('EPSG:28992')) {
+      var p = new ol.proj.Projection({ code: 'EPSG:28992', units: 'm', extent: [0, 280000, 300000, 620000] });
+      if (typeof p.setGetPointResolution === 'function') p.setGetPointResolution(function (res) { return res; });
+      ol.proj.addProjection(p);
+    }
+  } catch (e) {}
+})();
+
+/* 经纬度 → 等距平面 km（以中心为原点，与爱荷华页一致） */
+function krigLLtoKm(lon, lat, cen) {
+  var kx = 111.32 * Math.cos(cen[1] * Math.PI / 180), ky = 110.54;
+  return [(lon - cen[0]) * kx, (lat - cen[1]) * ky];
+}
+
+/* 三套新数据的文档结构与加载（按需懒加载，结果缓存在 KRIGO.data） */
+function krigLoadData(srcId) {
+  if (KRIGO.data[srcId]) return Promise.resolve(KRIGO.data[srcId]);
+  var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+  if (srcId === 'ukno2') {
+    return Promise.all([get('assets/analysis/krig_uk_no2.json'), get('assets/analysis/uk_outline.geojson')]).then(function (a) {
+      var d = a[0], outline = a[1];
+      d.outline = outline;
+      KRIGO.data.ukno2 = d;
+      return d;
+    });
+  }
+  if (srcId === 'meuse') return get('assets/analysis/krig_meuse.json').then(function (d) { KRIGO.data.meuse = d; return d; });
+  if (srcId === 'jura') return get('assets/analysis/krig_jura.json').then(function (d) { KRIGO.data.jura = d; return d; });
+  return Promise.reject(new Error('unknown src ' + srcId));
+}
+
 function krigInit() {
   if (KRIGO.inited) return;
   if (!$id('ssKrigStage')) return;
   KRIGO.inited = true;
   KRIGO.map = mkMap('ssKrigMap');
   KRIGO.ov = mkOverlay('ssKrigOv');
-  /* 爱荷华视野 */
-  KRIGO.map.getView().setCenter(ol.proj.fromLonLat([-93.5, 42.0]));
-  KRIGO.map.getView().setZoom(6.6);
+  KRIGO.srcDef = KRIG_SRCS[KRIGO.src];
+  KRIGO.map.getView().setCenter(ol.proj.fromLonLat(KRIGO.srcDef.view.center));
+  KRIGO.map.getView().setZoom(KRIGO.srcDef.view.zoom);
+
+  /* 数据源切换 */
+  var sb = $id('ssKrigSrc');
+  if (sb) sb.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var id = b.getAttribute('data-src');
+    if (id === KRIGO.src) return;
+    krigSwitchSrc(id);
+  });
 
   document.querySelectorAll('#ssKrigModel button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -18543,7 +18636,7 @@ function krigInit() {
   if (a) a.addEventListener('input', function () {
     KRIGO.aKm = +a.value;
     var av = $id('ssKrigAv');
-    if (av) av.textContent = a.value + ' km';
+    if (av) av.textContent = a.value + ' ' + krigAUnit();
     krigDraw();
   });
   var c0el = $id('ssKrigC0');
@@ -18568,6 +18661,7 @@ function krigInit() {
   /* 加载爱荷华州界（插值边界）—— 可选：缺省用站点外扩 0.1° 的矩形 */
   fetch('assets/analysis/iowa_state.geojson').then(function (r) { return r.json(); }).then(function (gj) {
     KRIGO.iowa = gj;
+    if (KRIGO.src === 'iowa') krigDraw();
   }).catch(function () { KRIGO.iowa = null; });
 
   /* 加载爱荷华站点（年降水量） */
@@ -18587,6 +18681,80 @@ function krigInit() {
   });
 }
 
+/* 变程单位：iowa/ukno2 用 km；meuse 用 m（坐标米，内部换算）；jura 用 km（本地公里网） */
+function krigAUnit() { var d = KRIG_SRCS[KRIGO.src]; return (d.coord === 'rd') ? 'm' : 'km'; }
+/* 把滑块里的 a（显示单位）换算成数据坐标里的 a（米或 km） */
+function krigACoord(aShow) { var d = KRIG_SRCS[KRIGO.src]; return d.coord === 'rd' ? aShow / 1000 : aShow; }
+
+/* 切数据源：加载数据、重置滑块量程/默认值/模型、换视野、更新说明 */
+function krigSwitchSrc(id) {
+  var def = KRIG_SRCS[id]; if (!def) return;
+  KRIGO.src = id; KRIGO.srcDef = def; KRIGO.ready = false;
+  var sb = $id('ssKrigSrc');
+  if (sb) sb.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-src') === id)); });
+  var dn = $id('ssKrigDataName'); if (dn) dn.textContent = def.dataName;
+  var nn = $id('ssKrigNote2'); if (nn) nn.innerHTML = def.note;
+  /* 滑块量程/默认值 */
+  var a = $id('ssKrigA'), c0 = $id('ssKrigC0');
+  if (a) { a.min = def.aMin; a.max = def.aMax; a.step = def.aStep; a.value = def.aDef; }
+  if (c0) { c0.min = def.c0Min; c0.max = def.c0Max; c0.step = def.c0Step; c0.value = def.c0Def; }
+  KRIGO.aKm = def.aDef; KRIGO.c0 = def.c0Def; KRIGO.model = def.model;
+  var av = $id('ssKrigAv'); if (av) av.textContent = def.aDef + ' ' + ((def.coord === 'rd') ? 'm' : 'km');
+  var cv = $id('ssKrigC0v'); if (cv) cv.textContent = String(def.c0Def);
+  document.querySelectorAll('#ssKrigModel button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-model') === def.model)); });
+  /* 视野：所有数据源视图仍用 EPSG:3857（底图瓦片直接可用） */
+  if (KRIGO.map) {
+    var v = KRIGO.map.getView();
+    if (def.view.c3857) v.setCenter(def.view.c3857);
+    else v.setCenter(ol.proj.fromLonLat(def.view.center || [0, 0]));
+    v.setZoom(def.view.zoom);
+  }
+  if (id === 'iowa') { KRIGO.ready = !!KRIGO.sta; krigDraw(); return; }
+  var st = $id('ssKrigStats');
+  if (st) st.innerHTML = '<div class="ss-stat"><span>状态</span><b>正在加载 ' + def.label + ' 数据…</b></div>';
+  krigLoadData(id).then(function () {
+    if (KRIGO.src !== id) return;
+    KRIGO.ready = true;
+    krigDraw();
+  }).catch(function (e) {
+    if (st) st.innerHTML = '<div class="ss-stat"><span>状态</span><b>数据加载失败：' + e.message + '</b></div>';
+  });
+}
+
+/* 通用：把当前数据源的样点转成「数据坐标」的样本（x/y/v，v 已对数变换若需要） */
+function krigBuildSamples() {
+  var id = KRIGO.src, def = KRIGO.srcDef;
+  if (id === 'iowa') {
+    if (!KRIGO.sta) return [];
+    return KRIGO.sta.map(function (s) { return { lon: s.lon, lat: s.lat, v: s.v, x: 0, y: 0 }; });
+  }
+  var d = KRIGO.data[id]; if (!d) return [];
+  if (id === 'ukno2') {
+    return (d.sites || []).map(function (s) {
+      return { lon: s[2], lat: s[3], v: s[4], name: s[1], id: s[0], loc: s[5], x: 0, y: 0 };
+    });
+  }
+  if (id === 'meuse') {
+    return (d.sites || []).map(function (s) {
+      return { x: s.x / 1000, y: s.y / 1000, v: def.logV ? Math.log(s.zn) : s.zn, name: '', xm: s.x, ym: s.y };
+    });
+  }
+  if (id === 'jura') {
+    return (d.sites || []).map(function (s) {
+      return { x: s.x, y: s.y, v: def.logV ? Math.log(s.cd) : s.cd, name: '' };
+    });
+  }
+  return [];
+}
+
+/* 克里金预测一个格点：(x,y) 在数据坐标系里；返回 {est(原变量), var} */
+function krigPredictAt(samples, x, y, a, model, c0, c1, logV) {
+  var r = krigPredict(samples, x, y, a, model, c0, c1);
+  if (!r) return null;
+  return { est: logV ? Math.exp(r.est) : r.est, var: r.var };
+}
+
+/* 逐格克里金：屏幕空间网格（不同数据用不同步长：Iowa 7px、UK 9px、meuse/jura 逐网格点/步长 5px） */
 function krigDraw() {
   var ov = KRIGO.ov, map = KRIGO.map;
   if (!ov || !map) return;
@@ -18596,14 +18764,17 @@ function krigDraw() {
     requestAnimationFrame(function () { map.updateSize(); krigDraw(); });
     return;
   }
-  if (!KRIGO.ready || !KRIGO.sta) return;
+  if (!KRIGO.ready) return;
+  var def = KRIGO.srcDef || KRIG_SRCS[KRIGO.src];
+  if (!def) return;
   var W = ov.cv.width / dpr, H = ov.cv.height / dpr;
 
   function toPx(lon, lat) {
     var p = map.getPixelFromCoordinate(ol.proj.fromLonLat([lon, lat]));
     return p ? [p[0] / dpr, p[1] / dpr] : null;
   }
-  if (!toPx(-93.5, 42.0)) {
+  var probe = toPx(-93.5, 42.0);
+  if (!probe) {
     KRIGO._retry = (KRIGO._retry || 0) + 1;
     if (KRIGO._retry < 12) requestAnimationFrame(function () { map.updateSize(); krigDraw(); });
     return;
@@ -18611,82 +18782,125 @@ function krigDraw() {
   KRIGO._retry = 0;
   ov.clear();
 
-  /* 样点（视野内）→ km 平面坐标（视野中心为原点） */
-  var ext = map.getView().calculateExtent(map.getSize());
-  var extLL = ol.proj.transformExtent(ext, 'EPSG:3857', 'EPSG:4326');
-  var cen = [(extLL[0] + extLL[2]) / 2, (extLL[1] + extLL[3]) / 2];
-  var kx = 111.32 * Math.cos(cen[1] * Math.PI / 180), ky = 110.54;
-  var samples = [];
-  KRIGO.sta.forEach(function (s) {
-    if (s.lon < extLL[0] - 1 || s.lon > extLL[2] + 1 || s.lat < extLL[1] - 1 || s.lat > extLL[3] + 1) return;
-    samples.push({ x: (s.lon - cen[0]) * kx, y: (s.lat - cen[1]) * ky, v: s.v, lon: s.lon, lat: s.lat });
-  });
-  if (!samples.length) {
-    var st0 = $id('ssKrigStats');
-    if (st0) st0.innerHTML = '<div class="ss-stat"><span>提示</span><b>视野内没有站点</b></div>';
-    return;
-  }
+  var aKm = KRIGO.aKm, model = KRIGO.model, c0 = KRIGO.c0;
+  var sill = def.sill;
+  var c1 = Math.max(1e-9, sill - c0);
+  var logV = !!def.logV;
 
-  /* ---------- 爱荷华州边界（插值边界）：先把边界画成屏幕路径（createPath2D 用于裁剪） ---------- */
+  /* ---------- 按数据源构造样点（数据坐标） ---------- */
+  var samples = [], vmin = Infinity, vmax = -Infinity;
   var statePath = null;
-  if (KRIGO.iowa && KRIGO.iowa.features) {
-    statePath = new Path2D();
-    KRIGO.iowa.features.forEach(function (f) {
-      var g = f.geometry; if (!g) return;
-      var polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
-      polys.forEach(function (poly) {
-        poly.forEach(function (ring) {
-          for (var i2 = 0; i2 < ring.length; i2++) {
-            var pp = toPx(ring[i2][0], ring[i2][1]);
-            if (!pp) continue;
-            if (i2 === 0) statePath.moveTo(pp[0], pp[1]); else statePath.lineTo(pp[0], pp[1]);
-          }
-          statePath.closePath();
+
+  if (def.coord === 'll') {
+    /* 经纬度数据（Iowa / UK NO2）：以视野中心为原点转等距平面 km */
+    var ext = map.getView().calculateExtent(map.getSize());
+    var extLL = ol.proj.transformExtent(ext, 'EPSG:3857', 'EPSG:4326');
+    var cen = [(extLL[0] + extLL[2]) / 2, (extLL[1] + extLL[3]) / 2];
+    var raw = krigBuildSamples();
+    raw.forEach(function (s) {
+      if (s.lon < extLL[0] - 1 || s.lon > extLL[2] + 1 || s.lat < extLL[1] - 1 || s.lat > extLL[3] + 1) return;
+      var q = krigLLtoKm(s.lon, s.lat, cen);
+      samples.push({ x: q[0], y: q[1], v: s.v, lon: s.lon, lat: s.lat, name: s.name });
+    });
+    if (!samples.length) { var st0 = $id('ssKrigStats'); if (st0) st0.innerHTML = '<div class="ss-stat"><span>提示</span><b>视野内没有站点</b></div>'; return; }
+    /* 边界：iowa 用州界；ukno2 用英国轮廓 */
+    var gsel = KRIGO.src === 'iowa' ? KRIGO.iowa : (KRIGO.data.ukno2 && KRIGO.data.ukno2.outline);
+    if (gsel && gsel.features) {
+      statePath = new Path2D();
+      gsel.features.forEach(function (f) {
+        var g = f.geometry; if (!g) return;
+        var polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
+        polys.forEach(function (poly) {
+          poly.forEach(function (ring) {
+            for (var i2 = 0; i2 < ring.length; i2++) {
+              var pp = toPx(ring[i2][0], ring[i2][1]);
+              if (!pp) continue;
+              if (i2 === 0) statePath.moveTo(pp[0], pp[1]); else statePath.lineTo(pp[0], pp[1]);
+            }
+            statePath.closePath();
+          });
         });
       });
+    }
+    krigPaintGrid(toPx, samples, cen, null, logV, aKm, model, c0, c1, sill, def, statePath);
+  } else {
+    /* 平面数据（Meuse RD 米 / Jura 本地 km）：统一映射到 3857 显示 */
+    var raw2 = krigBuildSamples();
+    var isRd = def.coord === 'rd';
+    var jO = def._juraOrigin || [2566639, 1205532];
+    /* 数据坐标(km) → 3857 坐标（米） */
+    function dataTo3857(xk, yk) {
+      if (isRd) return proj4('EPSG:28992', 'EPSG:3857', [xk * 1000, yk * 1000]);
+      return proj4('EPSG:2056', 'EPSG:3857', [jO[0] + xk * 1000, jO[1] + yk * 1000]);
+    }
+    /* 3857 → 数据坐标(km) */
+    function c3857ToData(c) {
+      if (isRd) { var r1 = proj4('EPSG:3857', 'EPSG:28992', c); return [r1[0] / 1000, r1[1] / 1000]; }
+      var r2 = proj4('EPSG:3857', 'EPSG:2056', c); return [(r2[0] - jO[0]) / 1000, (r2[1] - jO[1]) / 1000];
+    }
+    raw2.forEach(function (s) { s.x = s.x * (isRd ? 1 / 1000 : 1); s.y = s.y * (isRd ? 1 / 1000 : 1); });
+    samples = raw2;
+    var sPx = samples.map(function (s) {
+      try { var cc = dataTo3857(s.x, s.y); var p = map.getPixelFromCoordinate(cc); return p ? [p[0] / dpr, p[1] / dpr] : null; } catch (e) { return null; }
     });
+    function pxToData(px, py) {
+      var c = map.getCoordinateFromPixel([px * dpr, py * dpr]);
+      try { return c3857ToData(c); } catch (e) { return [0, 0]; }
+    }
+    /* a：rd 下用户调的是 m → 数据 km（aKm/1000）；jura km 直接用 */
+    krigPaintGrid(null, samples, null, pxToData, logV, isRd ? aKm / 1000 : aKm, model, c0, c1, sill, def, null, sPx);
   }
+}
 
-  /* 值域（颜色映射）：本视野内样值 */
+/* 实际绘制：网格逐格预测 → offscreen 着色 → clip 到边界 → 画站点 */
+function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, sill, def, statePath, sPxIn) {
+  var ov = KRIGO.ov, map = KRIGO.map, ctx = ov.ctx, dpr = ov.dpr;
+  var W = ov.cv.width / dpr, H = ov.cv.height / dpr;
+  var aCoord = aKm;   /* 数据坐标单位：ll/km → km；rd 内部 km */
+  /* 数据坐标下的裁剪范围（平面数据用；超出范围不着色 → 不会在样点之外糊出条纹） */
+  var extK = def.extent || null;
   var vmin = Infinity, vmax = -Infinity, vsum = 0;
   samples.forEach(function (s) { if (s.v < vmin) vmin = s.v; if (s.v > vmax) vmax = s.v; vsum += s.v; });
-  var vspan = Math.max(1e-6, vmax - vmin);
+  var vspan = Math.max(1e-9, vmax - vmin);
 
-  /* 逐格克里金（屏幕空间网格，step 7 → 约 115×125 个格点） */
-  var step = 7;
+  /* 步长：Iowa 7px；UK 9px；meuse/jura 5px（平面） */
+  var step = (def.id === 'iowa') ? 7 : (def.id === 'ukno2' ? 9 : 5);
   var cols = Math.ceil(W / step), rows = Math.ceil(H / step);
   var off = document.createElement('canvas');
   off.width = cols; off.height = rows;
   var octx = off.getContext('2d');
   var img = octx.createImageData(cols, rows);
-  var aKm = KRIGO.aKm, model = KRIGO.model;
-  var c0 = KRIGO.c0;
-  var c1 = Math.max(100, 21000 - c0);   /* 基台保持 ~21000 不变（块金↑ → 随机性↑） */
+  var kx = cen ? 111.32 * Math.cos(cen[1] * Math.PI / 180) : 1, ky = cen ? 110.54 : 1;
 
   for (var j = 0; j < rows; j++) {
     for (var i = 0; i < cols; i++) {
       var sx = i * step + step / 2, sy = j * step + step / 2;
-      var coord = map.getCoordinateFromPixel([sx * dpr, sy * dpr]);
-      var ll = ol.proj.toLonLat(coord);
-      var x = (ll[0] - cen[0]) * kx, y = (ll[1] - cen[1]) * ky;
-      var r = krigPredict(samples, x, y, aKm, model, c0, c1);
-      var tt = clamp((r.est - vmin) / vspan, 0, 1);
-      var cc = ramp(tt);
+      var dx, dy;
+      if (pxToData) {
+        var q = pxToData(sx, sy); dx = q[0]; dy = q[1];
+      } else {
+        var coord = map.getCoordinateFromPixel([sx * dpr, sy * dpr]);
+        var ll = ol.proj.toLonLat(coord);
+        dx = (ll[0] - cen[0]) * kx; dy = (ll[1] - cen[1]) * ky;
+      }
       var idx = (j * cols + i) * 4;
+      if (extK && (dx < extK[0] || dx > extK[1] || dy < extK[2] || dy > extK[3])) { img.data[idx + 3] = 0; continue; }
+      var r = krigPredict(samples, dx, dy, aCoord, model, c0, c1);
+      if (!r) { img.data[idx + 3] = 0; continue; }
+      var est = logV ? Math.exp(r.est) : r.est;
+      var tt = clamp((est - vmin) / vspan, 0, 1);
+      var cc = ramp(tt);
       img.data[idx] = cc[0]; img.data[idx + 1] = cc[1]; img.data[idx + 2] = cc[2];
-      /* 克里金方差：以基台为尺度归一化（var/基台 0..1）→ 方差大（离站远）更透明 */
-      var vv = clamp(r.var / 21000, 0, 1);
+      var vv = clamp(r.var / sill, 0, 1);
       img.data[idx + 3] = Math.round(70 + 175 * (1 - vv));
     }
   }
   octx.putImageData(img, 0, 0);
   ctx.save();
-  /* 只画在爱荷华州界内（无州界时退回全屏） */
   if (statePath) ctx.clip(statePath);
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(off, 0, 0, cols, rows, 0, 0, cols * step, rows * step);
   ctx.restore();
-  /* 州界轮廓（金色描边）压在插值面上 */
   if (statePath) {
     ctx.save();
     ctx.strokeStyle = 'rgba(226,185,121,0.9)';
@@ -18695,34 +18909,50 @@ function krigDraw() {
     ctx.restore();
   }
 
-  /* 站点（爱荷华站）：白点 + 深色描边 */
-  samples.forEach(function (s) {
-    var q = toPx(s.lon, s.lat);
-    if (!q) return;
-    ctx.beginPath(); ctx.arc(q[0], q[1], 2.4, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
-    ctx.strokeStyle = 'rgba(8,10,13,0.65)'; ctx.lineWidth = 0.8; ctx.stroke();
-  });
+  /* 站点：经纬度数据用 toPx；平面数据用预计算像素 sPxIn */
+  if (sPxIn && sPxIn.length) {
+    sPxIn.forEach(function (q) {
+      if (!q) return;
+      ctx.beginPath(); ctx.arc(q[0], q[1], def.id === 'meuse' ? 1.6 : 2.0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(8,10,13,0.65)'; ctx.lineWidth = 0.7; ctx.stroke();
+    });
+  } else {
+    samples.forEach(function (s) {
+      var q = toPx(s.lon, s.lat);
+      if (!q) return;
+      ctx.beginPath(); ctx.arc(q[0], q[1], def.id === 'ukno2' ? 2.0 : 2.4, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(8,10,13,0.65)'; ctx.lineWidth = 0.8; ctx.stroke();
+    });
+  }
 
   /* 读数 */
   var st = $id('ssKrigStats');
   if (st) {
+    var mm = (def.coord === 'rd') ? aKm + ' m' : (aKm + ' km');
+    var fmtV = function (v) { return (Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(2)); };
+    var rawMin = logV ? Math.exp(vmin) : vmin, rawMax = logV ? Math.exp(vmax) : vmax;
+    var rawMean = logV ? (samples.reduce(function (a, s) { return a + Math.exp(s.v); }, 0) / samples.length) : (vsum / samples.length);
     st.innerHTML =
-      '<div class="ss-stat"><span>站点数（视野内）</span><b>' + samples.length + '</b></div>' +
-      '<div class="ss-stat"><span>年降水范围</span><b>' + Math.round(vmin) + ' – ' + Math.round(vmax) + ' mm</b></div>' +
-      '<div class="ss-stat"><span>站点均值</span><b>' + Math.round(vsum / samples.length) + ' mm</b></div>' +
+      '<div class="ss-stat"><span>' + (def.coord === 'll' ? '站点数（视野内）' : '样点数') + '</span><b>' + samples.length + '</b></div>' +
+      '<div class="ss-stat"><span>' + def.varName + '范围</span><b>' + fmtV(rawMin) + ' – ' + fmtV(rawMax) + ' ' + def.unit + '</b></div>' +
+      '<div class="ss-stat"><span>样点均值</span><b>' + fmtV(rawMean) + ' ' + def.unit + '</b></div>' +
       '<div class="ss-stat"><span>模型</span><b>' + (model === 'gauss' ? '高斯' : model === 'exp' ? '指数' : '球状') + '</b></div>' +
-      '<div class="ss-stat"><span>变程 a</span><b>' + aKm + ' km</b></div>' +
+      '<div class="ss-stat"><span>变程 a</span><b>' + mm + '</b></div>' +
       '<div class="ss-stat"><span>块金 / 基台</span><b>' + c0 + ' / ' + (c0 + c1) + '</b></div>' +
       '<div class="ss-stat"><span>网格</span><b>' + cols + '×' + rows + '</b></div>';
   }
   var lg = $id('ssKrigLegend');
   if (lg) {
     lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' +
-      [0, .18, .38, .55, .72, .86, 1].map(rampCss).join(',') + ')"></span><span>高 年降水</span>' +
+      [0, .18, .38, .55, .72, .86, 1].map(rampCss).join(',') + ')"></span><span>高 ' + def.varName + '</span>' +
       '<span class="ss-lg-sep"></span><span>越透明 = 克里金方差越大（离站越远）</span>';
   }
 }
+
+/* ---------- 调试导出 ---------- */
+window.__KRIG__ = { srcs: KRIG_SRCS, state: KRIGO, predict: krigPredict };
 
 /* ============================================================
    ⑧ 影像分类（Classification）—— ①高程分级（麦德林 DEM） ②地物分类（巴塞罗那 Landsat SR）

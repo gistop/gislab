@@ -572,6 +572,17 @@ GeoTIFF 用 `window.GeoTIFF`（vendor），GeoJSON/SHP 归一化到 0..1 模型�
 > 数据口径注意：2026 年只到 9 月（27 起，未纳入）；2025 年 45 起（偏低但完整）；同一 `EVENT_UNIQUE_ID` 多行 = 多人受害，
 > 不能按「完全重复」删；`GO-2018104863` 这组 ID 跨 2010–2017 多处，三元组去重保留 7 条（不误吞）。
 >
+> 2026-12 更新：克里金页（ana-krig）四数据源切换（`#ssKrigSrc`，`KRIG_SRCS` 配置表 + `krigSwitchSrc()`），前端纯 JS 克里金（`krigPredict` 普通克里金 16 近邻）：
+> - iowa：原有 323 站 2025 年降水（mm，视图 3857 经纬度）
+> - ukno2：`assets/analysis/krig_uk_no2.json`（英国 AURN 背景站 74 个 · 2025 NO₂ µg/m³，捕获率≥75%；`uk_outline.geojson` 裁剪）；
+>   数据由 `summary_annual_AURN_2025.rds` + `AURN_metadata.RData` 用 pyreadr 合并
+> - meuse：`assets/analysis/krig_meuse.json`（Meuse 155 样点 · 锌，对数域 log(zn) 插值再 exp；3103 网格点；RD EPSG:28992 经 proj4 → 3857 显示）
+> - jura：`assets/analysis/krig_jura.json`（Jura 359 样点 · 镉，log(cd)；5957 网格点；本地 km → 2056 原点 (2566639,1205532)+km → 3857，约 7.03°E,47.03°N）
+> - 每源配置：`coord`（ll/rd/km）、`logV`、`aMin/aMax/aDef`、`c0Min/c0Max/c0Def`、`sill`、`model`、`view.c3857`、`extent`（数据坐标裁剪，平面数据样点外不着色）；
+>   切源时滑块量程/值/模型/说明/视野自动换；读数显示 样点数 / 值域 / 均值 / 模型 / 变程（rd 显示 m）/ 块金基台 / 网格
+> - 数值对照：jura (2.5,3.0) 球状 a=1 c0=.35 c1=.5 → 1.8198；meuse (180,331.5) 球状 a=.6 c0=.05 c1=.55 → 170.8（与 Python 参照一致）
+> - 调试导出 `window.__KRIG__ = { srcs, state, predict }`
+>
 > 2026-12 更新：LISA 页面换成真实数据 + **双数据源切换**（`#ssLisaSrc`：芝加哥 / 英国脱欧，`LISA_SRC` 表）：
 > - 芝加哥 `assets/analysis/community_crime_2025.geojson`（77 个 Community Area，`total`/`violent`，视野 (-87.74, 41.84) z10.4）
 > - 英国 `assets/analysis/uk_brexit_lad.geojson`（380 个 LAD，由 `local_authority_districts.geojson` 391 区 ×
