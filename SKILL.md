@@ -591,6 +591,12 @@ GeoTIFF 用 `window.GeoTIFF`（vendor），GeoJSON/SHP 归一化到 0..1 模型�
 >   面板竖排 3 个复选框：插值图层（interp）/ 研究区边界（bound）/ 站点（pts），状态 `KRIGO.show`。
 >   `krigPaintGrid` 按开关分层：关 interp 时跳过整个网格计算（瞬时）、关 bound 不描金线（麦迪逊「普查街区」模式下 bound=1 时描 269 个街区轮廓）、
 >   关 pts 不画白点；图例 `#ssKrigLegend` 随 interp 淡出（opacity .28）；点外部 / Esc 收起
+> - sfbay（湾区雨量，第 5 套切换数据）：`assets/analysis/krig_sfbay.json`（旧金山湾区 9 县 450 个雨量站年均降水量，英寸，
+>   19–94，均值 41.1；由 PyGIS 插值教程 `sf_bay_rainfall` / `sf_bay_counties` 两个 WGS84 shapefile 经 ogr2ogr 导出，
+>   县界 41 个环 Douglas-Peucker 抽稀 0.003° 后存为 `rings:[[sign,[[lon,lat],…]],…]`）。经纬度数据，以视野中心等距平面 km 计算；
+>   变程默认 25 km、块金 0、球状模型、基台 500；`sfInRings(lon,lat,rings)` 射线法（even-odd，含洞）按 9 县轮廓裁剪插值面，
+>   `sfRings` 存在时 `SHOW.bound` 描 9 县金色边界；`view.center [-122.33,37.85]` z8.3
+> - 克里金页控件栈同时补了底图切换 `.ss-bm[data-ssbm="ssKrigMap"]`（在图层按钮上方；`.ss-bm + .ss-ly .ss-ly-toggle` 底部圆角）
 > - 调试导出 `window.__KRIG__ = { srcs, state, predict }`
 >
 > 2026-12 更新：LISA 页面换成真实数据 + **双数据源切换**（`#ssLisaSrc`：芝加哥 / 英国脱欧，`LISA_SRC` 表）：

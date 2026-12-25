@@ -1612,6 +1612,8 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .ss-ctrl-stack .ol-zoom button:hover { color: var(--brass); background: rgb(226 185 121 / 10%); }
 /* 图层按钮（克里金右下控件栈内）：同 .ss-bm 单按钮 + 向左展开面板 */
 .ss-ly { position: static; display: flex; flex-direction: row-reverse; align-items: center; width: 100%; }
+/* 控件栈中紧跟在底图按钮之后的图层按钮（克里金页：底图在上、图层在下）→ 底部圆角 */
+.ss-bm + .ss-ly .ss-ly-toggle { border-radius: 0 0 8px 8px; }
 .ss-ly-toggle {
   width: 26px; height: 26px; padding: 0; flex: none;
   display: grid; place-items: center;
@@ -6161,7 +6163,7 @@ body.drawer-open { overflow: hidden; }
                   <!-- 图层按钮：向左展开的图层清单（同底图按钮的胶囊交互） -->
                   <div class="ss-ly" id="ssKrigLy" role="group" aria-label="图层">
                     <button class="ss-ly-toggle" type="button" aria-expanded="false" aria-label="图层" title="图层显示 / 隐藏">
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/></svg>
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
                     </button>
                     <div class="ss-ly-panel">
                       <label class="ss-ly-chk"><input type="checkbox" data-ly="interp" checked><i class="ss-ly-swatch" style="background:linear-gradient(90deg,#1436a0,#1ea0a0,#6ebe5a,#ffe646,#ec7832,#d22828)"></i><span>插值图层</span></label>
@@ -6212,6 +6214,7 @@ body.drawer-open { overflow: hidden; }
                     <button data-src="meuse" aria-pressed="false" title="荷兰 Meuse 河漫滩 155 个表土样点 · 锌（mg/kg，对数域插值）">Meuse 锌</button>
                     <button data-src="jura" aria-pressed="false" title="瑞士汝拉山区 359 个土壤样点 · 镉（mg/kg，对数域插值）">Jura 镉</button>
                     <button data-src="madison" aria-pressed="false" title="麦迪逊（威斯康星）城市热岛 139 个温度传感器 · 2016-08-08 20:00（°F）">麦迪逊热岛</button>
+                    <button data-src="sfbay" aria-pressed="false" title="旧金山湾区 9 县 450 个雨量站 · 年均降水量（英寸）">湾区雨量</button>
                   </div>
                 </label>
                 <label class="ss-row" id="ssKrigClipRow" hidden>
@@ -18541,6 +18544,15 @@ var KRIG_SRCS = {
     _juraOrigin: [2566639, 1205532],   /* EPSG:2056 的 (7.0E,47.0N) 米坐标 ≈ 本地 km 原点 */
     note: '瑞士汝拉山区 <b>359 个土壤样点</b>（PyGStat 教程数据），目标变量 <b>镉 Cd</b>（mg/kg，0.14–5.13，右偏）。<br>对 log(Cd) 插值再反变换（中位数）；变程 a≈1.0 km，块金 0.35。<br>本地公里坐标（Xloc/Yloc，km），97×117 网格 5957 点预测。'
   },
+  sfbay: {
+    id: 'sfbay', label: '湾区雨量', dataName: 'SF Bay rainfall · counties',
+    coord: 'll', varName: '年降水量', unit: 'in', logV: false,
+    aMin: 5, aMax: 80, aStep: 5, aDef: 25,
+    c0Min: 0, c0Max: 500, c0Step: 10, c0Def: 0, sill: 500,
+    model: 'sph', view: { center: [-122.33, 37.85], zoom: 8.3 },
+    counties: true,   /* 用 9 县轮廓裁剪（KRIGO.data.sfbay.polys） */
+    note: '旧金山湾区 9 县 <b>450 个雨量站</b>的年均降水量（英寸，19–94）。<br>来自 PyGIS 插值教程 <i>Interpolation</i> 的起始数据（sf_bay_rainfall / sf_bay_counties）。<br>沿海（旧金山半岛、圣克鲁斯山）多雨、东湾内陆干燥，变程 a 约 25 km；按县界轮廓裁剪插值面。'
+  },
   madison: {
     id: 'madison', label: '麦迪逊热岛', dataName: 'Madison urban heat · 2016-08-08',
     coord: 'll', varName: '气温', unit: '°F', logV: false,
@@ -18653,7 +18665,20 @@ function krigLLtoKm(lon, lat, cen) {
   return [(lon - cen[0]) * kx, (lat - cen[1]) * ky];
 }
 
-/* 三套新数据的文档结构与加载（按需懒加载，结果缓存在 KRIGO.data） */
+/* 经纬度点是否落在环集合内（射线法，even-odd：外环 + 洞一起计数） */
+function sfInRings(lon, lat, rings) {
+  var inside = false;
+  for (var k = 0; k < rings.length; k++) {
+    var r = rings[k][1];
+    for (var i = 0, j = r.length - 1; i < r.length; j = i++) {
+      var xi = r[i][0], yi = r[i][1], xj = r[j][0], yj = r[j][1];
+      if (((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/* 新数据的文档结构与加载（按需懒加载，结果缓存在 KRIGO.data） */
 function krigLoadData(srcId) {
   if (KRIGO.data[srcId]) return Promise.resolve(KRIGO.data[srcId]);
   var get = function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
@@ -18665,6 +18690,10 @@ function krigLoadData(srcId) {
       return d;
     });
   }
+  if (srcId === 'sfbay') return get('assets/analysis/krig_sfbay.json').then(function (d) {
+    KRIGO.data.sfbay = { sites: d.sites, rings: d.rings, extent: d.extent };
+    return KRIGO.data.sfbay;
+  });
   if (srcId === 'meuse') return get('assets/analysis/krig_meuse.json').then(function (d) { KRIGO.data.meuse = d; return d; });
   if (srcId === 'jura') return get('assets/analysis/krig_jura.json').then(function (d) { KRIGO.data.jura = d; return d; });
   if (srcId === 'madison') return Promise.all([get('assets/analysis/krig_madison.json'), get('assets/analysis/madison_blockgroups.geojson')]).then(function (a) {
@@ -18855,6 +18884,11 @@ function krigBuildSamples() {
       return { x: s.x, y: s.y, v: def.logV ? Math.log(s.cd) : s.cd, name: '' };
     });
   }
+  if (id === 'sfbay') {
+    return (d.sites || []).map(function (s) {
+      return { lon: s[0], lat: s[1], v: s[2], name: '', id: '' };
+    });
+  }
   if (id === 'madison') {
     return (d.sites || []).map(function (s) {
       return { lon: s[2], lat: s[1], v: s[3], name: s[0], id: s[0] };
@@ -18919,8 +18953,8 @@ function krigDraw() {
       samples.push({ x: q[0], y: q[1], v: s.v, lon: s.lon, lat: s.lat, name: s.name });
     });
     if (!samples.length) { var st0 = $id('ssKrigStats'); if (st0) st0.innerHTML = '<div class="ss-stat"><span>提示</span><b>视野内没有站点</b></div>'; return; }
-    /* 边界：iowa 用州界；ukno2 用英国轮廓 */
-    var gsel = KRIGO.src === 'iowa' ? KRIGO.iowa : (KRIGO.data.ukno2 && KRIGO.data.ukno2.outline);
+    /* 边界：iowa 用州界；ukno2 用英国轮廓；sfbay 在 krigPaintGrid 里用 9 县轮廓裁剪/描边 */
+    var gsel = KRIGO.src === 'iowa' ? KRIGO.iowa : (KRIGO.src !== 'sfbay' && KRIGO.data.ukno2 && KRIGO.data.ukno2.outline);
     if (gsel && gsel.features) {
       statePath = new Path2D();
       gsel.features.forEach(function (f) {
@@ -18976,6 +19010,7 @@ function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, s
   var SHOW = KRIGO.show || { interp: true, bound: true, pts: true };
   /* 数据坐标下的裁剪范围（平面数据用；超出范围不着色 → 不会在样点之外糊出条纹） */
   var extK = def.extent || null;
+  var sfRings = (def.id === 'sfbay' && KRIGO.data.sfbay) ? KRIGO.data.sfbay.rings : null;
 
   /* madison 专用「普查街区」裁剪：把全部街区多边形画进一张屏幕级 mask canvas（1:1 像素），逐格查 alpha */
   var maskCv = null, maskCtx = null;
@@ -19033,6 +19068,11 @@ function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, s
         if (mpx[3] < 128) { img.data[idx + 3] = 0; continue; }
       }
       if (extK && (dx < extK[0] || dx > extK[1] || dy < extK[2] || dy > extK[3])) { img.data[idx + 3] = 0; continue; }
+      if (sfRings) {
+        /* 旧金山湾区：只画在 9 县轮廓内（经 Web 墨卡托 y 拉伸校正后做射线法） */
+        var cLL2 = ol.proj.toLonLat(map.getCoordinateFromPixel([sx * dpr, sy * dpr]));
+        if (!sfInRings(cLL2[0], cLL2[1], sfRings)) { img.data[idx + 3] = 0; continue; }
+      }
       if (extentLL) {
         /* 经纬度数据：用屏幕点反算经纬度判范围（extentLL = [lonMin, latMin, lonMax, latMax]） */
         var cLL = ol.proj.toLonLat(map.getCoordinateFromPixel([sx * dpr, sy * dpr]));
@@ -19062,6 +19102,19 @@ function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, s
     ctx.strokeStyle = 'rgba(226,185,121,0.9)';
     ctx.lineWidth = 1.6;
     if (statePath) ctx.stroke(statePath);
+    else if (sfRings) {
+      sfRings.forEach(function (rr2) {
+        var ring2 = rr2[1];
+        ctx.beginPath();
+        for (var i2 = 0; i2 < ring2.length; i2++) {
+          var pp = toPx(ring2[i2][0], ring2[i2][1]);
+          if (!pp) continue;
+          if (i2 === 0) ctx.moveTo(pp[0], pp[1]); else ctx.lineTo(pp[0], pp[1]);
+        }
+        ctx.closePath();
+        ctx.stroke();
+      });
+    }
     else if (def.id === 'madison' && KRIGO.clip === 'blocks' && KRIGO.data.madison && KRIGO.data.madison.blocks) {
       (KRIGO.data.madison.blocks.features || []).forEach(function (f) {
         var g = f.geometry; if (!g) return;
