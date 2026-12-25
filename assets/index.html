@@ -6168,6 +6168,13 @@ body.drawer-open { overflow: hidden; }
                     <button data-src="madison" aria-pressed="false" title="麦迪逊（威斯康星）城市热岛 139 个温度传感器 · 2016-08-08 20:00（°F）">麦迪逊热岛</button>
                   </div>
                 </label>
+                <label class="ss-row" id="ssKrigClipRow" hidden>
+                  <span>插值范围</span>
+                  <div class="ss-btns" id="ssKrigClip">
+                    <button data-clip="box" aria-pressed="true" title="在传感器覆盖范围内插值（矩形范围）">覆盖区</button>
+                    <button data-clip="blocks" aria-pressed="false" title="只对普查街区（Block Groups）内部插值，街区外不着色">普查街区</button>
+                  </div>
+                </label>
                 <label class="ss-row">
                   <span>模型</span>
                   <div class="ss-btns" id="ssKrigModel">
@@ -18444,6 +18451,7 @@ function meta0(res, n) {
    所有克里金都在「等距平面坐标」（km）下计算；经纬度数据先按视野中心做等距平面近似。
    ============================================================ */
 var KRIGO = { inited: false, map: null, ov: null, src: 'iowa',
+              clip: 'box',          /* madison 专用：'box' 传感器覆盖区 | 'blocks' 普查街区 */
               model: 'exp', aKm: 150, c0: 8000,
               sta: null, ready: false, bounds: null, iowa: null,
               data: {},           /* srcId -> 已加载的数据 */
@@ -18493,6 +18501,7 @@ var KRIG_SRCS = {
     c0Min: 0, c0Max: 2, c0Step: 0.05, c0Def: 0.3, sill: 6.5,
     model: 'sph', view: { center: [-89.394, 43.10], zoom: 10.4 },
     extentLL: [-89.72, 42.87, -89.11, 43.33],   /* 只在这片范围内着色（传感器覆盖区外扩） */
+    blocksUrl: 'assets/analysis/madison_blockgroups.geojson',   /* 普查街区（Block Groups）裁剪用 */
     note: '美国麦迪逊（威斯康星）<b>城市热岛</b>：139 个 HOBO 温度传感器（路灯 3.5 m 高），2016-08-08 20:00 的瞬时气温（°F，73.4–83.9）。<br>ESRI 教程 <i>Analyze urban heat using kriging</i> 的起始数据（NTL LTER，CC-BY）。<br>在 2 km 左右尺度上温度变化快（变程 a≈4 km、块金 0.3）；市中心的暖核与郊区冷区就是热岛。'
   }
 };
@@ -18611,7 +18620,11 @@ function krigLoadData(srcId) {
   }
   if (srcId === 'meuse') return get('assets/analysis/krig_meuse.json').then(function (d) { KRIGO.data.meuse = d; return d; });
   if (srcId === 'jura') return get('assets/analysis/krig_jura.json').then(function (d) { KRIGO.data.jura = d; return d; });
-  if (srcId === 'madison') return get('assets/analysis/krig_madison.json').then(function (d) { KRIGO.data.madison = d; return d; });
+  if (srcId === 'madison') return Promise.all([get('assets/analysis/krig_madison.json'), get('assets/analysis/madison_blockgroups.geojson')]).then(function (a) {
+    a[0].blocks = a[1];
+    KRIGO.data.madison = a[0];
+    return a[0];
+  });
   return Promise.reject(new Error('unknown src ' + srcId));
 }
 
@@ -18625,6 +18638,14 @@ function krigInit() {
   KRIGO.map.getView().setCenter(ol.proj.fromLonLat(KRIGO.srcDef.view.center));
   KRIGO.map.getView().setZoom(KRIGO.srcDef.view.zoom);
 
+  /* madison 专用：插值范围（覆盖区 / 普查街区） */
+  var clipBox = $id('ssKrigClip');
+  if (clipBox) clipBox.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    clipBox.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    KRIGO.clip = b.getAttribute('data-clip');
+    krigDraw();
+  });
   /* 数据源切换 */
   var sb = $id('ssKrigSrc');
   if (sb) sb.addEventListener('click', function (e) {
@@ -18705,6 +18726,8 @@ function krigSwitchSrc(id) {
   if (sb) sb.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-src') === id)); });
   var dn = $id('ssKrigDataName'); if (dn) dn.textContent = def.dataName;
   var nn = $id('ssKrigNote2'); if (nn) nn.innerHTML = def.note;
+  var clipRow = $id('ssKrigClipRow');
+  if (clipRow) clipRow.hidden = (id !== 'madison');
   /* 滑块量程/默认值 */
   var a = $id('ssKrigA'), c0 = $id('ssKrigC0');
   if (a) { a.min = def.aMin; a.max = def.aMax; a.step = def.aStep; a.value = def.aDef; }
@@ -18875,6 +18898,31 @@ function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, s
   var aCoord = aKm;   /* 数据坐标单位：ll/km → km；rd 内部 km */
   /* 数据坐标下的裁剪范围（平面数据用；超出范围不着色 → 不会在样点之外糊出条纹） */
   var extK = def.extent || null;
+
+  /* madison 专用「普查街区」裁剪：把全部街区多边形画进一张屏幕级 mask canvas（1:1 像素），逐格查 alpha */
+  var maskCv = null, maskCtx = null;
+  if (def.id === 'madison' && KRIGO.clip === 'blocks' && KRIGO.data.madison && KRIGO.data.madison.blocks) {
+    maskCv = document.createElement('canvas');
+    maskCv.width = Math.ceil(W); maskCv.height = Math.ceil(H);
+    maskCtx = maskCv.getContext('2d');
+    maskCtx.fillStyle = '#fff';
+    (KRIGO.data.madison.blocks.features || []).forEach(function (f) {
+      var g = f.geometry; if (!g) return;
+      var polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
+      polys.forEach(function (poly) {
+        maskCtx.beginPath();
+        poly.forEach(function (ring) {
+          for (var k2 = 0; k2 < ring.length; k2++) {
+            var pp = toPx(ring[k2][0], ring[k2][1]);
+            if (!pp) continue;
+            if (k2 === 0) maskCtx.moveTo(pp[0], pp[1]); else maskCtx.lineTo(pp[0], pp[1]);
+          }
+          maskCtx.closePath();
+        });
+        maskCtx.fill('evenodd');
+      });
+    });
+  }
   var vmin = Infinity, vmax = -Infinity, vsum = 0;
   samples.forEach(function (s) { if (s.v < vmin) vmin = s.v; if (s.v > vmax) vmax = s.v; vsum += s.v; });
   var vspan = Math.max(1e-9, vmax - vmin);
@@ -18900,6 +18948,10 @@ function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, s
         dx = (ll[0] - cen[0]) * kx; dy = (ll[1] - cen[1]) * ky;
       }
       var idx = (j * cols + i) * 4;
+      if (maskCtx) {
+        var mpx = maskCtx.getImageData(sx | 0, sy | 0, 1, 1).data;
+        if (mpx[3] < 128) { img.data[idx + 3] = 0; continue; }
+      }
       if (extK && (dx < extK[0] || dx > extK[1] || dy < extK[2] || dy > extK[3])) { img.data[idx + 3] = 0; continue; }
       if (extentLL) {
         /* 经纬度数据：用屏幕点反算经纬度判范围（extentLL = [lonMin, latMin, lonMax, latMax]） */

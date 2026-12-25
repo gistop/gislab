@@ -584,6 +584,9 @@ GeoTIFF 用 `window.GeoTIFF`（vendor），GeoJSON/SHP 归一化到 0..1 模型�
 > - madison：`assets/analysis/krig_madison.json`（麦迪逊城市热岛 139 个温度传感器 · 2016-08-08 20:00，°F，73.4–83.9；
 >   由 ESRI Learn 教程起始数据 `Analyze_Urban_Heat_Using_Kriging.ppkx`（7z 格式，py7zr 解 → FileGDB → ogr2ogr）导出；
 >   经纬度数据，`extentLL` 裁剪传感器覆盖区 [-89.72,42.87,-89.11,43.33]；变程默认 4 km、块金 0.3、球状模型）
+>   另有 `assets/analysis/madison_blockgroups.geojson`（269 个普查街区，WGS84，抽稀后 152KB，带 pop/pop65/d65 字段）；
+>   麦迪逊专属「插值范围」切换 `#ssKrigClipRow`：覆盖区（矩形 extentLL）/ **普查街区**（把全部街区多边形画进屏幕级
+>   mask canvas，逐格 getImageData 查 alpha → 街区外不着色，只保留插值在街区内部）
 > - 调试导出 `window.__KRIG__ = { srcs, state, predict }`
 >
 > 2026-12 更新：LISA 页面换成真实数据 + **双数据源切换**（`#ssLisaSrc`：芝加哥 / 英国脱欧，`LISA_SRC` 表）：
