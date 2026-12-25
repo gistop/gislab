@@ -557,7 +557,9 @@ GeoTIFF 用 `window.GeoTIFF`（vendor），GeoJSON/SHP 归一化到 0..1 模型�
 > `assets/analysis/ca_counties.geojson`；控件 `#ssKdeR`（10/25/50/100 km）、`#ssKdeMagMin`、`#ssKdeWeight`（默认按 10^(M−4) 震级加权）、
 > `#ssKdePoi`；读数含 总权重 / 震级≥5 事件 / 最高权重占比；图例随加权切换「能量释放密度 / 事件密度」。
 >
-> 2026-12 更新：方向分布（SDE）已换成**多伦多命案** —— `assets/analysis/toronto_homicides.json`
+> 2026-12 更新：方向分布（SDE）已换成**多伦多命案** —— 数据加载 `DIR_DATA_URLS`：
+> **优先 OSS `https://gislab.oss-cn-shanghai.aliyuncs.com/toronto_homicides.json`（公共读 + CORS 已开），失败回退本地 `assets/analysis/toronto_homicides.json`**；
+> `dirLoadNext()` 逐个尝试，状态栏失败文案同步改「OSS 与本地文件都读不到」→ `assets/analysis/toronto_homicides.json`
 > （Toronto Police open data，1553 条受害者记录 → 按「案件」口径 event_id+日期+坐标 去重后 **1460 起**，2004–2026）。
 > 年代段 `DIR_SEGS`：**2005–2009 / 2010–2014 / 2015–2019 / 2020–2024**（各 346/274/341/367 起）；
 > 按钮 `#ssDirSeg`（全部 + 四段 = 高亮段）、标准差层级 `#ssDirSigBtns`（1σ/2σ/3σ，`DIRO.sig`）；
@@ -1254,6 +1256,12 @@ OpenLayers UMD（`ol.js`，1.0 MB）与 MapLibre 同策略放在 `assets/landsat
   - 初始视角 `cam = { az: 120, el: 18, zoom: 1 }`（对准研究区 119–121°E）；`aimGlobe()` 复位时回到研究区中点
   - 初始化：`window.addEventListener('gislab:view-projection')` 里按 `data-sub="proj-td"` 判断 → `initTD()`；
     再次进入只 `resize()+draw()`；`window.__TD__` 导出调试（S/cam/setView/draw/readout/hitZone）
+  - **左上抽屉里的「分带选择方案」思维导图**（仿栅格化 `vrg-mmap` 体系：`.vrg-mm-root/.vrg-mm-branch/.vrg-mm-leaf/.vrg-mm-wires`）：
+    根「研究区跨几个带？」→ 3 枝 → 叶：`在 1 个带内`（直接用该带参数）/ `跨 2 个带`（2.1 使用标准带·大部分面积所在带、
+    2.2 自定义中央经线、2.3 改用无带投影 Albers/Lambert）/ `跨 3 个带及以上`（弃用 UTM·改用无带投影）。
+    `tdMmLayout()`：三列绝对定位 + 三次贝塞尔连线（根→枝中性色、枝→叶按枝色 td1 蓝 / td2 琥珀 / td3 珊瑚）；
+    抽屉打开时 `setTimeout(tdMmLayout, 420)` + 700ms 兜底（等 `.pp-anchor` 过渡结束，否则 scale 让端点错位）；
+    抽屉加宽到刚好装下导图（`#tdNote` maxWidth 上限 `wtMaxW()` = 画布宽-102 夹 430..620，1440 宽时 620、导图 595 不滚动）
 
 ## 扩展：新增一章演示
 

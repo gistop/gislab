@@ -4112,6 +4112,21 @@ input[type=range]::-moz-range-thumb {
 .td-params .sld { margin: 0; }
 .td-toggles { padding-left: 14px; }
 
+/* 六度分带抽屉里的「分带选择方案」思维导图：复用栅格化 .vrg-mmap 体系（根→枝→叶 + 贝塞尔连线），
+   三枝配色：td1 青蓝（1 带内）/ td2 琥珀（跨 2 带）/ td3 珊瑚（跨 3 带及以上） */
+.td-mmap { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--op-line); }
+.td-mmap .vrg-mm-branch[data-mm="td1"] { border-color: rgb(90 184 255 / 45%); background: rgb(90 184 255 / 9%); }
+.td-mmap .vrg-mm-branch[data-mm="td1"] .vrg-mm-dot { background: #5ab8ff; box-shadow: 0 0 8px rgb(90 184 255 / 55%); }
+.td-mmap .vrg-mm-branch[data-mm="td2"] { border-color: rgb(240 198 116 / 45%); background: rgb(240 198 116 / 9%); }
+.td-mmap .vrg-mm-branch[data-mm="td2"] .vrg-mm-dot { background: #f0c674; box-shadow: 0 0 8px rgb(240 198 116 / 55%); }
+.td-mmap .vrg-mm-branch[data-mm="td3"] { border-color: rgb(242 113 107 / 45%); background: rgb(242 113 107 / 9%); }
+.td-mmap .vrg-mm-branch[data-mm="td3"] .vrg-mm-dot { background: #f2716b; box-shadow: 0 0 8px rgb(242 113 107 / 55%); }
+.td-mmap .vrg-mm-leaf[data-mm="td1"] { border-left-color: rgb(90 184 255 / 60%); }
+.td-mmap .vrg-mm-leaf[data-mm="td2"] { border-left-color: rgb(240 198 116 / 60%); }
+.td-mmap .vrg-mm-leaf[data-mm="td3"] { border-left-color: rgb(242 113 107 / 60%); }
+/* 抽屉内导图可加宽到 640（三枝 + 长叶）；窄屏保持 430 内滚动 */
+.td-mmap .vrg-mmap-svg { min-height: 120px; }
+
 /* 右下读数浮卡：半透明玻璃面板，与 stage-panel 同材质 */
 .td-readout {
   right: 10px; bottom: 96px; z-index: 5;
@@ -4683,6 +4698,28 @@ body.drawer-open { overflow: hidden; }
                   <span class="pp-f-lead">分带规则：</span><span class="pp-f-eq">6° 一带 · 中央经线居中</span><span class="pp-f-what">离中央经线越远，变形越大</span>
                 </p>
                 <p class="pp-anchor-note">拖动研究区（底部西界 / 东界滑块）看它跨了几个带、该怎么选；点击地球上的带可高亮；拖动空白处旋转地球、滚轮缩放。</p>
+
+                <!-- 分带选择方案：思维导图（仿栅格化「数据获取的途径」：根 → 3 枝 → 叶，SVG 贝塞尔连线） -->
+                <div class="td-mmap vrg-mmap" role="img"
+                     aria-label="分带选择方案思维导图：研究区在 1 个带内直接用该带参数；跨 2 个带时可选标准带（多数面积）、自定义中央经线、或无带投影；跨 3 个带及以上改用无带投影（Albers / Lambert）。">
+                  <div class="vrg-mmap-title">分带选择方案</div>
+                  <div class="vrg-mmap-svg" id="tdMmapSvg">
+                    <div class="vrg-mm-root" data-mm="tdroot"><span>研究区跨几个带？</span></div>
+
+                    <div class="vrg-mm-branch" data-mm="td1"><i class="vrg-mm-dot" aria-hidden="true"></i><span>在 1 个带内</span></div>
+                    <div class="vrg-mm-leaf" data-mm="td1"><span>直接用该带参数</span><small>中央经线居中 · 变形最小</small></div>
+
+                    <div class="vrg-mm-branch" data-mm="td2"><i class="vrg-mm-dot" aria-hidden="true"></i><span>跨 2 个带</span></div>
+                    <div class="vrg-mm-leaf" data-mm="td2"><span>2.1 使用标准带</span><small>大部分面积落在哪个带就用哪个带</small></div>
+                    <div class="vrg-mm-leaf" data-mm="td2"><span>2.2 自定义中央经线</span><small>弃用标准带 · 取研究区中点</small></div>
+                    <div class="vrg-mm-leaf" data-mm="td2"><span>2.3 改用无带投影</span><small>Albers 保面积 · Lambert 保形状</small></div>
+
+                    <div class="vrg-mm-branch" data-mm="td3"><i class="vrg-mm-dot" aria-hidden="true"></i><span>跨 3 个带及以上</span></div>
+                    <div class="vrg-mm-leaf" data-mm="td3"><span>弃用 UTM / 高斯分带</span><small>改用无带投影：Albers · Lambert</small></div>
+
+                    <svg class="vrg-mm-wires" aria-hidden="true"></svg>
+                  </div>
+                </div>
               </aside>
             </div>
 
@@ -7392,6 +7429,110 @@ function tickSpin() {
   rafSpin = requestAnimationFrame(tickSpin);
 }
 
+/* ---- 抽屉里的「分带选择方案」思维导图：三列绝对定位（根 | 枝 | 叶）+ SVG 贝塞尔连线 ----
+   与栅格化页 vrgMmLayout 同款（根→枝 中性线、枝→叶 分支色线）；3 枝各 1 / 3 / 1 叶。 */
+function tdMmLayout() {
+  var host = document.getElementById('tdMmapSvg');
+  if (!host) return;
+  var root = host.querySelector('.vrg-mm-root');
+  var branches = host.querySelectorAll('.vrg-mm-branch');
+  var leaves = host.querySelectorAll('.vrg-mm-leaf');
+  var svg = host.querySelector('.vrg-mm-wires');
+  if (!root || !branches.length || !svg) return;
+  /* 粗测内容宽（临时静态排列） */
+  var measure = function (el) { el.style.position = 'static'; el.style.display = 'inline-flex'; return el.getBoundingClientRect(); };
+  var rootR = measure(root);
+  var brW = 0, brH = 0;
+  branches.forEach(function (b) { var r = measure(b); brW = Math.max(brW, r.width); brH = Math.max(brH, r.height); });
+  var lfW = 0, lfH = 0;
+  leaves.forEach(function (l) { var r = measure(l); lfW = Math.max(lfW, r.width); lfH = Math.max(lfH, r.height); });
+  var X_BR = rootR.width + 30, X_LF = X_BR + brW + 34;
+  var totalW = X_LF + lfW + 2;
+  /* 抽屉加宽到刚好容纳（上限 600，窄屏不改宽 → 抽屉内滚动） */
+  var note = host.closest('.pp-anchor');
+  if (note) {
+    var want = Math.ceil(totalW + 28);   /* padding 14×2 */
+    var lim = wtMaxW();
+    var curW = Math.round(note.getBoundingClientRect().width);
+    if (curW < lim) {
+      /* 抽屉加宽到「刚好装下导图」；导图比可用宽还宽时取上限（抽屉内部滚动） */
+      note.style.maxWidth = Math.min(lim, Math.max(want + 8, curW)) + 'px';
+    }
+    host.style.width = totalW + 'px';
+  }
+  /* 垂直：每枝半区高度 = 叶数 × 叶高 + 间隔；枝与枝之间留 gapBt */
+  var gapIn = 10, pad = 10;
+  var kinds = [];
+  branches.forEach(function (b) { kinds.push(b.getAttribute('data-mm')); });
+  var counts = {};
+  leaves.forEach(function (l) { var k = l.getAttribute('data-mm'); counts[k] = (counts[k] || 0) + 1; });
+  var heights = kinds.map(function (k) { var n = counts[k] || 0; return n * lfH + Math.max(0, n - 1) * gapIn; });
+  var gapBt = 20;
+  var H = Math.max(140, pad * 2 + heights.reduce(function (a, b) { return a + b; }, 0) + gapBt * (kinds.length - 1) + 8);
+  host.style.height = H + 'px';
+  /* 各枝叶的起始 y */
+  var tops = [], acc = pad;
+  kinds.forEach(function (k, i) { tops.push(acc); acc += heights[i] + gapBt; });
+  var branchY = {};
+  branches.forEach(function (b) {
+    var k = b.getAttribute('data-mm'), i = kinds.indexOf(k);
+    var cy = tops[i] + heights[i] / 2;
+    branchY[k] = cy;
+    b.style.position = 'absolute'; b.style.left = X_BR + 'px'; b.style.top = (cy - brH / 2) + 'px';
+  });
+  var placed = {};
+  leaves.forEach(function (l) {
+    var k = l.getAttribute('data-mm'), i = kinds.indexOf(k), n = counts[k] || 1;
+    var cy = tops[i] + heights[i] * ((placed[k] = (placed[k] || 0)) + 0.5) / n;
+    placed[k]++;
+    l.style.position = 'absolute'; l.style.left = X_LF + 'px'; l.style.top = (cy - lfH / 2) + 'px';
+  });
+  root.style.position = 'absolute';
+  root.style.transform = 'none';
+  root.style.left = '0px';
+  root.style.top = (H / 2 - rootR.height / 2) + 'px';
+  void host.offsetHeight;
+  /* SVG 连线：viewBox 与像素 1:1 */
+  var NS = 'http://www.w3.org/2000/svg';
+  svg.innerHTML = '';
+  svg.setAttribute('viewBox', '0 0 ' + totalW + ' ' + H);
+  svg.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+  svg.style.width = totalW + 'px';
+  svg.style.height = H + 'px';
+  var hostR = host.getBoundingClientRect();
+  var rel = function (el) {
+    var r = el.getBoundingClientRect();
+    return { right: r.right - hostR.left, left: r.left - hostR.left, cy: r.top + r.height / 2 - hostR.top };
+  };
+  var wire = function (x1, y1, x2, y2, color) {
+    var mx = (x1 + x2) / 2;
+    var p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + mx + ' ' + y1 + ', ' + mx + ' ' + y2 + ', ' + x2 + ' ' + y2);
+    p.setAttribute('fill', 'none'); p.setAttribute('stroke', color); p.setAttribute('stroke-width', '1.4'); p.setAttribute('stroke-linecap', 'round');
+    svg.appendChild(p);
+  };
+  var BR_COLOR = { td1: 'rgba(90,184,255,0.45)', td2: 'rgba(240,198,116,0.45)', td3: 'rgba(242,113,107,0.45)' };
+  var rr = rel(root);
+  branches.forEach(function (b) {
+    var rb = rel(b), kind = b.getAttribute('data-mm');
+    wire(rr.right + 5, rr.cy, rb.left - 6, rb.cy, 'rgba(178,208,228,0.35)');
+    leaves.forEach(function (l) {
+      if (l.getAttribute('data-mm') !== kind) return;
+      var rl = rel(l);
+      wire(rb.right + 5, rb.cy, rl.left - 6, rl.cy, BR_COLOR[kind] || 'rgba(178,208,228,0.4)');
+    });
+  });
+  /* 记下已按最新布局加宽的最大宽度（避免反复缩窄） */
+  if (note) note._tdMmMaxW = Math.max(note._tdMmMaxW || 0, note.getBoundingClientRect().width);
+}
+/* 抽屉可用最大宽：画布宽 - 左侧按钮(32+8+边距 18) - 右边距 40，夹在 430..620 */
+function wtMaxW() {
+  var st = document.getElementById('tdStage');
+  var w = st ? st.getBoundingClientRect().width : 900;
+  return Math.max(430, Math.min(620, Math.floor(w - 18 - 32 - 8 - 44)));
+}
+window.__tdMmLayout = tdMmLayout;
+
 function initTD() {
   if (inited) return;
   var stage = document.getElementById('tdStage');
@@ -7444,13 +7585,18 @@ function initTD() {
   });
 
   /* 抽屉 */
-  var dr = document.getElementById('tdDrawer'), drB = document.getElementById('tdDrawerBtn');
-  if (dr && drB) {
-    drB.addEventListener('click', function () {
-      var open = !dr.classList.contains('is-open');
-      dr.classList.toggle('is-open', open);
-      drB.setAttribute('aria-expanded', String(open));
-      drB.setAttribute('aria-label', open ? '收起解读' : '展开解读');
+  var tdr = document.getElementById('tdDrawer'), tdrB = document.getElementById('tdDrawerBtn');
+  if (tdr && tdrB) {
+    tdrB.addEventListener('click', function () {
+      var open = !tdr.classList.contains('is-open');
+      tdr.classList.toggle('is-open', open);
+      tdrB.setAttribute('aria-expanded', String(open));
+      tdrB.setAttribute('aria-label', open ? '收起解读' : '展开解读');
+      if (open) {
+        /* 等抽屉展开过渡（.34s scale/clip-path）结束再量节点位置画线，否则 scale 会让端点错位 */
+        setTimeout(tdMmLayout, 420);
+        setTimeout(function () { if (tdr.classList.contains('is-open')) tdMmLayout(); }, 700);
+      }
     });
   }
 
@@ -7487,7 +7633,8 @@ function initTD() {
   updateReadout();
   aimGlobe();
   resize();
-  window.addEventListener('resize', function () { resize(); });
+  if (tdr && tdr.classList.contains('is-open')) { setTimeout(tdMmLayout, 60); }
+  window.addEventListener('resize', function () { resize(); if (tdr && tdr.classList.contains('is-open')) tdMmLayout(); });
   if (typeof ResizeObserver !== 'undefined') {
     var ro = new ResizeObserver(function () { resize(); });
     ro.observe(stage);
@@ -17384,7 +17531,13 @@ function kdeDraw() {
    交互：年代段按钮（全部 / 四段）、标准差层级 1σ/2σ/3σ；四段椭圆中心按时间顺序用带箭头的折线相连
    ============================================================ */
 var DIRO = { inited: false, map: null, ov: null, data: null, ready: false,
-             seg: 'all', sig: 1, sdes: null, pts: [] };
+             seg: 'all', sig: 1, sdes: null, pts: [], src: null };
+/* 数据地址：优先 OSS（公共读 + CORS 已开，带 Cache-Control 缓存），失败回退仓库内本地文件
+   （断网 / OSS 故障 / file:// 下也能用）。改数据时两处同步或只更新 OSS。 */
+var DIR_DATA_URLS = [
+  'https://gislab.oss-cn-shanghai.aliyuncs.com/toronto_homicides.json',
+  'assets/analysis/toronto_homicides.json'
+];
 var DIR_F = { ev:0, date:1, lon:2, lat:3, type:4, year:5 };
 /* 震级配色 + 点半径（核密度页 KDE 的点云复用；方向分布页已改用类型配色，保留这两个工具函数） */
 var DIR_MAG_STOPS = [
@@ -17627,18 +17780,28 @@ function dirInit() {
     } : null;
   };
   setDirStatus('正在加载多伦多命案数据…');
-  fetch('assets/analysis/toronto_homicides.json').then(function (r) { return r.json(); }).then(function (d) {
-    var events = dirDedupeEvents(d.records || []);
-    DIRO.data = { events: events, raw: d.records || [] };
-    DIRO.ready = true;
-    dirFitView();
-    dirDraw();
-  }).catch(function (e) {
-    var hint = (location.protocol === 'file:')
-      ? '数据加载失败：浏览器禁止 file:// 读取本地 JSON —— 请用本地服务打开本页（scripts\\start.vbs 或 python scripts/export_service.py），地址 http://127.0.0.1:19920/'
-      : '数据加载失败：' + e.message + '（请确认本地服务仍在运行）';
-    setDirStatus(hint);
-  });
+  /* 依次尝试 DIR_DATA_URLS（OSS → 本地）；首个成功的直接用，失败给状态提示 */
+  var loadIdx = 0;
+  function dirLoadNext() {
+    var url = DIR_DATA_URLS[loadIdx++];
+    if (!url) {
+      setDirStatus('数据加载失败：OSS 与本地文件都读不到（请检查网络或本地服务是否在运行）');
+      return;
+    }
+    fetch(url, { cache: 'default' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.records || !d.records.length) throw new Error('数据为空');
+      var events = dirDedupeEvents(d.records);
+      DIRO.data = { events: events, raw: d.records };
+      DIRO.src = url;
+      DIRO.ready = true;
+      dirFitView();
+      dirDraw();
+    }).catch(function () { dirLoadNext(); });
+  }
+  dirLoadNext();
 }
 /* 按四个年代的椭圆范围 fit 视野 */
 function dirFitView() {
