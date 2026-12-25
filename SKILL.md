@@ -1238,6 +1238,23 @@ OpenLayers UMD（`ol.js`，1.0 MB）与 MapLibre 同策略放在 `assets/landsat
   文字通过悬停 tooltip 显示（触屏自动隐藏）；下方为**垂直缩放滑杆**
 - 交互：拖动旋转、滚轮缩放、平移模式、键盘方向键微调、`prefers-reduced-motion` 尊重
 
+### 地图投影 · 六度分带（`proj-td`，三维地球）
+
+- 目录 `META.projection.subs` 加 `{ id: "proj-td", label: "六度分带", live: true }`；透视投影视图加 `data-sub="proj-vp"`，
+  新视图 `.view[data-sub="proj-td"]`（`#tdStage` / `#tdCv`），布局完全沿用透视投影：
+  `.pp-drawer`（左上解读）、`.stage-params`（底部悬浮面板）、`.stage-tools`（右上工具条）、`.stage-panel` 玻璃材质
+- 只做了参考页「三维地球」模式（不做分带展开 / 平面地图两个模式）：
+  - 画布：球体 + 分带楔形（隔带淡色）+ 经纬网 + 带界经线 + 国界（`RAW_STR` 同源）+ 研究区（橙 20%）+ 研究区边界经线 +
+    中央经线（虚线）+ 点选高亮带（含「第 N 带」浮标）+ 赤道 + UTM 限界(84N/80S 虚线) + 带号（研究区涉及带橙色加粗）
+  - 底部面板：带宽 6°/3°（`#tdSegW`）、带号体系 高斯-克吕格 / UTM（`#tdSegB`，3° 时 UTM 禁用）、
+    研究区西/东界线滑块（`#tdLonA`/`#tdLonB`，0.5° 步长，A>B 自动交换）、开关 国界/经纬网/带号/中央经线/UTM 限界
+  - 读数浮卡 `#tdReadout`（右下，贴底部面板上方；`updateReadout` 里按 `.stage-params` 的实际高度动态设 `bottom`）：
+    带宽 / 全球带数 / 带号体系 / 研究区宽 / 涉及带 / 最大偏移 / 已点选带 + 判定（单带内 / 跨两带多数或均分 / 跨 3+ 带 → 建议 Albers/Lambert）
+  - 交互：拖动旋转（az/el）、滚轮或右侧滑杆缩放（0.62–2.4）、点击带高亮（`hitZone` 球面反算）、复位、自转、左上抽屉解读
+  - 初始视角 `cam = { az: 120, el: 18, zoom: 1 }`（对准研究区 119–121°E）；`aimGlobe()` 复位时回到研究区中点
+  - 初始化：`window.addEventListener('gislab:view-projection')` 里按 `data-sub="proj-td"` 判断 → `initTD()`；
+    再次进入只 `resize()+draw()`；`window.__TD__` 导出调试（S/cam/setView/draw/readout/hitZone）
+
 ## 扩展：新增一章演示
 
 1. 在页面 JS 的 `META` 对象中加一项（`label` / `icon` / `subs[]`）

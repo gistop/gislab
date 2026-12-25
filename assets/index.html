@@ -4089,6 +4089,53 @@ input[type=range]::-moz-range-thumb {
 .corner.br { bottom: 10px; right: 10px; border-bottom-width: 1px; border-right-width: 1px; }
 
 /* ---------- 操作说明浮层 ---------- */
+
+/* ---------- 六度分带（三维地球）页 ---------- */
+/* 画布：同透视投影的 #cv（触摸拖动 + 抓取光标） */
+#tdCv { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#tdCv:active { cursor: grabbing; }
+
+/* 底部参数面板：同 .stage-params 悬浮条，内容换成 分段按钮 + 双滑块 + 开关 */
+.td-params { gap: 6px 18px; }
+.td-pcol { gap: 2px; }
+.td-pcol-lon { flex: 1 1 260px; min-width: 220px; }
+.td-row { display: flex; align-items: center; gap: 8px; }
+.td-seg { display: inline-flex; border: 1px solid var(--op-line); border-radius: 999px; overflow: hidden; background: rgb(255 255 255 / 2.5%); }
+.td-seg button {
+  border: 0; background: transparent; color: var(--text-2);
+  padding: 4px 11px; font-size: 11px; cursor: pointer; white-space: nowrap;
+  font-family: var(--font-body); transition: color .14s var(--ease), background .14s var(--ease);
+}
+.td-seg button:hover { color: var(--text); background: rgb(226 185 121 / 10%); }
+.td-seg button.on, .td-seg button[aria-pressed="true"] { color: var(--brass); background: rgb(226 185 121 / 16%); }
+.td-seg button.off, .td-seg button:disabled { opacity: .32; cursor: not-allowed; }
+.td-params .sld { margin: 0; }
+.td-toggles { padding-left: 14px; }
+
+/* 右下读数浮卡：半透明玻璃面板，与 stage-panel 同材质 */
+.td-readout {
+  right: 10px; bottom: 96px; z-index: 5;
+  width: 330px; max-width: calc(100% - 20px);
+  padding: 10px 12px 11px;
+  font-family: var(--font-body); font-size: 11px; color: var(--text-2);
+  display: flex; flex-wrap: wrap; gap: 3px 12px;
+  max-height: 44vh; overflow: auto;
+}
+.td-r { display: inline-flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+.td-r span { color: var(--muted); font-size: 10px; }
+.td-r b { font-family: var(--font-mono); font-size: 11px; color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.td-verdict { flex: 1 1 100%; margin-top: 5px; padding-top: 6px; border-top: 1px solid var(--op-line); font-size: 11.5px; line-height: 1.65; color: var(--text); }
+.td-verdict em { font-style: normal; color: var(--brass); font-weight: 600; }
+.td-verdict .k { font-family: var(--font-mono); color: var(--brass); font-weight: 600; }
+.td-note { flex: 1 1 100%; color: var(--muted); font-size: 10px; line-height: 1.5; }
+@media (max-width: 760px) {
+  .td-readout { width: auto; left: 10px; bottom: 96px; font-size: 10.5px; }
+  .td-toggles { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #tdCv { scroll-behavior: auto; }
+}
+
 /* ---------- 透视投影页：左上悬浮解读 ---------- */
 /* 左上角：按钮 + 向右展开的解读面板（clip-path 擦出 + 逐行 stagger + 暖色微光） */
 .pp-drawer {
@@ -4496,7 +4543,7 @@ body.drawer-open { overflow: hidden; }
       <div id="views">
 
         <!-- ============ 地图投影 · 透视投影 ============ -->
-        <div class="view is-active" data-demo="projection">
+        <div class="view is-active" data-demo="projection" data-sub="proj-vp">
           <div class="stage" id="stage">
             <canvas id="cv"></canvas>
             <span class="corner tl"></span><span class="corner tr"></span>
@@ -4600,6 +4647,86 @@ body.drawer-open { overflow: hidden; }
               <label class="vzoom tip" data-tip="缩放（滚轮同效）">
                 <input id="sZoom" type="range" min="0.55" max="2.3" step="0.01" value="1" aria-label="缩放" />
                 <output id="oZoom">1.00×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- ============ 地图投影 · 六度分带（三维地球） ============ -->
+        <div class="view" data-demo="projection" data-sub="proj-td">
+          <div class="stage" id="tdStage">
+            <canvas id="tdCv"></canvas>
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+
+            <!-- 左上悬浮解读（同透视投影 pp-drawer 样式） -->
+            <div class="pp-drawer" id="tdDrawer">
+              <button class="pp-drawer-btn" id="tdDrawerBtn" type="button"
+                      aria-expanded="false" aria-controls="tdNote"
+                      aria-label="展开解读">
+                <svg class="pp-drawer-ico pp-ico-in" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/>
+                  <path d="M15.5 15.5 8.5 8.5"/>
+                  <path d="M8.5 13.2V8.5h4.7"/>
+                </svg>
+                <svg class="pp-drawer-ico pp-ico-out" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/>
+                  <path d="M8.5 8.5 15.5 15.5"/>
+                  <path d="M10.8 15.5h4.7v-4.7"/>
+                </svg>
+              </button>
+              <aside class="pp-anchor" id="tdNote" role="note">
+                <p class="pp-anchor-main">分带是把<b class="pp-p-sphere">横轴墨卡托</b>限制在窄条里的组织方式——同一套公式，<b class="pp-p-plane">带宽</b>、<b class="pp-p-plane">起算经线</b>、中央经线比例因子不同，就成了高斯-克吕格与 UTM</p>
+                <p class="pp-anchor-formula">
+                  <span class="pp-f-lead">分带规则：</span><span class="pp-f-eq">6° 一带 · 中央经线居中</span><span class="pp-f-what">离中央经线越远，变形越大</span>
+                </p>
+                <p class="pp-anchor-note">拖动研究区（底部西界 / 东界滑块）看它跨了几个带、该怎么选；点击地球上的带可高亮；拖动空白处旋转地球、滚轮缩放。</p>
+              </aside>
+            </div>
+
+            <!-- 底部参数面板（同透视投影 stage-params 悬浮面板） -->
+            <section class="stage-panel stage-params td-params" aria-label="分带参数">
+              <div class="pcol td-pcol">
+                <div class="td-row">
+                  <div class="td-seg" id="tdSegW" role="group" aria-label="带宽">
+                    <button type="button" data-w="6" aria-pressed="true">6°</button>
+                    <button type="button" data-w="3" aria-pressed="false">3°</button>
+                  </div>
+                  <div class="td-seg" id="tdSegB" role="group" aria-label="带号体系">
+                    <button type="button" data-b="gk" aria-pressed="true" title="高斯-克吕格：0° 起算，6° 第 1 带 0°E–6°E">高斯-克吕格</button>
+                    <button type="button" data-b="utm" aria-pressed="false" title="UTM：180°W 起算，125E–130E 为 51 带">UTM</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pcol td-pcol td-pcol-lon">
+                <div class="sld"><label for="tdLonA">研究区西界</label><input id="tdLonA" type="range" min="-180" max="180" step="0.5" value="119" /><output id="tdLonAv">119°E</output></div>
+                <div class="sld"><label for="tdLonB">研究区东界</label><input id="tdLonB" type="range" min="-180" max="180" step="0.5" value="121" /><output id="tdLonBv">121°E</output></div>
+              </div>
+              <div class="toggles td-toggles">
+                <label class="chk"><input id="tdCB" type="checkbox" checked />国界</label>
+                <label class="chk"><input id="tdCG" type="checkbox" checked />经纬网</label>
+                <label class="chk"><input id="tdCN" type="checkbox" checked />带号</label>
+                <label class="chk"><input id="tdCC" type="checkbox" checked />中央经线</label>
+                <label class="chk" title="UTM 只覆盖 80°S–84°N；虚线标出可用的纬度限界"><input id="tdCL" type="checkbox" checked />UTM 限界</label>
+              </div>
+            </section>
+
+            <!-- 右下读数浮卡（分带判定） -->
+            <aside class="stage-panel td-readout" id="tdReadout" aria-label="分带读数" aria-live="polite"></aside>
+
+            <!-- 工具条：右上（同透视投影 stage-tools） -->
+            <div class="stage-panel stage-tools" aria-label="舞台工具">
+              <button class="tbtn tip" id="tdReset" data-tip="复位视角" aria-label="复位视角">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5V9h4.5"/></svg>
+              </button>
+              <button class="tbtn tip" id="tdSpin" data-tip="自转" aria-label="自转" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/></svg>
+              </button>
+              <label class="vzoom tip" data-tip="缩放（滚轮同效）">
+                <input id="tdZoom" type="range" min="0.62" max="2.4" step="0.01" value="1" aria-label="缩放" />
+                <output id="tdZoomv">1.00×</output>
               </label>
             </div>
           </div>
@@ -6445,7 +6572,8 @@ body.drawer-open { overflow: hidden; }
       label: "地理坐标与投影坐标",
       icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(-18 12 12)"/><circle cx="20.4" cy="7.6" r="1.3" fill="currentColor" stroke="none"/></svg>',
       subs: [
-        { id: "proj-vp", label: "透视投影", live: true }
+        { id: "proj-vp", label: "透视投影", live: true },
+        { id: "proj-td", label: "六度分带", live: true }
       ]
     },
     acquire: {
@@ -6849,6 +6977,536 @@ body.drawer-open { overflow: hidden; }
   });
 
   showDemo(current.demo, current.sub);
+})();
+
+/* ============================================================
+   地图投影演示（edutest1 透视投影 · 舞台逻辑）
+   ============================================================ */
+/* ============================================================
+   地图投影 · 六度分带（三维地球）—— 参考「分带演示 · 6° 带与 3° 带」的三维地球模式
+   左画布 = 三维地球（拖动旋转 / 滚轮缩放 / 点击带高亮）；底部悬浮面板 = 带宽 / 带号体系 / 研究区西东界 / 开关；
+   右下浮卡 = 读数与判定（单带内 / 跨两带 / 跨多带 → 该怎么选）。
+   布局沿用透视投影（.stage + .stage-panel + .pp-drawer + .stage-tools）。
+   ============================================================ */
+(function(){
+'use strict';
+var DEG = Math.PI / 180;
+
+/* —— 国界线数据（delta 编码 → 单位球面坐标），与透视投影同源 RAW_STR —— */
+var TD_LINES = [];
+(function(){
+  var raw = (typeof RAW_STR === 'string') ? RAW_STR : '';
+  if (!raw) return;
+  var polys = raw.split('|');
+  for (var k = 0; k < polys.length; k++) {
+    var segs = polys[k].split(';');
+    if (segs.length < 2) continue;
+    var f = new Float32Array(segs.length * 3);
+    var lon = 0, lat = 0, ok = true;
+    for (var i = 0; i < segs.length; i++) {
+      var ab = segs[i].split(',');
+      if (ab.length !== 2) { ok = false; break; }
+      lon += parseFloat(ab[0]); lat += parseFloat(ab[1]);
+      var la = lon * DEG, ph = lat * DEG, cp = Math.cos(ph);
+      f[i * 3] = cp * Math.cos(la); f[i * 3 + 1] = cp * Math.sin(la); f[i * 3 + 2] = Math.sin(ph);
+    }
+    if (ok && f.length >= 6) TD_LINES.push(f);
+  }
+})();
+
+function sph(lon, lat) { var la = lon * DEG, ph = lat * DEG, cp = Math.cos(ph); return [cp * Math.cos(la), cp * Math.sin(la), Math.sin(ph)]; }
+function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+function norm(a) { var l = Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+function norm360(x) { x = ((x % 360) + 360) % 360; return x; }
+function norm180(x) { x = norm360(x); return x > 180 ? x - 360 : x; }
+function dlon(a, b) { return norm180(a - b); }
+function fmtLon(v) {
+  v = norm180(v);
+  if (Math.abs(v) < 1e-9) return '0°';
+  return Math.abs(v).toFixed(Math.abs(v) % 1 ? 1 : 0) + '°' + (v > 0 ? 'E' : 'W');
+}
+function fmtDeg(v) { return (Math.abs(v) % 1 ? Math.abs(v).toFixed(1) : Math.abs(v)) + '°'; }
+
+/* —— 状态 —— */
+var S = { w: 6, basis: 'gk', lonA: 119, lonB: 121,
+          showBorder: true, showGrat: true, showNum: true, showCM: true, showLimit: true,
+          selIdx: null };
+var cam = { az: 120, el: 18, zoom: 1 };
+var inited = false, W = 0, H = 0, DPR = 1, cv, ctx, spin = false, drag = null, rafSpin = 0;
+
+function cmOf(idx) { return S.basis === 'utm' ? norm180(6 * idx - 183) : norm180((idx - 0.5) * S.w); }
+function zoneOf(lon) {
+  var w = S.w, lam, idx;
+  if (S.basis === 'utm' && w === 6) { lam = norm360(lon + 180); idx = Math.floor(lam / 6) + 1; }
+  else { lam = norm360(lon); idx = Math.floor(lam / w) + 1; }
+  return { idx: idx, cm: cmOf(idx) };
+}
+function zoneList(l0, l1) {
+  var seen = {}, out = [], step = Math.min(S.w / 2, 2);
+  for (var lon = l0 + 0.01; lon < l1; lon += step) {
+    var z = zoneOf(lon);
+    if (!seen[z.idx]) { seen[z.idx] = 1; out.push({ idx: z.idx, cm: z.cm }); }
+  }
+  return out;
+}
+function zonesCovering(a, b) {
+  var step = 0.25, map = {}, order = [];
+  for (var lon = a; lon < b - 1e-9; lon += step) {
+    var wdt = Math.min(step, b - lon);
+    var z = zoneOf(lon + 1e-9);
+    if (!map[z.idx]) { map[z.idx] = { idx: z.idx, cm: z.cm, sum: 0 }; order.push(z.idx); }
+    map[z.idx].sum += wdt;
+  }
+  return order.map(function (i) { return map[i]; });
+}
+
+/* —— 相机（与参考页同款：az 方位角 / el 仰角 / zoom） —— */
+function camBasis() {
+  var a2 = cam.az * DEG, e2 = cam.el * DEG;
+  var dir = [Math.cos(e2) * Math.cos(a2), Math.cos(e2) * Math.sin(a2), Math.sin(e2)];
+  var f = [-dir[0], -dir[1], -dir[2]];
+  var r = norm(cross(f, [0, 0, 1])); if (!isFinite(r[0])) r = [1, 0, 0];
+  var u = cross(r, f);
+  return { dir: dir, r: r, u: u };
+}
+function roundRect(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+/* —— 三维地球绘制 —— */
+function drawGlobe() {
+  var R = Math.min(W, H) * 0.43 * cam.zoom;
+  var CX = W / 2, CY = H / 2 + 4;
+  var cb = camBasis(), dir = cb.dir, rr = cb.r, uu = cb.u;
+  function P(lon, lat) { var p = sph(lon, lat); return { x: CX + R * dot(p, rr), y: CY - R * dot(p, uu), v: dot(p, dir) }; }
+  function put(p) { return { x: CX + R * dot(p, rr), y: CY - R * dot(p, uu) }; }
+
+  /* 外发光 */
+  var gg = ctx.createRadialGradient(CX, CY, R * 0.96, CX, CY, R * 1.22);
+  gg.addColorStop(0, 'rgba(80,180,220,.16)'); gg.addColorStop(1, 'rgba(80,180,220,0)');
+  ctx.beginPath(); ctx.arc(CX, CY, R * 1.22, 0, Math.PI * 2); ctx.fillStyle = gg; ctx.fill();
+
+  /* 球体 */
+  var g = ctx.createRadialGradient(CX - R * 0.34, CY - R * 0.38, R * 0.06, CX, CY, R * 1.08);
+  g.addColorStop(0, '#295c74'); g.addColorStop(0.45, '#16394c'); g.addColorStop(1, '#06121b');
+  ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill();
+
+  ctx.save(); ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2); ctx.clip();
+
+  /* 分带楔形（隔带淡色） */
+  var all = zoneList(-180, 180);
+  for (var i = 0; i < all.length; i++) {
+    var z = all[i];
+    if (z.idx % 2 !== 0) continue;
+    var any = false; ctx.beginPath();
+    for (var lat = -84; lat < 84; lat += 2) {
+      var p1 = sph(z.cm - S.w / 2, lat), p2 = sph(z.cm + S.w / 2, lat), p3 = sph(z.cm + S.w / 2, lat + 2), p4 = sph(z.cm - S.w / 2, lat + 2);
+      if ((dot(p1, dir) + dot(p2, dir) + dot(p3, dir) + dot(p4, dir)) / 4 <= 0.02) continue;
+      var a1 = put(p1), a2p = put(p2), a3 = put(p3), a4 = put(p4);
+      ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2p.x, a2p.y); ctx.lineTo(a3.x, a3.y); ctx.lineTo(a4.x, a4.y); ctx.closePath(); any = true;
+    }
+    if (any) { ctx.fillStyle = 'rgba(120,225,255,.045)'; ctx.fill(); }
+  }
+
+  /* 经纬网 */
+  if (S.showGrat) {
+    ctx.strokeStyle = 'rgba(150,205,230,.13)'; ctx.lineWidth = 0.8;
+    for (var la = -60; la <= 60; la += 30) {
+      ctx.beginPath(); var st = false;
+      for (var lo = -180; lo <= 180; lo += 3) { var q = P(lo, la); if (q.v <= 0.01) { st = false; continue; } if (!st) { ctx.moveTo(q.x, q.y); st = true; } else ctx.lineTo(q.x, q.y); }
+      ctx.stroke();
+    }
+    for (var lo2 = -180; lo2 < 180; lo2 += 30) {
+      ctx.beginPath(); var st2 = false;
+      for (var la2 = -90; la2 <= 90; la2 += 3) { var q2 = P(lo2, la2); if (q2.v <= 0.01) { st2 = false; continue; } if (!st2) { ctx.moveTo(q2.x, q2.y); st2 = true; } else ctx.lineTo(q2.x, q2.y); }
+      ctx.stroke();
+    }
+  }
+
+  /* 带边缘经线 */
+  for (var m = 0; m < all.length; m++) {
+    var cm = all[m].cm - S.w / 2;
+    ctx.beginPath(); var s3 = false;
+    for (var lt = -84; lt <= 84; lt += 2) {
+      var q3 = P(cm, lt); if (q3.v <= 0.01) { s3 = false; continue; }
+      if (!s3) { ctx.moveTo(q3.x, q3.y); s3 = true; } else ctx.lineTo(q3.x, q3.y);
+    }
+    ctx.strokeStyle = 'rgba(150,205,230,.20)'; ctx.lineWidth = 0.8; ctx.stroke();
+  }
+
+  /* 国界（球面 → 屏幕，可见面才画） */
+  if (S.showBorder) {
+    ctx.strokeStyle = 'rgba(224,242,250,.58)'; ctx.lineWidth = 0.9; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (var k = 0; k < TD_LINES.length; k++) {
+      var f = TD_LINES[k], started = false;
+      for (var j = 0; j < f.length; j += 3) {
+        var v = dot([f[j], f[j + 1], f[j + 2]], dir);
+        if (v <= 0.06) { started = false; continue; }
+        var xx = CX + R * (f[j] * rr[0] + f[j + 1] * rr[1] + f[j + 2] * rr[2]);
+        var yy = CY - R * (f[j] * uu[0] + f[j + 1] * uu[1] + f[j + 2] * uu[2]);
+        if (!started) { ctx.moveTo(xx, yy); started = true; } else ctx.lineTo(xx, yy);
+      }
+    }
+    ctx.stroke();
+  }
+
+  /* 研究区 */
+  var a = Math.min(S.lonA, S.lonB), b = Math.max(S.lonA, S.lonB);
+  var study = zonesCovering(a, b);
+  for (var s = 0; s < study.length; s++) {
+    var zc = study[s].cm, any2 = false; ctx.beginPath();
+    for (var lt5 = -84; lt5 < 84; lt5 += 2) {
+      var r1 = sph(zc - S.w / 2, lt5), r2 = sph(zc + S.w / 2, lt5), r3 = sph(zc + S.w / 2, lt5 + 2), r4 = sph(zc - S.w / 2, lt5 + 2);
+      if ((dot(r1, dir) + dot(r2, dir) + dot(r3, dir) + dot(r4, dir)) / 4 <= 0.02) continue;
+      var b1 = put(r1), b2 = put(r2), b3 = put(r3), b4 = put(r4);
+      ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(b3.x, b3.y); ctx.lineTo(b4.x, b4.y); ctx.closePath(); any2 = true;
+    }
+    if (any2) { ctx.fillStyle = 'rgba(255,157,77,.20)'; ctx.fill(); }
+  }
+  /* 研究区边界经线 */
+  [a, b].forEach(function (lo6) {
+    ctx.beginPath(); var st4 = false;
+    for (var lt6 = -84; lt6 <= 84; lt6 += 2) {
+      var q4 = P(lo6, lt6); if (q4.v <= 0.01) { st4 = false; continue; }
+      if (!st4) { ctx.moveTo(q4.x, q4.y); st4 = true; } else ctx.lineTo(q4.x, q4.y);
+    }
+    ctx.strokeStyle = 'rgba(255,157,77,.98)'; ctx.lineWidth = 2; ctx.stroke();
+  });
+  /* 中央经线（虚线） */
+  if (S.showCM) {
+    for (var sc = 0; sc < study.length; sc++) {
+      ctx.beginPath(); var st5 = false;
+      for (var lt7 = -84; lt7 <= 84; lt7 += 2) {
+        var q5 = P(study[sc].cm, lt7); if (q5.v <= 0.01) { st5 = false; continue; }
+        if (!st5) { ctx.moveTo(q5.x, q5.y); st5 = true; } else ctx.lineTo(q5.x, q5.y);
+      }
+      ctx.save(); ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = 'rgba(120,225,255,.75)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+    }
+  }
+
+  /* 点选高亮 */
+  if (S.selIdx !== null) {
+    var scm2 = cmOf(S.selIdx), anySel = false; ctx.beginPath();
+    for (var ls = -84; ls < 84; ls += 2) {
+      var s1 = sph(scm2 - S.w / 2, ls), s2 = sph(scm2 + S.w / 2, ls), s3b = sph(scm2 + S.w / 2, ls + 2), s4b = sph(scm2 - S.w / 2, ls + 2);
+      if ((dot(s1, dir) + dot(s2, dir) + dot(s3b, dir) + dot(s4b, dir)) / 4 <= 0.02) continue;
+      var e1p = put(s1), e2p = put(s2), e3p = put(s3b), e4p = put(s4b);
+      ctx.moveTo(e1p.x, e1p.y); ctx.lineTo(e2p.x, e2p.y); ctx.lineTo(e3p.x, e3p.y); ctx.lineTo(e4p.x, e4p.y); ctx.closePath(); anySel = true;
+    }
+    if (anySel) { ctx.fillStyle = 'rgba(120,225,255,.24)'; ctx.fill(); }
+    [-S.w / 2, S.w / 2].forEach(function (off) {
+      ctx.beginPath(); var stA = false;
+      for (var ls2 = -84; ls2 <= 84; ls2 += 2) {
+        var qA = P(scm2 + off, ls2); if (qA.v <= 0.01) { stA = false; continue; }
+        if (!stA) { ctx.moveTo(qA.x, qA.y); stA = true; } else ctx.lineTo(qA.x, qA.y);
+      }
+      ctx.strokeStyle = 'rgba(120,225,255,.95)'; ctx.lineWidth = 2; ctx.stroke();
+    });
+    var qL = P(scm2, 44);
+    if (qL.v > 0.28) {
+      var txt = '第 ' + S.selIdx + ' 带';
+      ctx.font = '600 11.5px ui-monospace,Consolas,monospace';
+      var tw = ctx.measureText(txt).width;
+      ctx.fillStyle = 'rgba(7,16,24,.86)';
+      roundRect(qL.x - tw / 2 - 9, qL.y - 12, tw + 18, 24, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,225,255,.55)'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = 'rgba(120,225,255,.98)'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, qL.x, qL.y);
+    }
+  }
+
+  /* 赤道与 UTM 限界 */
+  ctx.beginPath(); var stE = false;
+  for (var loE = -180; loE <= 180; loE += 3) {
+    var qE = P(loE, 0); if (qE.v <= 0.01) { stE = false; continue; }
+    if (!stE) { ctx.moveTo(qE.x, qE.y); stE = true; } else ctx.lineTo(qE.x, qE.y);
+  }
+  ctx.strokeStyle = 'rgba(255,194,107,.42)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+  if (S.showLimit) {
+    ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = 'rgba(255,157,77,.38)'; ctx.lineWidth = 1;
+    [84, -80].forEach(function (la4) {
+      ctx.beginPath(); var st6 = false;
+      for (var lo7 = -180; lo7 <= 180; lo7 += 3) {
+        var q6 = P(lo7, la4); if (q6.v <= 0.01) { st6 = false; continue; }
+        if (!st6) { ctx.moveTo(q6.x, q6.y); st6 = true; } else ctx.lineTo(q6.x, q6.y);
+      }
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  /* 带号 */
+  if (S.showNum) {
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var hot = {};
+    for (var sn = 0; sn < study.length; sn++) hot[study[sn].idx] = true;
+    for (var t = 0; t < all.length; t++) {
+      var zt = all[t], q7 = P(zt.cm, 2.6);
+      if (q7.v < 0.45) continue;
+      var isHot = !!hot[zt.idx];
+      ctx.font = (isHot ? '700 11.5px ' : '9.5px ') + 'ui-monospace,Consolas,monospace';
+      ctx.fillStyle = isHot ? 'rgba(255,157,77,' + (0.62 + 0.38 * q7.v) + ')' : 'rgba(219,234,242,' + (0.35 + 0.45 * q7.v) + ')';
+      ctx.lineWidth = 2.6; ctx.strokeStyle = 'rgba(5,12,18,' + (0.55 * q7.v) + ')';
+      ctx.strokeText(String(zt.idx), q7.x, q7.y);
+      ctx.fillText(String(zt.idx), q7.x, q7.y);
+    }
+  }
+
+  ctx.restore();
+
+  /* 球缘 */
+  ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(150,215,240,.32)'; ctx.lineWidth = 1.2; ctx.stroke();
+}
+
+function draw() {
+  if (!ctx) return;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  drawGlobe();
+}
+
+/* —— 读数与判定（同参考页口径） —— */
+function updateReadout() {
+  var box = document.getElementById('tdReadout');
+  if (!box) return;
+  var a = Math.min(S.lonA, S.lonB), b = Math.max(S.lonA, S.lonB);
+  var total = b - a;
+  var zs = zonesCovering(a, b);
+  var maxOff = 0;
+  for (var lon = a; lon <= b + 1e-9; lon += 0.25) {
+    var z = zoneOf(lon), off = Math.abs(dlon(lon, z.cm));
+    if (off > maxOff) maxOff = off;
+  }
+  document.getElementById('tdLonAv').textContent = fmtLon(a);
+  document.getElementById('tdLonBv').textContent = fmtLon(b);
+
+  /* 读数卡贴在底部参数面板上方（面板高度随换行变化 → 每次读数刷新时同步） */
+  var pr = document.querySelector('#tdStage .stage-params');
+  if (pr) {
+    var rr = pr.getBoundingClientRect();
+    var st = document.getElementById('tdStage').getBoundingClientRect();
+    box.style.bottom = Math.round(st.bottom - rr.top + 8) + 'px';
+  }
+
+  var html = '';
+  html += '<div class="td-r"><span>带宽</span><b>' + S.w + '°</b></div>';
+  html += '<div class="td-r"><span>全球带数</span><b>' + Math.round(360 / S.w) + '</b></div>';
+  html += '<div class="td-r"><span>带号体系</span><b>' + (S.basis === 'utm' ? 'UTM' : '高斯-克吕格') + '</b></div>';
+  html += '<div class="td-r"><span>研究区宽</span><b>' + total.toFixed(1) + '°</b></div>';
+  html += '<div class="td-r"><span>涉及带</span><b>' + zs.map(function (z) { return z.idx; }).join(' / ') + '</b></div>';
+  html += '<div class="td-r"><span>最大偏移</span><b>' + maxOff.toFixed(2) + '°</b></div>';
+  if (S.selIdx !== null) html += '<div class="td-r"><span>已点选</span><b>第 ' + S.selIdx + ' 带 · CM ' + fmtDeg(cmOf(S.selIdx)) + '</b></div>';
+
+  var v = '';
+  if (total < 0.01) {
+    v = '研究区宽度为 0，请拖动滑块。';
+  } else if (zs.length === 1) {
+    v = '<em>单带内</em>：研究区完全落在第 <span class="k">' + zs[0].idx + '</span> 带（中央经线 <span class="k">' + fmtDeg(zs[0].cm) + '</span>），距中央经线最大 ' + maxOff.toFixed(2) + '°。' +
+      (maxOff <= 3 ? ' 在 3° 设计范围内，直接用该带参数即可。'
+                   : ' 已超出 3°，虽同带但边缘变形偏大，建议自定义中央经线为研究区中点。');
+  } else if (zs.length === 2) {
+    var s1 = zs[0].sum, s2 = zs[1].sum, share = Math.max(s1, s2) / total, bigZ = s1 >= s2 ? zs[0] : zs[1];
+    v = '<em>跨两带</em>：第 <span class="k">' + zs[0].idx + '</span> 带占 ' + s1.toFixed(1) + '°、第 <span class="k">' + zs[1].idx + '</span> 带占 ' + s2.toFixed(1) + '°（' + Math.round(share * 100) + '% / ' + Math.round((1 - share) * 100) + '%）。';
+    if (share >= 0.65) {
+      v += ' 有明显多数 → 两类做法：① 省事：整体投到第 <span class="k">' + bigZ.idx + '</span> 带，另一侧误差增大；② 更好：自定义中央经线 <span class="k">' + fmtDeg((a + b) / 2) + '</span>，两侧各偏 ' + ((b - a) / 2).toFixed(1) + '°。';
+    } else {
+      v += ' 近乎均分，<em>没有多数带</em> → 不宜套用“多数带”规则，建议弃用标准带，取自定义中央经线 <span class="k">' + fmtDeg((a + b) / 2) + '</span>（横轴墨卡托，k₀=0.9996），两侧最大偏移仅 ' + ((b - a) / 2).toFixed(1) + '°。';
+    }
+  } else {
+    v = '<em>跨 ' + zs.length + ' 个带</em>：经度跨度 ' + total.toFixed(1) + '°，单一带必然让边缘远离中央经线（最大偏移 ' + maxOff.toFixed(1) + '°）。' +
+      '建议<em>弃用 UTM / 高斯分带</em>，改用无带投影，如 Albers（保面积）或 Lambert 等角圆锥（保形状），参数改由双标准纬线控制。' +
+      (total > 20 ? ' 已超过 UTM 带 20° 经度的设计上限，更不应勉强选带。' : '');
+  }
+  html += '<div class="td-verdict">判定：' + v + '</div>';
+  if (S.w === 3 && S.basis === 'gk') {
+    html += '<div class="td-note">注：UTM 只有 6° 带，3° 带是高斯-克吕格体系（我国 1:1 万及更大比例尺常用）。</div>';
+  }
+  box.innerHTML = html;
+}
+
+/* —— 交互：命中带号 / 拖动旋转 / 滚轮缩放 / 点击高亮 —— */
+function hitZone(x, y) {
+  var R = Math.min(W, H) * 0.43 * cam.zoom, CX = W / 2, CY = H / 2 + 4;
+  var u = (x - CX) / R, v = (CY - y) / R;
+  if (u * u + v * v > 1) return null;
+  var w = Math.sqrt(Math.max(0, 1 - u * u - v * v)), cb = camBasis();
+  var d = cb.dir, rr = cb.r, uu = cb.u;
+  var p = [u * rr[0] + v * uu[0] + w * d[0], u * rr[1] + v * uu[1] + w * d[1], u * rr[2] + v * uu[2] + w * d[2]];
+  return zoneOf(Math.atan2(p[1], p[0]) / DEG).idx;
+}
+function resize() {
+  if (!cv) { cv = document.getElementById('tdCv'); if (!cv) return; ctx = cv.getContext('2d'); }
+  var r = cv.parentElement.getBoundingClientRect();
+  if (r.width < 40 || r.height < 40) return;   /* 视图隐藏中 */
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(320, r.width); H = Math.max(280, r.height);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  draw();
+}
+
+function syncSegW() {
+  document.querySelectorAll('#tdSegW button').forEach(function (b) {
+    var on = +b.getAttribute('data-w') === S.w;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
+  });
+}
+function syncSegB() {
+  document.querySelectorAll('#tdSegB button').forEach(function (b) {
+    var on = b.getAttribute('data-b') === S.basis;
+    b.setAttribute('aria-pressed', String(on));
+    b.classList.toggle('on', on);
+  });
+  var ub = document.querySelector('#tdSegB button[data-b="utm"]');
+  if (ub) {
+    var off = S.w === 3;
+    ub.classList.toggle('off', off);
+    ub.disabled = off;
+    ub.title = off ? 'UTM 只有 6° 带；3° 带属于高斯-克吕格体系' : 'UTM：180°W 起算，125E–130E 为 51 带';
+  }
+}
+function setZoom(v) {
+  cam.zoom = Math.max(0.62, Math.min(2.4, v));
+  var zr = document.getElementById('tdZoom'), zo = document.getElementById('tdZoomv');
+  if (zr) zr.value = cam.zoom;
+  if (zo) zo.textContent = cam.zoom.toFixed(2) + '×';
+  draw();
+}
+function aimGlobe() { cam.az = (Math.min(S.lonA, S.lonB) + Math.max(S.lonA, S.lonB)) / 2; cam.el = 18; }
+function stopSpin() {
+  spin = false; if (rafSpin) { cancelAnimationFrame(rafSpin); rafSpin = 0; }
+  var b = document.getElementById('tdSpin');
+  if (b) { b.classList.remove('on'); b.setAttribute('aria-pressed', 'false'); b.setAttribute('data-tip', '自转'); }
+}
+function tickSpin() {
+  if (!spin) return;
+  cam.az = (cam.az + 0.25) % 360;
+  draw();
+  rafSpin = requestAnimationFrame(tickSpin);
+}
+
+function initTD() {
+  if (inited) return;
+  var stage = document.getElementById('tdStage');
+  if (!stage) return;
+  inited = true;
+  cv = document.getElementById('tdCv');
+  ctx = cv.getContext('2d');
+
+  /* 带宽 / 带号体系 */
+  document.getElementById('tdSegW').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    S.w = +b.getAttribute('data-w');
+    if (S.w === 3 && S.basis === 'utm') S.basis = 'gk';
+    syncSegW(); syncSegB(); draw(); updateReadout();
+  });
+  document.getElementById('tdSegB').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.disabled || b.classList.contains('off')) return;
+    S.basis = b.getAttribute('data-b');
+    syncSegB(); draw(); updateReadout();
+  });
+
+  /* 研究区西/东界 */
+  var lonA = document.getElementById('tdLonA'), lonB = document.getElementById('tdLonB');
+  function onLon() {
+    var a = +lonA.value, b = +lonB.value;
+    if (a > b) { if (this === lonA) b = a; else a = b; lonA.value = a; lonB.value = b; }
+    S.lonA = a; S.lonB = b;
+    draw(); updateReadout();
+  }
+  lonA.addEventListener('input', onLon);
+  lonB.addEventListener('input', onLon);
+
+  /* 开关 */
+  [['tdCB', 'showBorder'], ['tdCG', 'showGrat'], ['tdCN', 'showNum'], ['tdCC', 'showCM'], ['tdCL', 'showLimit']].forEach(function (pr) {
+    var el = document.getElementById(pr[0]);
+    if (el) el.addEventListener('change', function () { S[pr[1]] = el.checked; draw(); });
+  });
+
+  /* 工具条 */
+  var zr = document.getElementById('tdZoom');
+  if (zr) zr.addEventListener('input', function () { setZoom(+zr.value); });
+  document.getElementById('tdReset').addEventListener('click', function () { aimGlobe(); cam.zoom = 1; var zr2 = document.getElementById('tdZoom'), zo2 = document.getElementById('tdZoomv'); if (zr2) zr2.value = 1; if (zo2) zo2.textContent = '1.00×'; draw(); });
+  document.getElementById('tdSpin').addEventListener('click', function () {
+    spin = !spin;
+    this.classList.toggle('on', spin);
+    this.setAttribute('aria-pressed', spin ? 'true' : 'false');
+    this.setAttribute('data-tip', spin ? '停止自转' : '自转');
+    if (spin) tickSpin(); else if (rafSpin) { cancelAnimationFrame(rafSpin); rafSpin = 0; }
+  });
+
+  /* 抽屉 */
+  var dr = document.getElementById('tdDrawer'), drB = document.getElementById('tdDrawerBtn');
+  if (dr && drB) {
+    drB.addEventListener('click', function () {
+      var open = !dr.classList.contains('is-open');
+      dr.classList.toggle('is-open', open);
+      drB.setAttribute('aria-expanded', String(open));
+      drB.setAttribute('aria-label', open ? '收起解读' : '展开解读');
+    });
+  }
+
+  /* 画布交互：拖动旋转 / 点选带 / 滚轮缩放 */
+  cv.addEventListener('pointerdown', function (e) {
+    drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, moved: false };
+    try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (Math.abs(e.clientX - drag.x0) + Math.abs(e.clientY - drag.y0) > 5) drag.moved = true;
+    cam.az -= (e.clientX - drag.x) * 0.42;
+    cam.el = Math.max(-82, Math.min(82, cam.el + (e.clientY - drag.y) * 0.36));
+    drag.x = e.clientX; drag.y = e.clientY;
+    draw();
+  });
+  cv.addEventListener('pointerup', function (e) {
+    if (drag && !drag.moved) {
+      var r = cv.getBoundingClientRect();
+      var idx = hitZone(e.clientX - r.left, e.clientY - r.top);
+      S.selIdx = (idx === null || idx === S.selIdx) ? null : idx;
+      draw(); updateReadout();
+    }
+    drag = null;
+    try { cv.releasePointerCapture(e.pointerId); } catch (err) {}
+  });
+  cv.addEventListener('pointercancel', function () { drag = null; });
+  cv.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    setZoom(cam.zoom * (e.deltaY > 0 ? 0.94 : 1.06));
+  }, { passive: false });
+
+  syncSegW(); syncSegB();
+  updateReadout();
+  aimGlobe();
+  resize();
+  window.addEventListener('resize', function () { resize(); });
+  if (typeof ResizeObserver !== 'undefined') {
+    var ro = new ResizeObserver(function () { resize(); });
+    ro.observe(stage);
+  }
+
+  window.__TD__ = { S: S, cam: cam, draw: draw, readout: updateReadout, resize: resize, hitZone: hitZone, zoneOf: zoneOf, zonesCovering: zonesCovering, setView: function (v) { if (v) { Object.assign(S, v); } syncSegW(); syncSegB(); draw(); updateReadout(); } };
+}
+
+/* 视图切换：进入六度分带时初始化/重绘；进入透视投影时无需处理 */
+window.addEventListener('gislab:view-projection', function () {
+  requestAnimationFrame(function () {
+    var v = document.querySelector('.view.is-active[data-sub="proj-td"]');
+    if (v) { if (!inited) initTD(); else { resize(); draw(); updateReadout(); } }
+  });
+});
+document.addEventListener('DOMContentLoaded', function () {
+  var v = document.querySelector('.view.is-active[data-sub="proj-td"]');
+  if (v) { if (!inited) initTD(); }
+});
 })();
 
 /* ============================================================
