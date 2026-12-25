@@ -6106,41 +6106,6 @@ body.drawer-open { overflow: hidden; }
           </div>
         </div>
 
-        <!-- ============ 空间分析 · 最近邻指数 ============ -->
-        <div class="view" data-demo="analysis" data-sub="ana-nni">
-          <div class="map-stage ss-stage" id="ssNniStage">            <div class="ss-main">
-              <div class="ss-mapwrap">
-                <div class="ss-map" id="ssNniMap"></div>
-                <div class="ss-ctrl-stack" data-ctrl="ssNniMap">
-
-                  <div class="ss-bm" data-ssbm="ssNniMap" role="group" aria-label="底图切换">
-                  <button class="ss-bm-toggle" type="button" aria-expanded="false" aria-label="切换底图" title="切换底图"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
-                  <div class="ss-bm-panel">
-                    <button data-bm="tdtImg" aria-pressed="false" title="天地图影像（含注记）">天地图影像</button>
-                    <button data-bm="tdtVec" aria-pressed="false" title="天地图矢量（含注记）">天地图矢量</button>
-                    <button data-bm="imagery" aria-pressed="true" title="Esri 卫星影像">Esri 影像</button>
-                    <button data-bm="dark" aria-pressed="false" title="Esri 暗灰底图">Esri 暗灰</button>
-
-                  </div>
-
-                </div>
-                </div>
-                <canvas class="ss-ov" id="ssNniOv"></canvas>
-                <div class="ss-legendbar" id="ssNniLegend"></div>
-              </div>
-              <aside class="ss-side" aria-label="最近邻参数">
-                <div class="ss-panel-title">参数</div>
-                <label class="ss-row ss-row-chk">
-                  <input type="checkbox" id="ssNniLines" checked><span>显示最近邻连线</span>
-                </label>
-                <div class="ss-panel-title">读数</div>
-                <div class="ss-stats" id="ssNniStats"></div>
-                <div class="ss-note"><b>NNI &lt; 1</b>：聚集；<b>NNI = 1</b>：随机；<b>NNI &gt; 1</b>：均匀/离散。<br>z 得分绝对值 &gt; 1.96 表示在 95% 置信度下显著偏离随机。</div>
-              </aside>
-            </div>
-          </div>
-        </div>
-
         <!-- ============ 空间分析 · 克里金插值（Kriging） ============ -->
         <div class="view" data-demo="analysis" data-sub="ana-krig">
           <div class="map-stage ss-stage" id="ssKrigStage">            <div class="ss-main">
@@ -6641,7 +6606,6 @@ body.drawer-open { overflow: hidden; }
         { id: "ana-kde",     label: "核密度分析", live: true },
         { id: "ana-dir",     label: "方向分布",   live: true },
         { id: "ana-lisa",    label: "LISA",      live: true },
-        { id: "ana-nni",     label: "最近邻指数", live: true },
         { id: "ana-krig",    label: "克里金插值", live: true },
         { id: "ana-net",     label: "网络分析",   live: true },
         { id: "ana-classify", label: "影像分类", live: true }
@@ -18461,123 +18425,6 @@ function meta0(res, n) {
 }
 
 /* ============================================================
-   ⑥ 最近邻指数 NNI
-   ============================================================ */
-var NNIO = { inited: false, map: null, ov: null, showLines: true };
-
-function nniCalc(pts) {
-  var n = pts.length;
-  /* 转为 km 坐标（以 bbox 中心为原点） */
-  var cx = 0, cy = 0;
-  pts.forEach(function (p) { cx += p[0]; cy += p[1]; });
-  cx /= n; cy /= n;
-  var kx = 111.32 * Math.cos(cy * Math.PI / 180), ky = 110.54;
-  var P = pts.map(function (p) { return [(p[0] - cx) * kx, (p[1] - cy) * ky]; });
-
-  /* 每个点的最小距离 */
-  var dmin = new Array(n);
-  for (var i = 0; i < n; i++) {
-    var best = 1e9;
-    for (var j = 0; j < n; j++) {
-      if (i === j) continue;
-      var dx = P[i][0] - P[j][0], dy = P[i][1] - P[j][1];
-      var d = Math.hypot(dx, dy);
-      if (d < best) best = d;
-    }
-    dmin[i] = best;
-  }
-  var meanObs = dmin.reduce(function (a, b) { return a + b; }, 0) / n;
-  /* 期望最近邻距离（随机） = 0.5 / sqrt(A / n)，A 为包围面积 (km²) */
-  var minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
-  P.forEach(function (p) {
-    if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
-    if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1];
-  });
-  var A = Math.max(1e-6, (maxX - minX) * (maxY - minY));
-  /* 标准式：期望最近邻距离 E[r] = 0.5 * sqrt(A/n)（A 为研究区面积） */
-  var meanExp = 0.5 * Math.sqrt(A / n);
-  var NNI = meanObs / meanExp;
-  /* 标准误 SE = 0.26136 / sqrt(n²/A) */
-  var SE = 0.26136 / Math.sqrt(n * n / A);
-  var z = (meanObs - meanExp) / SE;
-  return { meanObs: meanObs, meanExp: meanExp, NNI: NNI, z: z, n: n };
-}
-
-function nniInit() {
-  if (NNIO.inited) return;
-  if (!$id('ssNniStage')) return;
-  NNIO.inited = true;
-  NNIO.map = mkMap('ssNniMap');
-  NNIO.ov = mkOverlay('ssNniOv');
-  var ck = $id('ssNniLines');
-  if (ck) ck.addEventListener('change', function () { NNIO.showLines = ck.checked; nniDraw(); });
-  NNIO.map.on('moveend', nniDraw);
-  window.addEventListener('resize', function () { if (NNIO.ov) { NNIO.ov.size(); nniDraw(); } });
-  nniDraw();
-}
-
-function nniDraw() {
-  var ov = NNIO.ov, map = NNIO.map;
-  if (!ov || !map) return;
-  var ctx = ov.ctx;
-  var dpr = ov.dpr;
-  if (!map.getSize() || !map.getSize()[0]) {
-    requestAnimationFrame(function () { map.updateSize(); nniDraw(); });
-    return;
-  }
-  ov.clear();
-  var res = nniCalc(DEMO_PTS);
-  var cx = 0, cy = 0;
-  DEMO_PTS.forEach(function (p) { cx += p[0]; cy += p[1]; });
-  cx /= DEMO_PTS.length; cy /= DEMO_PTS.length;
-  var kx = 111.32 * Math.cos(cy * Math.PI / 180), ky = 110.54;
-
-  var px = DEMO_PTS.map(function (p) {
-    var q = map.getPixelFromCoordinate(ol.proj.fromLonLat([p[0], p[1]]));
-    return q ? [q[0] / dpr, q[1] / dpr] : null;
-  });
-
-  /* 最近邻连线 */
-  if (NNIO.showLines) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1;
-    var n = DEMO_PTS.length;
-    for (var i = 0; i < n; i++) {
-      var best = -1, bd = 1e9;
-      for (var j = 0; j < n; j++) {
-        if (i === j) continue;
-        var d = Math.hypot((DEMO_PTS[i][0] - DEMO_PTS[j][0]) * kx, (DEMO_PTS[i][1] - DEMO_PTS[j][1]) * ky);
-        if (d < bd) { bd = d; best = j; }
-      }
-      if (best >= 0 && px[i] && px[best]) {
-        ctx.beginPath(); ctx.moveTo(px[i][0], px[i][1]); ctx.lineTo(px[best][0], px[best][1]); ctx.stroke();
-      }
-    }
-  }
-  /* 点 */
-  ctx.fillStyle = '#e2b979';
-  DEMO_PTS.forEach(function (p, i) {
-    if (!px[i]) return;
-    ctx.beginPath(); ctx.arc(px[i][0], px[i][1], 2.4, 0, Math.PI * 2); ctx.fill();
-  });
-
-  /* 读数 */
-  var st = $id('ssNniStats');
-  if (st) {
-    var cls = res.NNI < 0.9 ? '聚集' : res.NNI > 1.1 ? '均匀/离散' : '随机';
-    var sig = Math.abs(res.z) > 1.96;
-    st.innerHTML =
-      '<div class="ss-stat"><span>点数 n</span><b>' + res.n + '</b></div>' +
-      '<div class="ss-stat"><span>平均最近邻距离</span><b>' + res.meanObs.toFixed(2) + ' km</b></div>' +
-      '<div class="ss-stat"><span>期望距离</span><b>' + res.meanExp.toFixed(2) + ' km</b></div>' +
-      '<div class="ss-stat"><span>NNI</span><b>' + res.NNI.toFixed(3) + '</b></div>' +
-      '<div class="ss-stat"><span>z 得分</span><b>' + res.z.toFixed(2) + '</b></div>' +
-      '<div class="ss-stat"><span>判断</span><b>' + cls + (sig ? ' · 显著' : ' · 不显著') + '</b></div>';
-  }
-  var lg = $id('ssNniLegend');
-  if (lg) lg.innerHTML = '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:#e2b979"></i>点</span><span>灰线 = 到最近邻的距离</span>';
-}
-
-/* ============================================================
    ⑦ 克里金插值（Ordinary Kriging）—— 真实数据：爱荷华州 323 个气象站 2025 年年降水量
    数据：assets/analysis/iowa_stations_2025_complete.geojson
       properties: station_id, name, network, annual_prcp_mm, annual_prcp_in, elev_m, months_reported
@@ -21252,7 +21099,6 @@ function ssInitSub(sub) {
   if (sub === 'ana-kde') kdeInit();
   else if (sub === 'ana-dir') dirInit();
   else if (sub === 'ana-lisa') lisaInit();
-  else if (sub === 'ana-nni') nniInit();
   else if (sub === 'ana-krig') krigInit();
   else if (sub === 'ana-classify') clsInit();
   else if (sub === 'ana-net') netInit();
@@ -21261,7 +21107,6 @@ function ssInitSub(sub) {
   if (sub === 'ana-net' && NETO.ov) { NETO.ov.size(); NETO.map.updateSize(); netDraw(); }
   if (sub === 'ana-dir' && DIRO.ov) { DIRO.ov.size(); DIRO.map.updateSize(); dirDraw(); }
   if (sub === 'ana-lisa' && LISAO.ov) { LISAO.ov.size(); LISAO.map.updateSize(); lisaDraw(); }
-  if (sub === 'ana-nni' && NNIO.ov) { NNIO.ov.size(); NNIO.map.updateSize(); nniDraw(); }
   if (sub === 'ana-krig' && KRIGO.ov) { KRIGO.ov.size(); KRIGO.map.updateSize(); krigDraw(); }
   if (sub === 'ana-classify' && CLSO.map) { CLSO.map.updateSize(); clsRebuild(); }
 }
@@ -21288,7 +21133,6 @@ document.addEventListener('click', function (e) {
   if (mapId === 'ssKdeMap' && KDEO.map) map = KDEO.map;
   else if (mapId === 'ssDirMap' && DIRO.map) map = DIRO.map;
   else if (mapId === 'ssLisaMap' && LISAO.map) map = LISAO.map;
-  else if (mapId === 'ssNniMap' && NNIO.map) map = NNIO.map;
   else if (mapId === 'ssKrigMap' && KRIGO.map) map = KRIGO.map;
   else if (mapId === 'ssClsMap' && CLSO.map) map = CLSO.map;
   else if (mapId === 'ssNetMap' && NETO.map) map = NETO.map;
@@ -21345,7 +21189,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 })();
-window.__SS__ = { DEMO_PTS: DEMO_PTS, buildDemo: buildDemo, sdeParams: sdeParams, lisaCalc: lisaCalc, normCdf: normCdf, nniCalc: nniCalc };
+window.__SS__ = { DEMO_PTS: DEMO_PTS, buildDemo: buildDemo, sdeParams: sdeParams, lisaCalc: lisaCalc, normCdf: normCdf };
 window.__CLS__ = CLSO;
 
 })();
