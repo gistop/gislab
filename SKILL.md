@@ -587,6 +587,10 @@ GeoTIFF 用 `window.GeoTIFF`（vendor），GeoJSON/SHP 归一化到 0..1 模型�
 >   另有 `assets/analysis/madison_blockgroups.geojson`（269 个普查街区，WGS84，抽稀后 152KB，带 pop/pop65/d65 字段）；
 >   麦迪逊专属「插值范围」切换 `#ssKrigClipRow`：覆盖区（矩形 extentLL）/ **普查街区**（把全部街区多边形画进屏幕级
 >   mask canvas，逐格 getImageData 查 alpha → 街区外不着色，只保留插值在街区内部）
+> - **右下角「图层」按钮** `#ssKrigLy`（控件栈内、底图按钮之下，沿用 `.ss-bm` 的「单按钮 + 向左展开面板」交互，独立类名避免与底图委托冲突）：
+>   面板竖排 3 个复选框：插值图层（interp）/ 研究区边界（bound）/ 站点（pts），状态 `KRIGO.show`。
+>   `krigPaintGrid` 按开关分层：关 interp 时跳过整个网格计算（瞬时）、关 bound 不描金线（麦迪逊「普查街区」模式下 bound=1 时描 269 个街区轮廓）、
+>   关 pts 不画白点；图例 `#ssKrigLegend` 随 interp 淡出（opacity .28）；点外部 / Esc 收起
 > - 调试导出 `window.__KRIG__ = { srcs, state, predict }`
 >
 > 2026-12 更新：LISA 页面换成真实数据 + **双数据源切换**（`#ssLisaSrc`：芝加哥 / 英国脱欧，`LISA_SRC` 表）：
