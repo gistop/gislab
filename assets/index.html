@@ -1614,6 +1614,10 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .ss-ly { position: static; display: flex; flex-direction: row-reverse; align-items: center; width: 100%; }
 /* 控件栈中紧跟在底图按钮之后的图层按钮（克里金页：底图在上、图层在下）→ 底部圆角 */
 .ss-bm + .ss-ly .ss-ly-toggle { border-radius: 0 0 8px 8px; }
+/* 渲染方式快切（克里金页控件栈）：与「图层」按钮同款，只是面板内是单选；小标签显示当前 C / OL */
+.ss-eng-tag { font: 700 9px/1 var(--mono, ui-monospace, monospace); letter-spacing: .02em; }
+.ss-ly-rad input { accent-color: var(--brass); margin: 0; flex: none; }
+.ss-ly.is-open .ss-ly-toggle { color: var(--brass); }
 .ss-ly-toggle {
   width: 26px; height: 26px; padding: 0; flex: none;
   display: grid; place-items: center;
@@ -6160,6 +6164,14 @@ body.drawer-open { overflow: hidden; }
 
                 </div>
 
+                  <!-- 渲染方式快切（与侧栏「渲染」联动；提示当前是 canvas 还是真 OL 图层） -->
+                  <div class="ss-ly ss-eng" id="ssKrigEngStack" role="group" aria-label="渲染方式">
+                    <button class="ss-ly-toggle" type="button" id="ssKrigEngToggle" aria-expanded="false" aria-label="渲染方式" title="渲染方式：Canvas 叠加 / OL 图层"><span class="ss-eng-tag" id="ssKrigEngTag">C</span></button>
+                    <div class="ss-ly-panel">
+                      <label class="ss-ly-chk ss-ly-rad"><input type="radio" name="krigEngR" data-eng="canvas" checked><span>叠加 Canvas（默认）</span></label>
+                      <label class="ss-ly-chk ss-ly-rad"><input type="radio" name="krigEngR" data-eng="ol"><span>OL 图层（栅格 + 矢量）</span></label>
+                    </div>
+                  </div>
                   <!-- 图层按钮：向左展开的图层清单（同底图按钮的胶囊交互） -->
                   <div class="ss-ly" id="ssKrigLy" role="group" aria-label="图层">
                     <button class="ss-ly-toggle" type="button" aria-expanded="false" aria-label="图层" title="图层显示 / 隐藏">
@@ -6215,6 +6227,13 @@ body.drawer-open { overflow: hidden; }
                     <button data-src="jura" aria-pressed="false" title="瑞士汝拉山区 359 个土壤样点 · 镉（mg/kg，对数域插值）">Jura 镉</button>
                     <button data-src="madison" aria-pressed="false" title="麦迪逊（威斯康星）城市热岛 139 个温度传感器 · 2016-08-08 20:00（°F）">麦迪逊热岛</button>
                     <button data-src="sfbay" aria-pressed="false" title="旧金山湾区 9 县 450 个雨量站 · 年均降水量（英寸）">湾区雨量</button>
+                  </div>
+                </label>
+                <label class="ss-row">
+                  <span>渲染</span>
+                  <div class="ss-btns" id="ssKrigEng">
+                    <button data-eng="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
+                    <button data-eng="ol" aria-pressed="false" title="真正的 OpenLayers 图层：栅格结果图层 + GeoJSON 点/面图层（可在控制台用 ol 检查）">OL 图层</button>
                   </div>
                 </label>
                 <label class="ss-row" id="ssKrigClipRow" hidden>
@@ -18502,6 +18521,9 @@ function meta0(res, n) {
 var KRIGO = { inited: false, map: null, ov: null, src: 'iowa',
               clip: 'box',          /* madison 专用：'box' 传感器覆盖区 | 'blocks' 普查街区 */
               show: { interp: true, bound: true, pts: true },   /* 右下「图层」开关：插值图层 / 研究区边界 / 站点 */
+              eng: 'canvas',        /* 渲染方式：'canvas' 叠加画布（默认）| 'ol' 真正的 OpenLayers 图层 */
+              olLayers: null,       /* eng='ol' 时挂到 map 上的三个 OL 图层 {interp,bound,pts} */
+              _olKey: '', _olPtsKey: '', _olBoundKey: '', _olIt: 0,
               model: 'exp', aKm: 150, c0: 8000,
               sta: null, ready: false, bounds: null, iowa: null,
               data: {},           /* srcId -> 已加载的数据 */
@@ -18752,6 +18774,36 @@ function krigInit() {
     KRIGO.clip = b.getAttribute('data-clip');
     krigDraw();
   });
+  /* 渲染方式切换：叠加 canvas / 真正的 OL 图层（侧栏按钮 + 控件栈快切 双向同步） */
+  var eg = $id('ssKrigEng');
+  if (eg) eg.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    krigSetEng(b.getAttribute('data-eng'));
+  });
+  var egS = $id('ssKrigEngStack');
+  if (egS) {
+    /* 展开/收起 + 点击外部收起（与图层按钮同款手势） */
+    egS.querySelector('.ss-ly-toggle').addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var open = !egS.classList.contains('is-open');
+      egS.classList.toggle('is-open', open);
+      egS.querySelector('.ss-ly-toggle').setAttribute('aria-expanded', String(open));
+    });
+    egS.querySelectorAll('input[data-eng]').forEach(function (r) {
+      r.addEventListener('change', function () { if (r.checked) { krigSetEng(r.getAttribute('data-eng')); egS.classList.remove('is-open'); } });
+    });
+    document.addEventListener('click', function (ev) { if (!egS.contains(ev.target)) egS.classList.remove('is-open'); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') egS.classList.remove('is-open'); });
+  }
+  KRIGO.uiReflect = function () {
+    var e = KRIGO.eng;
+    if (eg) eg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-eng') === e)); });
+    if (egS) {
+      egS.querySelectorAll('input[data-eng]').forEach(function (r) { r.checked = (r.getAttribute('data-eng') === e); });
+      var tag = $id('ssKrigEngTag'); if (tag) tag.textContent = e === 'ol' ? 'OL' : 'C';
+      var bt = egS.querySelector('.ss-ly-toggle'); if (bt) bt.title = '渲染方式：' + (e === 'ol' ? 'OL 图层（栅格 + 矢量）' : '叠加 Canvas');
+    }
+  };
   /* 数据源切换 */
   var sb = $id('ssKrigSrc');
   if (sb) sb.addEventListener('click', function (e) {
@@ -18828,6 +18880,8 @@ function krigACoord(aShow) { var d = KRIG_SRCS[KRIGO.src]; return d.coord === 'r
 function krigSwitchSrc(id) {
   var def = KRIG_SRCS[id]; if (!def) return;
   KRIGO.src = id; KRIGO.srcDef = def; KRIGO.ready = false;
+  KRIGO._olKey = ''; KRIGO._olPtsKey = ''; KRIGO._olBoundKey = '';
+  KRIGO._olIt = (KRIGO._olIt || 0) + 1;
   var sb = $id('ssKrigSrc');
   if (sb) sb.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-src') === id)); });
   var dn = $id('ssKrigDataName'); if (dn) dn.textContent = def.dataName;
@@ -18917,6 +18971,13 @@ function krigDraw() {
   if (!KRIGO.ready) return;
   var def = KRIGO.srcDef || KRIG_SRCS[KRIGO.src];
   if (!def) return;
+  if (KRIGO.eng === 'ol') { krigDrawOL(def); return; }
+  if (KRIGO.olLayers) {
+    KRIGO.olLayers.interp.setVisible(false);
+    KRIGO.olLayers.bound.setVisible(false);
+    KRIGO.olLayers.blocks.setVisible(false);
+    KRIGO.olLayers.pts.setVisible(false);
+  }
   var W = ov.cv.width / dpr, H = ov.cv.height / dpr;
 
   function toPx(lon, lat) {
@@ -19177,6 +19238,402 @@ function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, s
       '<span class="ss-lg-sep"></span><span>越透明 = 克里金方差越大（离站越远）</span>';
     lg.style.opacity = SHOW.interp ? '' : '0.28';
   }
+}
+
+/* ============================================================
+   克里金 · OL 图层渲染（eng='ol'）
+   与 canvas 算法完全一致（同一批样点、同一半变异函数、同一色带/方差透明度），区别只在「落到哪」：
+   - 插值结果 → ol.source.ImageCanvas 的 ol.layer.Image（每个格点单独预测后 putImageData 到离屏 canvas，
+     按缩放级别缓存一次 — OL 负责地图重投影/重绘，不需要 we 监听 moveend）
+   - 县界/州界轮廓 → ol.layer.Vector（GeoJSON 多边形，金色描边）
+   - 站点 → ol.layer.Vector（GeoJSON 点，白点黑边）
+   三层的显隐直接走 OL 的 setVisible，与右下「图层」开关同步。
+   ============================================================ */
+var KRIG_OL_STYLE = function (r) {
+  var v1 = r > 0.74 ? '#1a1f26' : '#fff';
+  return new ol.style.Style({
+    image: new ol.style.Circle({ radius: r, fill: new ol.style.Fill({ color: 'rgba(255,255,255,0.95)' }),
+      stroke: new ol.style.Stroke({ color: 'rgba(8,10,13,0.65)', width: 1 }) })
+  });
+};
+
+/* 当前数据源的「边界几何」（GeoJSON 要素数组，WGS84 或数据源原生经纬度）：用于 OL Vector 图层 + 裁剪 */
+function krigBoundaryFeatures(def) {
+  if (def.id === 'iowa' && KRIGO.iowa) return KRIGO.iowa.features || [];
+  if (def.id === 'ukno2' && KRIGO.data.ukno2 && KRIGO.data.ukno2.outline) return KRIGO.data.ukno2.outline.features || [];
+  if (def.id === 'sfbay' && KRIGO.data.sfbay) {
+    return (KRIGO.data.sfbay.rings || []).map(function (rr) {
+      var ring = rr[1].map(function (p) { return [p[0], p[1]]; });
+      ring.push([ring[0][0], ring[0][1]]);
+      return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [ring] } };
+    });
+  }
+  return null;
+}
+
+/* 把当前数据源的站点导出成 OL Vector 要素（lon/lat → 3857） */
+function krigPointFeatures(def) {
+  var raw, zkey;
+  if (def.id === 'iowa') {
+    if (!KRIGO.sta) return [];
+    return KRIGO.sta.map(function (s) { return new ol.Feature({ geometry: new ol.geom.Point(ol.proj.fromLonLat([s.lon, s.lat])), v: s.v }); });
+  }
+  var d = KRIGO.data[def.id]; if (!d) return [];
+  var pts;
+  if (def.id === 'sfbay') pts = (d.sites || []).map(function (s) { return [s[0], s[1], s[2]]; });
+  else if (def.id === 'ukno2') pts = (d.sites || []).map(function (s) { return [s[2], s[3], s[4]]; });
+  else if (def.id === 'madison') pts = (d.sites || []).map(function (s) { return [s[2], s[1], s[3]]; });
+  else return [];   /* meuse/jura 平面数据：OL 模式下仍走 canvas 站点层（见下） */
+  return pts.map(function (s) {
+    return new ol.Feature({ geometry: new ol.geom.Point(ol.proj.fromLonLat([s[0], s[1]])), v: s[2] });
+  });
+}
+
+/* OL 模式的栅格：把「当前视野」的克里金结果渲染成一张离屏 canvas（宽 2×/4 像素的粗格 + 高梯度自适应细分），
+   交给 ImageStatic 图层显示。缓存：粗格坐标映射（像素 → 数据坐标 km）/ 有效性掩码只在「源 + clip + 视野」变化时重建；
+   预测结果按 (键含 a/model/c0 与迭代号) 缓存，重复进入不重算。 */
+function krigOlRasterFast(def) {
+  var map = KRIGO.map, ov = KRIGO.ov, dpr = ov.dpr;
+  var size = map.getSize();
+  var W = size[0], H = size[1];
+  var ext = map.getView().calculateExtent(size);
+  var aKm = KRIGO.aKm, model = KRIGO.model, c0 = KRIGO.c0, sill = def.sill;
+  var c1 = Math.max(1e-9, sill - c0), logV = !!def.logV;
+  var samples = [], vmin = Infinity, vmax = -Infinity;
+  var isPlane = (def.coord !== 'll');
+  var cen = null, jO = def._juraOrigin || [2566639, 1205532];
+  if (!isPlane) {
+    var extLL = ol.proj.transformExtent(ext, 'EPSG:3857', 'EPSG:4326');
+    cen = [(extLL[0] + extLL[2]) / 2, (extLL[1] + extLL[3]) / 2];
+    krigBuildSamples().forEach(function (s) {
+      if (s.lon < extLL[0] - 1 || s.lon > extLL[2] + 1 || s.lat < extLL[1] - 1 || s.lat > extLL[3] + 1) return;
+      var q = krigLLtoKm(s.lon, s.lat, cen);
+      samples.push({ x: q[0], y: q[1], v: s.v, lon: s.lon, lat: s.lat });
+    });
+  } else {
+    var raw2 = krigBuildSamples();
+    var isRd = def.coord === 'rd';
+    raw2.forEach(function (s) { s.x = s.x * (isRd ? 1 / 1000 : 1); s.y = s.y * (isRd ? 1 / 1000 : 1); });
+    samples = raw2;
+  }
+  if (!samples.length) return null;
+  samples.forEach(function (s) { if (s.v < vmin) vmin = s.v; if (s.v > vmax) vmax = s.v; });
+  var vspan = Math.max(1e-9, vmax - vmin);
+  var kx = cen ? 111.32 * Math.cos(cen[1] * Math.PI / 180) : 1, ky = cen ? 110.54 : 1;
+  var step = (W > 1400) ? 6 : 5;
+  var cols, rows, off, octx, img;
+  var sfRings = (def.id === 'sfbay' && KRIGO.data.sfbay) ? KRIGO.data.sfbay.rings : null;
+  var maskCtx = null;
+  if (def.id === 'madison' && KRIGO.clip === 'blocks' && KRIGO.data.madison && KRIGO.data.madison.blocks) {
+    var mcv = document.createElement('canvas'); mcv.width = W; mcv.height = H; maskCtx = mcv.getContext('2d'); maskCtx.fillStyle = '#fff';
+    (KRIGO.data.madison.blocks.features || []).forEach(function (f) {
+      var g = f.geometry; if (!g) return;
+      var polys = g.type === 'Polygon' ? [g.coordinates] : (g.type === 'MultiPolygon' ? g.coordinates : []);
+      polys.forEach(function (poly) {
+        maskCtx.beginPath();
+        poly.forEach(function (ring) {
+          for (var k2 = 0; k2 < ring.length; k2++) {
+            var ll = ol.proj.fromLonLat(ring[k2]); var pp = map.getPixelFromCoordinate(ll);
+            if (!pp) continue; if (k2 === 0) maskCtx.moveTo(pp[0], pp[1]); else maskCtx.lineTo(pp[0], pp[1]);
+          }
+          maskCtx.closePath();
+        });
+        maskCtx.fill('evenodd');
+      });
+    });
+  }
+  var extK = def.extent || null, extentLL = def.extentLL || null;
+  /* 两级网格：先在粗格（step）预测，只对高梯度粗格再细化成 fr×fr。
+     缓存 key = 源|a|模型|c0|基台|clip|视野中心|视野范围|尺寸；命中则直接复用上次的粗格与细分标记。 */
+  var ncx = Math.ceil(W / step), ncy = Math.ceil(H / step);
+  /* 精细化倍率：按包围 9 县/州界的像素 bbox 自适应 —— 只把「有边界/有值」的条带细化，大片背景跳过 */
+  var fr = 2;
+  /* 坐标映射（像素 → 数据坐标）是仿射的：用粗格中心缓存 dx/dy 表 + 有效掩码（只与视野有关） */
+  var mapKey = [KRIGO.src, KRIGO.clip, KRIGO.aKm, KRIGO.model, KRIGO.c0, Math.round(cen ? cen[0] * 1e4 : 0), Math.round(cen ? cen[1] * 1e4 : 0),
+                Math.round(ext[0] / 50000), Math.round(ext[1] / 50000), size[0], size[1]].join('|');
+  var ck = mapKey + '|' + aKm + '|' + model + '|' + c0 + '|' + KRIGO._olIt;
+  var M = (KRIGO._olMapCache && KRIGO._olMapCache.key === mapKey) ? KRIGO._olMapCache : null;
+  var C = (KRIGO._olCache && KRIGO._olCache.key === ck) ? KRIGO._olCache : null;
+  if (!M) {
+    var cdx = new Float32Array(ncx * ncy), cdy = new Float32Array(ncx * ncy), cok = new Uint8Array(ncx * ncy);
+    /* 用 3 个点标定仿射（像素 → 数据坐标 km） */
+    var P = function (px, py) {
+      var c = map.getCoordinateFromPixel([px, py]);
+      if (isPlane) {
+        try {
+          if (def.coord === 'rd') { var r1 = proj4('EPSG:3857', 'EPSG:28992', c); return [r1[0] / 1000, r1[1] / 1000]; }
+          var r2 = proj4('EPSG:3857', 'EPSG:2056', c); return [(r2[0] - jO[0]) / 1000, (r2[1] - jO[1]) / 1000];
+        } catch (e) { return [0, 0]; }
+      }
+      var ll = ol.proj.toLonLat(c);
+      return [(ll[0] - cen[0]) * kx, (ll[1] - cen[1]) * ky];
+    };
+    var q0 = P(0, 0), q1 = P(step, 0), q2 = P(0, step);
+    var jxx = q1[0] - q0[0], jxy = q1[1] - q0[1], jyx = q2[0] - q0[0], jyy = q2[1] - q0[1];
+    for (var jy = 0; jy < ncy; jy++) for (var ix = 0; ix < ncx; ix++) {
+      var bi = jy * ncx + ix;
+      var dx = q0[0] + jxx * (ix + 0.5) + jyx * (jy + 0.5), dy = q0[1] + jxy * (ix + 0.5) + jyy * (jy + 0.5);
+      var ok = 1;
+      if (extK && (dx < extK[0] || dx > extK[1] || dy < extK[2] || dy > extK[3])) ok = 0;
+      if (ok && (extentLL || sfRings)) {
+        var c = map.getCoordinateFromPixel([(ix + 0.5) * step, (jy + 0.5) * step]);
+        var ll = ol.proj.toLonLat(c);
+        if (extentLL && (ll[0] < extentLL[0] || ll[0] > extentLL[2] || ll[1] < extentLL[1] || ll[1] > extentLL[3])) ok = 0;
+        if (ok && sfRings && !sfInRings(ll[0], ll[1], sfRings)) ok = 0;
+      }
+      if (ok && maskCtx) { var mpx = maskCtx.getImageData(Math.floor((ix + 0.5) * step), Math.floor((jy + 0.5) * step), 1, 1).data; if (mpx[3] < 128) ok = 0; }
+      if (ok) { cdx[bi] = dx; cdy[bi] = dy; cok[bi] = 1; }
+    }
+    M = KRIGO._olMapCache = { key: mapKey, cdx: cdx, cdy: cdy, cok: cok, jxx: jxx, jxy: jxy, jyx: jyx, jyy: jyy };
+    C = null;
+  }
+  if (!C) {
+    var coarse = new Float32Array(ncx * ncy), calpha = new Float32Array(ncx * ncy), valid = new Uint8Array(ncx * ncy);
+    var predictPx = function (sx, sy) {
+      var io = sx / step - 0.5, jo = sy / step - 0.5;
+      var gx = Math.round(io), gy = Math.round(jo);
+      if (gx < 0 || gy < 0 || gx >= ncx || gy >= ncy) return null;
+      var base = gy * ncx + gx; if (!M.cok[base]) return null;
+      var fx = io - gx, fy = jo - gy;
+      var dx = M.cdx[base] + M.jxx * fx + M.jyx * fy, dy = M.cdy[base] + M.jxy * fx + M.jyy * fy;
+      var r = krigPredict(samples, dx, dy, aKm, model, c0, c1);
+      if (!r) return null;
+      var est = logV ? Math.exp(r.est) : r.est;
+      return { t: clamp((est - vmin) / vspan, 0, 1), a: clamp(r.var / sill, 0, 1) };
+    };
+    for (var j0 = 0; j0 < ncy; j0++) for (var i0 = 0; i0 < ncx; i0++) {
+      var p0 = predictPx((i0 + 0.5) * step, (j0 + 0.5) * step);
+      if (p0) { coarse[j0 * ncx + i0] = p0.t; calpha[j0 * ncx + i0] = p0.a; valid[j0 * ncx + i0] = 1; }
+    }
+    var fine = new Uint8Array(ncx * ncy);
+    for (var y1 = 0; y1 < ncy; y1++) for (var x1 = 0; x1 < ncx; x1++) {
+      var v0 = valid[y1 * ncx + x1], t0 = coarse[y1 * ncx + x1];
+      var nb = [[x1 - 1, y1], [x1 + 1, y1], [x1, y1 - 1], [x1, y1 + 1]], nf = 0;
+      for (var k = 0; k < 4 && !nf; k++) {
+        var nx = nb[k][0], ny = nb[k][1];
+        if (nx < 0 || ny < 0 || nx >= ncx || ny >= ncy) continue;
+        if (valid[ny * ncx + nx] !== v0) { nf = 1; continue; }
+        if (v0 && (Math.abs(coarse[ny * ncx + nx] - t0) > 0.06 || Math.abs(calpha[ny * ncx + nx] - calpha[y1 * ncx + x1]) > 0.15)) nf = 1;
+      }
+      fine[y1 * ncx + x1] = nf;
+    }
+    var bx = [ncx - 1, 0, ncy - 1, 0];
+    for (var y3 = 0; y3 < ncy; y3++) for (var x3 = 0; x3 < ncx; x3++) {
+      var bi = y3 * ncx + x3;
+      if (!valid[bi] && !fine[bi]) continue;
+      if (x3 < bx[0]) bx[0] = x3; if (x3 > bx[1]) bx[1] = x3;
+      if (y3 < bx[2]) bx[2] = y3; if (y3 > bx[3]) bx[3] = y3;
+    }
+    C = KRIGO._olCache = { key: ck, ncx: ncx, ncy: ncy, coarse: coarse, calpha: calpha, valid: valid, fine: fine, predictPx: predictPx, box: bx };
+  }
+  var pc = ncx * fr, pr = ncy * fr;
+  off = document.createElement('canvas'); off.width = pc; off.height = pr;
+  octx = off.getContext('2d'); img = octx.createImageData(pc, pr);
+  var predictPx2 = C.predictPx, fine2 = C.fine, valid2 = C.valid, coarse2 = C.coarse, calpha2 = C.calpha;
+  /* 粗格 valid/fine 的包围 box（只有 box 内的粗格才可能细分，其余直接粗格铺色 → 跳过大量空 px） */
+  var bx0 = ncx, bx1 = -1, by0 = ncy, by1 = -1;
+  if (C.box) { bx0 = C.box[0]; bx1 = C.box[1]; by0 = C.box[2]; by1 = C.box[3]; }
+  for (var j = 0; j < pr; j++) {
+    var gy = Math.floor(j / fr);
+    var inBy = (gy >= by0 && gy <= by1);
+    for (var i = 0; i < pc; i++) {
+      var gx = Math.floor(i / fr);
+      var idx = (j * pc + i) * 4;
+      var base = gy * ncx + gx;
+      if (!valid2[base]) { img.data[idx + 3] = 0; continue; }
+      var p;
+      if (inBy && gx >= bx0 && gx <= bx1 && fine2[base]) p = predictPx2((i + 0.5) * step / fr, (j + 0.5) * step / fr);
+      else p = { t: coarse2[base], a: calpha2[base] };
+      if (!p) { img.data[idx + 3] = 0; continue; }
+      var cc2 = ramp(p.t);
+      img.data[idx] = cc2[0]; img.data[idx + 1] = cc2[1]; img.data[idx + 2] = cc2[2];
+      img.data[idx + 3] = Math.round(70 + 175 * (1 - p.a));
+    }
+  }
+  octx.putImageData(img, 0, 0);
+  function pxToC3857(px, py) { return map.getCoordinateFromPixel([px, py]); }
+  var cNW = pxToC3857(0, 0), cSE = pxToC3857(pc * step / fr, pr * step / fr);
+  var rext = [cNW[0], cSE[1], cSE[0], cNW[1]];
+  /* 完整视野栅格（含画布四边的 3857 坐标）→ 给 ImageStatic 用「本次视野的 extent」铺上去 */
+  var cNW0 = map.getCoordinateFromPixel([0, 0]), cSE0 = map.getCoordinateFromPixel([W, H]);
+  var vext = [cNW0[0], cSE0[1], cSE0[0], cNW0[1]];
+  return { off: off, cols: pc, rows: pr, step: step, W: W, H: H, extent: vext, rext: rext };
+}
+
+/* 建立三个 OL 图层（一次），之后只换 source / 改 visible */
+function krigEnsureOlLayers(def) {
+  var map = KRIGO.map;
+  if (KRIGO.olLayers) return KRIGO.olLayers;
+  var r = (def.id === 'ukno2' || def.id === 'sfbay') ? 3 : 3.5;
+  var ptsLayer = new ol.layer.Vector({ source: new ol.source.Vector({ features: [] }), style: KRIG_OL_STYLE(r), zIndex: 10 });
+  var boundLayer = new ol.layer.Vector({ source: new ol.source.Vector({ features: [] }),
+    style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: 'rgba(226,185,121,0.95)', width: 1.8 }),
+      fill: new ol.style.Fill({ color: 'rgba(226,185,121,0.0)' }) }), zIndex: 9 });
+  /* 栅格插值层：ImageStatic 指向 KRIGO._olCanvas 的 dataURL + 本次栅格 extent（浏览器按 URL 加载，
+     每次重算换新 URL，稳定可靠） */
+  var interpLayer = new ol.layer.Image({
+    source: new ol.source.ImageStatic({
+      url: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+      imageExtent: ol.proj.get('EPSG:3857').getExtent(), projection: 'EPSG:3857'
+    }) });
+  interpLayer.setZIndex(8);
+  var blocksLayer = new ol.layer.Vector({ source: new ol.source.Vector({ features: [] }),
+    style: new ol.style.Style({ stroke: new ol.style.Stroke({ color: 'rgba(226,185,121,0.95)', width: 1.8 }),
+      fill: new ol.style.Fill({ color: 'rgba(226,185,121,0.0)' }) }), zIndex: 9 });
+  map.addLayer(boundLayer); map.addLayer(blocksLayer); map.addLayer(ptsLayer); map.addLayer(interpLayer);
+  var L = { interp: interpLayer, bound: boundLayer, blocks: blocksLayer, pts: ptsLayer };
+  KRIGO.olLayers = L;
+  return L;
+}
+
+/* eng='ol' 的绘制入口：准备数据 → 生成栅格 → 更新 OL 图层 visible / source */
+function krigDrawOL(def) {
+  var map = KRIGO.map, ov = KRIGO.ov;
+  var L = krigEnsureOlLayers(def);
+  /* 清掉叠加 canvas（OL 模式不用） */
+  ov.clear();
+  /* madison「普查街区」：街区轮廓由 Vector 边界层描金线（与 canvas 版一致） */
+  var blk = (def.id === 'madison' && KRIGO.clip === 'blocks' && KRIGO.data.madison && KRIGO.data.madison.blocks) ? KRIGO.data.madison.blocks : null;
+  if (blk && KRIGO._olBlocks !== blk) {
+    KRIGO._olBlocks = blk;
+    L.blocks.setSource(new ol.source.Vector({ features: new ol.format.GeoJSON().readFeatures(blk, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) }));
+  }
+  var SHOW = KRIGO.show || { interp: true, bound: true, pts: true };
+  /* ---- 栅格：key = 源|a|model|c0|sill|clip|视野(粗略)|尺寸；extent 用「当前实际视野」精确比对
+     （平移/缩放结束后 moveend 时视野已定，若与上次生成时不同 → 重算并刷新 ImageStatic 的 extent） ---- */
+  var size = map.getSize();
+  var ext = map.getView().calculateExtent(size);
+  var key = [KRIGO.src, KRIGO.aKm, KRIGO.model, KRIGO.c0, def.sill, KRIGO.clip, Math.round(ext[0] / 2000), Math.round(ext[1] / 2000),
+             Math.round(size[0] / 4), Math.round(size[1] / 4)].join('|');
+  if (key !== KRIGO._olKey) {
+    KRIGO._olKey = key;
+    var t0 = performance.now();
+    var ras = krigOlRasterFast(def);
+    if (ras) {
+      /* 离屏画布：cols×rows 的着色结果（OL 的 ImageCanvas 负责铺到 extent 上并拉伸） */
+      var cv = document.createElement('canvas'); cv.width = ras.cols; cv.height = ras.rows;
+      cv.getContext('2d').drawImage(ras.off, 0, 0);
+      KRIGO._olCanvas = cv;
+      KRIGO._olRasterExtent = ras.extent;
+      /* ImageStatic：url 每次换（dataURL）；imageExtent 就是「本次生成时的视野 extent」——
+         画布是全幅视野栅格（按 pstep 铺满宽高），两者对齐就 1:1 贴合 */
+      L.interp.setSource(new ol.source.ImageStatic({
+        url: cv.toDataURL('image/png'),
+        imageExtent: ras.extent,
+        projection: 'EPSG:3857'
+      }));
+      KRIGO._olStaticKey = key;
+      KRIGO._olViewSnap = { ext: ext.slice(), size: size.slice() };
+    }
+    KRIGO._olMs = Math.round(performance.now() - t0);
+  }
+  /* 视野变了但 key 没变（<2000 单位的平移/缩放）：不重算，只把 ImageStatic 的 extent 换成新视野 ——
+     同一张 dataURL 贴到新范围上，继续正确显示 */
+  if (KRIGO._olViewSnap && (Math.abs(KRIGO._olViewSnap.ext[0] - ext[0]) > 50 || Math.abs(KRIGO._olViewSnap.ext[1] - ext[1]) > 50 || KRIGO._olViewSnap.size[0] !== size[0])) {
+    var isrc = L.interp.getSource();
+    if (isrc && isrc.setImageExtent) {
+      /* 视野小幅变化（<2000 单位，未触发重算）：把旧图 flat 贴到新的视野 extent 上 ——
+         旧图内容是「上一次视野」的栅格，贴过去后只是轻微平移/缩放，不会露白；等下一帧 moveend 重算后替换 */
+      isrc.setImageExtent(ext.slice());
+      L.interp.changed();
+      KRIGO._olViewSnap = { ext: ext.slice(), size: size.slice() };
+    }
+  }
+  /* ---- 边界：GeoJSON → OL 要素；sfbay/iowa/ukno2 有轮廓，其余无 ---- */
+  var bfeat = krigBoundaryFeatures(def);
+  if (bfeat !== null) {
+    if (KRIGO._olBoundKey !== KRIGO.src) {
+      KRIGO._olBoundKey = KRIGO.src;
+      var bfs = [];
+      bfeat.forEach(function (f) {
+        var g = f.geometry; if (!g) return;
+        var read = new ol.format.GeoJSON().readFeature(f, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' });
+        if (read) bfs.push(read);
+      });
+      L.bound.setSource(new ol.source.Vector({ features: bfs }));
+    }
+  } else { L.bound.setSource(new ol.source.Vector({ features: [] })); }
+  /* ---- 平面数据的站点（meuse/jura，RD/本地 km）：无经纬度 → 数据坐标 → 28992 / 2056 → 3857，用 OL Circle 点画 ---- */
+  if (def.coord !== 'll') {
+    var rawP = krigBuildSamples();
+    var jO2 = def._juraOrigin || [2566639, 1205532];
+    var pf = [];
+    rawP.forEach(function (sp) {
+      var pos = null;
+      try {
+        /* krigBuildSamples 的 x/y 统一为 km：meuse 的 s.x/1000 已是 km（原米值在 xm/ym），jura 是 km */
+        if (def.coord === 'rd') pos = proj4('EPSG:28992', 'EPSG:3857', [sp.xm != null ? sp.xm : sp.x * 1000, sp.ym != null ? sp.ym : sp.y * 1000]);
+        else pos = proj4('EPSG:2056', 'EPSG:3857', [jO2[0] + sp.x * 1000, jO2[1] + sp.y * 1000]);
+      } catch (e) { pos = null; }
+      if (pos) pf.push(new ol.Feature({ geometry: new ol.geom.Point(pos) }));
+    });
+    L.pts.setStyle(KRIG_OL_STYLE(def.id === 'meuse' ? 2.6 : 3.4));
+    L.pts.setSource(new ol.source.Vector({ features: pf }));
+    KRIGO._olPtsKey = KRIGO.src;
+  }
+  /* ---- 站点：经纬度数据 → Vector 点要素；meuse/jura 平面数据无经纬度 → 不画（由 canvas 侧保留） ---- */
+  if (def.coord === 'll') {
+    var pfeat = krigPointFeatures(def);
+    if (KRIGO._olPtsKey !== KRIGO.src) {
+      KRIGO._olPtsKey = KRIGO.src;
+      L.pts.setStyle(KRIG_OL_STYLE(KRIGO.src === 'ukno2' || KRIGO.src === 'sfbay' ? 3 : 3.5));
+      L.pts.setSource(new ol.source.Vector({ features: pfeat }));
+    }
+  }
+  /* 可见性跟「图层」面板开关 */
+  L.interp.setVisible(!!SHOW.interp);
+  L.bound.setVisible(!!SHOW.bound && !blk);
+  L.blocks.setVisible(!!SHOW.bound && !!blk);
+  L.pts.setVisible(!!SHOW.pts);
+  /* 读数（与 canvas 相同字段）——用当前样点统计 */
+  var raw = krigBuildSamples();
+  var vmin = Infinity, vmax = -Infinity, vsum = 0;
+  raw.forEach(function (s) { if (s.v < vmin) vmin = s.v; if (s.v > vmax) vmax = s.v; vsum += s.v; });
+  var logV = !!def.logV;
+  var st = $id('ssKrigStats');
+  if (st && raw.length) {
+    var mm = (def.coord === 'rd') ? KRIGO.aKm + ' m' : (KRIGO.aKm + ' km');
+    var fmtV = function (v) { return (Math.abs(v) >= 100 ? Math.round(v) : v.toFixed(2)); };
+    var rawMin = logV ? Math.exp(vmin) : vmin, rawMax = logV ? Math.exp(vmax) : vmax;
+    var rawMean = logV ? (raw.reduce(function (a, s) { return a + Math.exp(s.v); }, 0) / raw.length) : (vsum / raw.length);
+    st.innerHTML =
+      '<div class="ss-stat"><span>' + (def.coord === 'll' ? '站点数（视野内）' : '样点数') + '</span><b>' + raw.length + '</b></div>' +
+      '<div class="ss-stat"><span>' + def.varName + '范围</span><b>' + fmtV(rawMin) + ' – ' + fmtV(rawMax) + ' ' + def.unit + '</b></div>' +
+      '<div class="ss-stat"><span>样点均值</span><b>' + fmtV(rawMean) + ' ' + def.unit + '</b></div>' +
+      '<div class="ss-stat"><span>模型</span><b>' + (KRIGO.model === 'gauss' ? '高斯' : KRIGO.model === 'exp' ? '指数' : '球状') + '</b></div>' +
+      '<div class="ss-stat"><span>变程 a</span><b>' + mm + '</b></div>' +
+      '<div class="ss-stat"><span>块金 / 基台</span><b>' + KRIGO.c0 + ' / ' + (KRIGO.c0 + Math.max(1e-9, def.sill - KRIGO.c0)) + '</b></div>' +
+      '<div class="ss-stat"><span>网格</span><b>OL 图层 · ' + (KRIGO._olMs || 0) + ' ms</b></div>';
+  }
+  var lg = $id('ssKrigLegend');
+  if (lg) {
+    lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' +
+      [0, .18, .38, .55, .72, .86, 1].map(rampCss).join(',') + ')"></span><span>高 ' + def.varName + '</span>' +
+      '<span class="ss-lg-sep"></span><span>越透明 = 克里金方差越大（离站越远）</span>';
+    lg.style.opacity = SHOW.interp ? '' : '0.28';
+  }
+}
+
+/* 切换渲染方式：canvas ↔ OL 图层 */
+function krigSetEng(eng) {
+  if (eng !== 'canvas' && eng !== 'ol') return;
+  if (KRIGO.eng === eng && KRIGO.olLayers) { return; }
+  KRIGO.eng = eng;
+  var eg = $id('ssKrigEng');
+  if (eg) eg.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-eng') === eng)); });
+  if (eng === 'ol') {
+    /* 首次：懒建三个 OL 图层 */
+    krigEnsureOlLayers(KRIGO.srcDef || KRIG_SRCS[KRIGO.src]);
+    KRIGO._olKey = ''; KRIGO._olPtsKey = ''; KRIGO._olBoundKey = '';
+  KRIGO._olIt = (KRIGO._olIt || 0) + 1;
+  } else if (KRIGO.olLayers) {
+    /* 回 canvas：OL 三层隐藏（保留在 map 上，下次切回不用重建） */
+    KRIGO.olLayers.interp.setVisible(false);
+    KRIGO.olLayers.bound.setVisible(false);
+    KRIGO.olLayers.pts.setVisible(false);
+  }
+  if (KRIGO.uiReflect) KRIGO.uiReflect();
+  krigDraw();
 }
 
 /* ---------- 调试导出 ---------- */

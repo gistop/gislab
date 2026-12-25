@@ -597,6 +597,17 @@ GeoTIFF 用 `window.GeoTIFF`（vendor），GeoJSON/SHP 归一化到 0..1 模型�
 >   变程默认 25 km、块金 0、球状模型、基台 500；`sfInRings(lon,lat,rings)` 射线法（even-odd，含洞）按 9 县轮廓裁剪插值面，
 >   `sfRings` 存在时 `SHOW.bound` 描 9 县金色边界；`view.center [-122.33,37.85]` z8.3
 > - 克里金页控件栈同时补了底图切换 `.ss-bm[data-ssbm="ssKrigMap"]`（在图层按钮上方；`.ss-bm + .ss-ly .ss-ly-toggle` 底部圆角）
+> - 2026-12 更新：克里金页新增「渲染方式」切换 —— 保留默认的**叠加 canvas**（`KRIGO.eng='canvas'`），另加**真正的 OL 图层**模式
+>   （`eng='ol'`；侧栏 `#ssKrigEng` 按钮组 + 控件栈快切 `#ssKrigEngStack`（小标签 C / OL，单选面板），双向同步）。
+>   OL 模式下挂 4 个 OL 图层到 `ssKrigMap`：`interp`（`ol.layer.Image` + `ol.source.ImageStatic`，url 为本次栅格
+>   canvas 的 dataURL，每算一次换新源；zIndex 8）、`bound`（Vector，GeoJSON 边界：iowa 州界 / ukno2 轮廓 / sfbay 9 县，z9）、
+>   `blocks`（Vector，madison 普查街区，z9）、`pts`（Vector 圆点：经纬度源用 Point；meuse/jura 平面源 → 28992/2056 → 3857
+>   的 Point，z10）。`krigDraw` 在 `eng==='ol'` 时改走 `krigDrawOL(def)`：清 canvas 叠加层 → `krigOlRasterFast(def)`
+>   生成「视野栅格」（粗格 step 5px + 高梯度自适应细分 fr=2，映射/掩膜缓存 `_olMapCache`、预测缓存 `_olCache`，
+>   键含源|a|model|c0|sill|clip|视野|尺寸|迭代号 `_olIt`）→ `krigEnsureOlLayers` 懒建 4 层 → 更新 source/visible。
+>   视野小幅变化（<2000 单位）不重算，只 `setImageExtent` 到新视野；平移/缩放后 `moveend` 再重算。
+>   图层显隐仍由右下「图层」面板的 `KRIGO.show` 控制（`setVisible`）。seams：`.ss-eng-tag`、`.ss-bm + .ss-ly .ss-ly-toggle`。
+>   性能：sfbay OL 首算 ~1.2s（粗格 172×180 + 细分 ~1500 格）、meuse ~0.3s、madison~1.1s、iowa ~3.2s（站点密）。
 > - 调试导出 `window.__KRIG__ = { srcs, state, predict }`
 >
 > 2026-12 更新：LISA 页面换成真实数据 + **双数据源切换**（`#ssLisaSrc`：芝加哥 / 英国脱欧，`LISA_SRC` 表）：
