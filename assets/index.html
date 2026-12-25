@@ -6165,6 +6165,7 @@ body.drawer-open { overflow: hidden; }
                     <button data-src="ukno2" aria-pressed="false" title="英国 AURN 背景站 74 个 · 2025 年 NO₂ 年均值（µg/m³）">英国 NO₂</button>
                     <button data-src="meuse" aria-pressed="false" title="荷兰 Meuse 河漫滩 155 个表土样点 · 锌（mg/kg，对数域插值）">Meuse 锌</button>
                     <button data-src="jura" aria-pressed="false" title="瑞士汝拉山区 359 个土壤样点 · 镉（mg/kg，对数域插值）">Jura 镉</button>
+                    <button data-src="madison" aria-pressed="false" title="麦迪逊（威斯康星）城市热岛 139 个温度传感器 · 2016-08-08 20:00（°F）">麦迪逊热岛</button>
                   </div>
                 </label>
                 <label class="ss-row">
@@ -18484,6 +18485,15 @@ var KRIG_SRCS = {
     extent: [0.45, 4.97, 0.48, 5.73],
     _juraOrigin: [2566639, 1205532],   /* EPSG:2056 的 (7.0E,47.0N) 米坐标 ≈ 本地 km 原点 */
     note: '瑞士汝拉山区 <b>359 个土壤样点</b>（PyGStat 教程数据），目标变量 <b>镉 Cd</b>（mg/kg，0.14–5.13，右偏）。<br>对 log(Cd) 插值再反变换（中位数）；变程 a≈1.0 km，块金 0.35。<br>本地公里坐标（Xloc/Yloc，km），97×117 网格 5957 点预测。'
+  },
+  madison: {
+    id: 'madison', label: '麦迪逊热岛', dataName: 'Madison urban heat · 2016-08-08',
+    coord: 'll', varName: '气温', unit: '°F', logV: false,
+    aMin: 1, aMax: 12, aStep: 0.5, aDef: 4,
+    c0Min: 0, c0Max: 2, c0Step: 0.05, c0Def: 0.3, sill: 6.5,
+    model: 'sph', view: { center: [-89.394, 43.10], zoom: 10.4 },
+    extentLL: [-89.72, 42.87, -89.11, 43.33],   /* 只在这片范围内着色（传感器覆盖区外扩） */
+    note: '美国麦迪逊（威斯康星）<b>城市热岛</b>：139 个 HOBO 温度传感器（路灯 3.5 m 高），2016-08-08 20:00 的瞬时气温（°F，73.4–83.9）。<br>ESRI 教程 <i>Analyze urban heat using kriging</i> 的起始数据（NTL LTER，CC-BY）。<br>在 2 km 左右尺度上温度变化快（变程 a≈4 km、块金 0.3）；市中心的暖核与郊区冷区就是热岛。'
   }
 };
 
@@ -18601,6 +18611,7 @@ function krigLoadData(srcId) {
   }
   if (srcId === 'meuse') return get('assets/analysis/krig_meuse.json').then(function (d) { KRIGO.data.meuse = d; return d; });
   if (srcId === 'jura') return get('assets/analysis/krig_jura.json').then(function (d) { KRIGO.data.jura = d; return d; });
+  if (srcId === 'madison') return get('assets/analysis/krig_madison.json').then(function (d) { KRIGO.data.madison = d; return d; });
   return Promise.reject(new Error('unknown src ' + srcId));
 }
 
@@ -18744,6 +18755,11 @@ function krigBuildSamples() {
       return { x: s.x, y: s.y, v: def.logV ? Math.log(s.cd) : s.cd, name: '' };
     });
   }
+  if (id === 'madison') {
+    return (d.sites || []).map(function (s) {
+      return { lon: s[2], lat: s[1], v: s[3], name: s[0], id: s[0] };
+    });
+  }
   return [];
 }
 
@@ -18822,7 +18838,7 @@ function krigDraw() {
         });
       });
     }
-    krigPaintGrid(toPx, samples, cen, null, logV, aKm, model, c0, c1, sill, def, statePath);
+    krigPaintGrid(toPx, samples, cen, null, logV, aKm, model, c0, c1, sill, def, statePath, null, def.extentLL || null);
   } else {
     /* 平面数据（Meuse RD 米 / Jura 本地 km）：统一映射到 3857 显示 */
     var raw2 = krigBuildSamples();
@@ -18853,7 +18869,7 @@ function krigDraw() {
 }
 
 /* 实际绘制：网格逐格预测 → offscreen 着色 → clip 到边界 → 画站点 */
-function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, sill, def, statePath, sPxIn) {
+function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, sill, def, statePath, sPxIn, extentLL) {
   var ov = KRIGO.ov, map = KRIGO.map, ctx = ov.ctx, dpr = ov.dpr;
   var W = ov.cv.width / dpr, H = ov.cv.height / dpr;
   var aCoord = aKm;   /* 数据坐标单位：ll/km → km；rd 内部 km */
@@ -18885,6 +18901,11 @@ function krigPaintGrid(toPx, samples, cen, pxToData, logV, aKm, model, c0, c1, s
       }
       var idx = (j * cols + i) * 4;
       if (extK && (dx < extK[0] || dx > extK[1] || dy < extK[2] || dy > extK[3])) { img.data[idx + 3] = 0; continue; }
+      if (extentLL) {
+        /* 经纬度数据：用屏幕点反算经纬度判范围（extentLL = [lonMin, latMin, lonMax, latMax]） */
+        var cLL = ol.proj.toLonLat(map.getCoordinateFromPixel([sx * dpr, sy * dpr]));
+        if (cLL[0] < extentLL[0] || cLL[0] > extentLL[2] || cLL[1] < extentLL[1] || cLL[1] > extentLL[3]) { img.data[idx + 3] = 0; continue; }
+      }
       var r = krigPredict(samples, dx, dy, aCoord, model, c0, c1);
       if (!r) { img.data[idx + 3] = 0; continue; }
       var est = logV ? Math.exp(r.est) : r.est;
