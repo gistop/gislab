@@ -6180,6 +6180,9 @@ body.drawer-open { overflow: hidden; }
                       <p class="ss-kp-p"><b>数据</b>（几何 + 属性）→ <b>筛选</b>（按属性挑要素）→ <b>缓冲</b>（围绕要素按距离扩出范围）→ <b>叠加选择</b>（面与缓冲圈相交即入选）→ <b>统计</b>（求和、均值、中位数）。</p>
                       <p class="ss-kp-p">每一步都改变「谁被看见」：筛选决定参与的对象，缓冲决定覆盖的范围，叠加决定纳入的空间，统计决定结论的读法。</p>
                       <p class="ss-kp-hint">本页用印第安纳州 Tippecanoe County（拉斐特 / 普渡大学）真实公开数据：43 个普查区、64 家食品店、68 个公园。</p>
+                      <p class="ss-kp-lead" style="margin-top:10px">如果自己动手做（或让 AI 做）：</p>
+                      <p class="ss-kp-p"><b>1 数据获取</b>：确认数据年份/口径一致、字段与单位清楚，坐标系统一到 WGS84 再投影；保留来源与许可。</p>
+                      <p class="ss-kp-p"><b>2 数据预处理</b>：清洗缺失与异常（哨兵码、重复记录）、几何有效性（自相交、空几何）、属性编码核对；筛选与裁剪条件写进流程，保证可复现。</p>
                     </div>
                   </aside>
                 </div>
@@ -6276,6 +6279,10 @@ body.drawer-open { overflow: hidden; }
                       <p class="ss-kp-formula">得分 = 100 × ( w<sub>D</sub>·D + w<sub>C</sub>·C + w<sub>A</sub>·A ) ⁄ (w<sub>D</sub>+w<sub>C</sub>+w<sub>A</sub>)</p>
                       <p class="ss-kp-p">单看一个因子会偏心：只看人口会选到「人虽多、但已 service 饱和」的地方；再看一眼服务圈，就能看出<b>覆盖缺口</b>在哪。</p>
                       <p class="ss-kp-hint">数据：盐湖县 2020 普查小区 212 个 + 公立 K–12 学校 247 所（Salt Lake County 开放数据 / AGOL）。人口为 0 的山地 / 空地不参与评分。</p>
+                      <p class="ss-kp-lead" style="margin-top:10px">如果自己动手做（或让 AI 做）：</p>
+                      <p class="ss-kp-p"><b>1 数据获取</b>：找对<b>口径</b>——同一年的普查小区与学校点位、同一坐标系（WGS84/3857 要统一）、字段含义与单位对齐；注意许可与署名，注明来源。</p>
+                      <p class="ss-kp-p"><b>2 数据预处理</b>：检查缺失值与异常值（如收入里 -666666666 这类哨兵码要置空）、去重、几何有效性与投影一致；<b>min–max 归一只在有效样本上做</b>（人口 0 的山地不参与），任何筛选/裁剪都要记录，否则结果不可复现。</p>
+                      <p class="ss-kp-hint">本页这些数据、字段、归一与筛选都已替你做好并写死，所以你只需调整权重即可看到变化。</p>
                     </div>
                   </aside>
                 </div>
