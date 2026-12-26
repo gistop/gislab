@@ -77,6 +77,28 @@ start "" "<技能目录>/assets/index.html"        # Windows
 **注意**：`nav-link` 用 flex 布局，`is-pending` 子项自带右侧小圆点；
 侧栏滚动在 `.sidebar-inner`（`overflow-y:auto`），不是 `#nav`。
 
+## 快速上手（quickstart）· 分析模式二：学校选址评价（盐湖城，已上线）
+
+同一舞台 `data-demo="quickstart" data-sub="qs-flow"`，侧栏顶部 `#qsMode` 两个按钮：
+「综合案例」（explore，拉斐特）↔「学校选址」（siting，盐湖城），面板分 `#qsExplorePanel` / `#qsSitingPanel` 两个容器。
+
+- **数据**（`assets/analysis/quickstart/`，来自盐湖县开放数据 / AGOL，WGS84）：
+  `school_tracts.geojson`（212 个 2020 普查小区：`total / u18 / pop514 / pop1519 / pop514_dens / nearest_m / road_density / sch_count`）、
+  `schools.geojson`（247 所公立 K–12 学校：`level` ELEM 166 / MID 41 / HIGH 31 / PREK 5 / K12 4、`enroll`、`district`）。
+- **适宜性评分**（`stCompute`）：需求 = 5–14 岁人口密度（越大越好）、竞争 = 距现有学校距离（越远越好）、
+  可达性 = 道路密度；三因子各自 min-max 归一 → 按权重 `stWD/stWC/stWA`（默认 40/35/25，滑杆 0–100）加权 → 0–100 分；
+  **total≤0 的山地/空地不参与**（灰色淡显）。
+- **渲染**（`stRenderAll`）：5 级离散绿带 `ST_GREEN`（#1e4d3f→#55d38a）按得分填色；选中小区琥珀色 + zIndex 30；
+  学校按学段着色（ELEM 蓝 / MID 紫 / HIGH 红 / PREK 灰 / K12 金）—— 注意**要素级样式**（要素 style 会盖过图层 style）；
+- **服务圈**：半径 `stSvc` 400–3200 m（默认 1600）；围绕 247 所学校画 28 边形圆（`svc` 层，半径 > 2000 时更淡）；
+  小区质心在任一圆内 = 有覆盖，否则 = 缺口（读数 `stSvcStats`：1600 m 时圈内 173 / 缺口 38）；
+- **候选排行**（`#stRank`）：按得分取前 12，点击条目 → fit 该小区 + 弹属性卡（`qsPopup(f,'siting')`）；
+- **图层开关** `#stSitLayers`：人口小区 / 现有学校 / 学校服务圈；
+- 交互：点学校/小区 → `#qsPop`（学校属性 / 小区属性 · 选址评价：人口、5–14 岁、学龄密度、距最近学校、道路密度、综合得分）；
+  切回综合案例时隐藏选址层，`qsDraw()` 恢复拉斐特渲染。
+- 验证：212 小区 / 247 学校 / 247 服务圈；默认权重 top1 = 1135.28（64 分，学龄 1054 人、距最近学校 0.5 km）；
+  需求权重 100 时 top1 变为得分 100；半径 800 m → 圈内 98 / 缺口 113；3200 m → 198 / 13；全站回归 OK。
+
 ## 快速上手（quickstart）：拉斐特综合案例（已上线）
 
 **子项 `qs-flow`**（`META.quickstart.subs[0].live = true`）→ 视图 `data-demo="quickstart" data-sub="qs-flow"`，
