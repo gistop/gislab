@@ -1963,7 +1963,7 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   pointer-events: none;
 }
 .st-mini {
-  width: 178px; padding: 5px 6px 4px; border-radius: 9px;
+  width: 196px; padding: 4px; border-radius: 9px;
   background: rgb(8 11 14 / 80%); border: 1px solid var(--op-line);
   box-shadow: 0 8px 20px -14px rgb(0 0 0 / 65%);
   backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
@@ -1971,8 +1971,8 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   transition: border-color .15s var(--ease), transform .15s var(--ease);
 }
 .st-mini:hover, .st-mini.is-on { border-color: rgb(226 185 121 / 55%); transform: translateY(-1px); }
-.st-mini-t { font-family: var(--font-body); font-size: 10px; color: var(--text-2); margin-bottom: 3px; white-space: nowrap; }
-.st-mini canvas { display: block; width: 100%; height: 84px; border-radius: 5px; background: rgb(10 14 20 / 60%); }
+.st-mini { cursor: pointer; }
+.st-mini-map { display: block; width: 100%; height: 100px; border-radius: 5px; overflow: hidden; background: rgb(8 11 15 / 85%); }
 .st-minis[hidden] { display: none; }
 
 /* 三个因子小条（侧栏） */
@@ -6257,11 +6257,11 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </div>
                 <div class="ss-legendbar" id="stLegend"></div>
-                <!-- 因子小地图（第 2 步显示：需求 / 竞争 / 可达性 三张小图） -->
+                <!-- 因子小地图（第 2 步显示：3 张 OL 小地图，无底图；点哪张 → 主地图按该因子着色） -->
                 <div class="st-minis" id="stMinis" hidden>
-                  <div class="st-mini" data-k="need" title="点击：地图只按「需求（5–14 岁人口密度）」着色"><div class="st-mini-t">需求 · 学龄密度</div><canvas id="stMiniNeed"></canvas></div>
-                  <div class="st-mini" data-k="comp" title="点击：地图按「竞争（现有学校服务圈：圈内/缺口）」着色"><div class="st-mini-t">竞争 · 距校距离</div><canvas id="stMiniComp"></canvas></div>
-                  <div class="st-mini" data-k="acc" title="点击：地图只按「可达性（道路网密度）」着色"><div class="st-mini-t">可达性 · 路网密度</div><canvas id="stMiniAcc"></canvas></div>
+                  <div class="st-mini" data-k="need" title="点击：主地图按「5–14 岁人口密度」着色"><div class="st-mini-map" id="stMiniNeed"></div></div>
+                  <div class="st-mini" data-k="comp" title="点击：主地图按「到现有学校的距离」着色"><div class="st-mini-map" id="stMiniComp"></div></div>
+                  <div class="st-mini" data-k="acc" title="点击：主地图按「道路网密度」着色"><div class="st-mini-map" id="stMiniAcc"></div></div>
                 </div>
                 <div class="qs-pop" id="stPop" hidden></div>
                 <div class="ss-drawer" id="stDrawer">
@@ -20451,74 +20451,70 @@ function stoSetStep(n) {
 }
 
 
-/* 小地图：把 212 个小区按单因子分级画进小 canvas（不依赖 OL，纯 2D） */
-function stDrawMini(canvasId, key, kind) {
-  var cv = document.getElementById(canvasId);
-  if (!cv || !STO.layers.tracts2) return;
-  var tf = STO.layers.tracts2.getSource().getFeatures();
-  var dpr = window.devicePixelRatio || 1;
-  var w = cv.clientWidth || 166, h = cv.clientHeight || 84;
-  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
-  var ctx = cv.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, w, h);
-  /* 所有小区的 3857 extent → 缩到小图 */
-  var ext = [Infinity, Infinity, -Infinity, -Infinity];
-  tf.forEach(function (f) { var e = f.getGeometry().getExtent(); ext[0] = Math.min(ext[0], e[0]); ext[1] = Math.min(ext[1], e[1]); ext[2] = Math.max(ext[2], e[2]); ext[3] = Math.max(ext[3], e[3]); });
-  if (!isFinite(ext[0])) return;
-  var pad = 5;
-  var sx = (w - pad * 2) / (ext[2] - ext[0]), sy = (h - pad * 2) / (ext[3] - ext[1]);
-  var s = Math.min(sx, sy);
-  var ox = pad + ((w - pad * 2) - (ext[2] - ext[0]) * s) / 2, oy = pad + ((h - pad * 2) - (ext[3] - ext[1]) * s) / 2;
-  function px(c) { return [ox + (c[0] - ext[0]) * s, h - (oy + (c[1] - ext[1]) * s)]; }
-  /* 颜色分级参数 */
-  var elig = tf.filter(function (f) { return f.get('total') > 0; });
-  var range = function (k) { var vs = elig.map(function (f) { return f.get(k); }).filter(function (v) { return v != null; }); return [Math.min.apply(null, vs), Math.max.apply(null, vs)]; };
-  var rng = kind === 'comp' ? range('nearest_m') : range(key);
-  /* 覆盖判定（comp）用服务圈：学校坐标 */
-  var spos = STO.layers.schools ? STO.layers.schools.getSource().getFeatures().map(function (f) { return f.getGeometry().getCoordinates(); }) : [];
-  var R = STO.svc;
-  tf.forEach(function (f) {
-    var g = f.getGeometry();
-    if (!(f.get('total') > 0)) return;
-    var col;
-    if (kind === 'comp') {
-      var c = ol.extent.getCenter(g.getExtent());
-      var inside = spos.some(function (p) { return Math.hypot(p[0] - c[0], p[1] - c[1]) <= R; });
-      col = inside ? 'rgba(52,211,153,0.9)' : 'rgba(240,140,60,0.95)';
-    } else {
-      var v = f.get(key) || 0, t = (rng[1] === rng[0]) ? 0 : (v - rng[0]) / (rng[1] - rng[0]);
-      col = stBlueFill(t);
-    }
-    ctx.fillStyle = col;
-    var rings = g.getCoordinates();
-    var walk = g.getType() === 'Polygon' ? [rings] : rings;
-    walk.forEach(function (poly) {
-      ctx.beginPath();
-      poly[0].forEach(function (pt, i) { var p = px(pt); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
-      ctx.closePath();
-      ctx.fill();
-    });
-    /* 描边细一点 */
-    ctx.strokeStyle = 'rgba(6,9,12,0.6)'; ctx.lineWidth = 0.5; ctx.stroke();
-  });
-  /* 小学/初中/高中点 简画（学校白点太小，统一用白点） */
-  if (STO.layers.schools) {
-    STO.layers.schools.getSource().getFeatures().forEach(function (f) {
-      var p = px(f.getGeometry().getCoordinates());
-      ctx.fillStyle = ST_LVL[f.get('level')] || '#ffc26b';
-      ctx.beginPath(); ctx.arc(p[0], p[1], 1.2, 0, 6.3); ctx.fill();
-    });
-  }
+/* 小地图：3 个 OL 小地图（无底图），矢量数据真实加载（与主地图同一批小区），按单因子 5 级着色 */
+var ST_FIELDS = { need: 'pop514_dens', comp: 'nearest_m', acc: 'road_density' };
+var ST_MINI = {};   /* key -> { map, layer } */
+
+function stMiniColor(t, kind) {
+  t = Math.max(0, Math.min(0.9999, t || 0));
+  var arr = kind === 'comp' ? ['#34d399', '#34d399', '#f08c3c', '#f08c3c'] : ST_BLUE;
+  return arr[Math.min(arr.length - 1, Math.floor(t * arr.length))];
 }
+/* 打开小地图：一次性建 3 个 OL.Map（无底图，只有小区面 + 学校点） */
+function stMiniInit() {
+  if (ST_MINI.need) return;
+  var fmt = new ol.format.GeoJSON();
+  var feats = fmt.readFeatures(STO.data.tracts, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' });
+  ['need', 'comp', 'acc'].forEach(function (k) {
+    var fs = feats.map(function (f) { return new ol.Feature({ geometry: f.getGeometry().clone(), total: f.get('total'), pop514_dens: f.get('pop514_dens'), nearest_m: f.get('nearest_m'), road_density: f.get('road_density') }); });
+    var layer = new ol.layer.Vector({ source: new ol.source.Vector({ features: fs }), zIndex: 2 });
+    var map = new ol.Map({
+      target: 'stMini' + (k === 'need' ? 'Need' : k === 'comp' ? 'Comp' : 'Acc'),
+      layers: [layer],
+      view: new ol.View({ center: ol.proj.fromLonLat([-111.93, 40.60]), zoom: 9.1 }),
+      controls: [],
+      interactions: []
+    });
+    /* 小地图不可拖动/缩放：只当缩略图；把主地图当前视野同步给它 */
+    ST_MINI[k] = { map: map, layer: layer };
+  });
+}
+/* 小地图跟随主地图视野（点小图切因子时主地图不变，所以小图视野也就一致） */
+
+/* 绘制：按因子给每个小区着色（5 级蓝→红；comp 用服务圈内绿/缺口橙） */
 function drawSTminis() {
   if (STO.step !== 2) return;
   var box = document.getElementById('stMinis'); if (!box || box.hidden) return;
-  stDrawMini('stMiniNeed', 'pop514_dens', 'need');
-  stDrawMini('stMiniComp', 'nearest_m', 'comp');
-  stDrawMini('stMiniAcc', 'road_density', 'acc');
+  if (!ST_MINI.need) stMiniInit();
+  var tf = STO.layers.tracts2.getSource().getFeatures();
+  var elig = tf.filter(function (f) { return f.get('total') > 0; });
+  var range = function (key) { var vs = elig.map(function (f) { return f.get(key); }).filter(function (v) { return v != null; }); return [Math.min.apply(null, vs), Math.max.apply(null, vs)]; };
+  var rN = range('pop514_dens'), rC = range('nearest_m'), rA = range('road_density');
+  var spos = STO.layers.schools ? STO.layers.schools.getSource().getFeatures().map(function (f) { return f.getGeometry().getCoordinates(); }) : [];
+  var R = STO.svc;
+  ['need', 'comp', 'acc'].forEach(function (k) {
+    var M = ST_MINI[k]; if (!M) return;
+    var fs = M.layer.getSource().getFeatures();
+    var key = ST_FIELDS[k];
+    fs.forEach(function (f) {
+      var t = (f.get('total') > 0);
+      if (!t) { f.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(60,70,84,0.25)' }), stroke: new ol.style.Stroke({ color: 'rgba(0,0,0,0)', width: 0 }) })); return; }
+      var col;
+      if (k === 'comp') {
+        var c = ol.extent.getCenter(f.getGeometry().getExtent());
+        var inside = spos.some(function (p) { return Math.hypot(p[0] - c[0], p[1] - c[1]) <= R; });
+        col = inside ? 'rgba(52,211,153,0.55)' : 'rgba(240,140,60,0.80)';
+      } else {
+        var rg = k === 'need' ? rN : rA;
+        var v = f.get(key) || 0, tt = (rg[1] === rg[0]) ? 0 : (v - rg[0]) / (rg[1] - rg[0]);
+        col = stMiniColor(tt, k);
+      }
+      f.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: col }), stroke: new ol.style.Stroke({ color: 'rgba(6,9,12,0.45)', width: 0.5 }) }));
+    });
+    M.layer.changed();
+    M.map.updateSize();
+  });
 }
-
 /* 主绘制：步骤 1/3/4 → 综合得分；步骤 2 → 三因子小图（点小图可单看一个因子） */
 function stoDraw() {
   var map = STO.map;
