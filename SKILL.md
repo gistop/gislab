@@ -80,20 +80,24 @@ start "" "<技能目录>/assets/index.html"        # Windows
 ## 快速上手（quickstart）· 子项二：学校选址评价（盐湖城，独立子页，已上线）
 
 **子项 `qs-siting`**（`META.quickstart.subs[1].live = true`）→ 视图 `data-demo="quickstart" data-sub="qs-siting"`，
-独立舞台 `#stStage`（`mkMap('stMap')`），**4 步流程**（`#stStepsBar` 底部条 + 窄屏 `#stSideSteps`，`STO.step`）：
+独立舞台 `#stStage`（`mkMap('stMap')`），**4 步流程**（底部条 `#stStepsBar` + 窄屏 `#stSideSteps`，`STO.step`）：
 
-1. 看清问题：学校点 + 服务圈虚线 + 小区轮廓（不填色）；底部字幕条（`.st-sub` 打字机）说明
-2. 三个因子（2/3/4 合并）：地图左上**三张因子小地图** `#stMinis`（需求 pop514_dens / 竞争 nearest_m+服务圈 / 可达性 road_density，
-   `stDrawMini` 用 2D canvas 画 212 个小区缩略图）；点小图 `ST_FOCUS = need|comp|acc` → 地图只按该因子着色（蓝红 5 级 / 圈内绿·缺口橙），
-   再点还原；侧栏一个块 `#stBlock2`（三个因子色条 + 服务半径滑杆 + 读数）
-3. 加权打分：`stBlock5`（权重滑杆 40/35/25），小区按综合得分 5 级绿（`ST_GREEN`）描边，镂空
-4. 读结果：`stBlock6` 候选排行前 12，点击定位 + 弹窗（含三因子与得分）
+1. **目标**：字幕「盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？」地图只显示小区轮廓（淡灰）；隐藏学校/服务圈/图层开关
+2. **四个因子**：地图左上 **4 张 OL 小地图** `#stMinis`（`stMiniNeed/Comp/Acc/Safe`，无底图、interactions:[]）
+   - 需求 `pop514_dens`（5–14 岁人口密度）· 竞争 `nearest_m` + 服务圈（圈内绿/缺口橙）· 可达性 `road_density` · **安全 `crime_per_km2`**（2021 警情点/km²，负向）
+   - 点小图 `ST_FOCUS=need|comp|acc|safe` → 主地图只按该因子着色（蓝→红 5 级），再点还原；侧栏 `#stBlock2`（4 条色带 + 服务半径滑杆 + 覆盖读数）
+3. **加权打分**：`#stBlock5` 4 根权重滑杆（D 40 / C 35 / A 20 / S 15，合计自动归一）、`#stFill` 填色开关（默认开）、**候选排行 `#stRank` 前 12 并入此块下方**；
+   得分 = 100×(wD·D + wC·C + wA·A + wS·S)/Σw，其中 **S 取反归一**（犯罪密度越低分越高）；小区按 5 级暖色带 `ST_SCORE`（蓝→黄→红）填色
+4. **存在问题**：`#stPrep` 侧栏块 —— 数据获取 / 数据预处理 的自查提醒（系统已备好数据，自己做或让 AI 做要注意）
 
-- 步骤联动：1/2 关服务圈显示学校+服务圈+小区；3/4 关服务圈；步骤 2 总览小区淡灰轮廓
-- `stoZoom` 按步定视野；`STO.sel` 选中琥珀色 2.4px；点学校 → 学校属性、点小区 → 小区属性·选址评价
-- `window.__ST__ = { state: STO, draw: stoDraw }` 调试导出
-- 验证：212 小区 / 247 学校；默认权重 top1=1135.28（64 分）；需求 100 时 top1 得分 100；半径 800 → 98/113、1600 → 173/38
-- 宽屏（≥1024px）：底部字幕条 + 步骤条居中胶囊、`#stTip`/`#stSideSteps` 隐藏；窄屏回落侧栏
+- 数据：`school_tracts.geojson`（212 小区；`median_income` 哨兵码置 null；`crime_count / crime_per_km2` 由 **`crime_pt_2021.geojson`** 5408 警情点按点面叠加算得，5369 有效点、落入 5370 次/含边界重复计数说明）；
+  `schools.geojson`（247 公立 K–12 学校，level/enroll/district）
+- 数据准备示例：`tracts` 中 `total==0` 的 1 个小区不参与评分；min–max 只在 `total>0` 样本上做
+- 交互：点学校/小区 → `#stPop` 属性卡（小区含犯罪密度与犯罪数）；排行点击 → fit + 弹窗
+- `window.__ST__ = { state: STO, draw: stoDraw }` 调试导出；`stoZoom` 已移除（步骤切换不改视野）
+- 验证：212 小区 / 247 学校 / 4 张小地图均有 OL 视图；默认权重 top1=1135.28（67 分）；需求 100 时 top1 得分 100；半径 800 → 98/113；全站回归 OK
+- 宽屏（≥1024px）：底部字幕条 + 步骤条（`width:470px`，`left: calc(50% - 150px)` 相对舞台 → 地图区居中）；窄屏回落侧栏
+- 取色：综合得分与单因子统一冷→暖 `#3b6ea5 → #5fb0d4 → #f2d98b → #e0803a → #d9534f`
 
 ## 快速上手（quickstart）：拉斐特综合案例（已上线）
 
