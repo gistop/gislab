@@ -6295,10 +6295,10 @@ body.drawer-open { overflow: hidden; }
                 <div class="ss-panel-title">数据 <small id="stDataName">salt lake · 2020 census</small></div>
                 
                 <div id="stSideSteps"><div class="qs-steps" id="stStepsSide">
-                                    <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>数据准备：获取与预处理</span></button>
-<button type="button" data-step="2" aria-pressed="false"><b>2</b><span>看清问题：学校与小区</span></button>
-                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
-                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>加权打分：合成综合得分</span></button>
+                                    <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
+<button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
+                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
+                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>问题：自己做要注意什么</span></button>
                 </div></div>
                 <div class="qs-tip" id="stTip">盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。</div>
 
@@ -6377,10 +6377,10 @@ body.drawer-open { overflow: hidden; }
                               <div class="st-stepsbar" id="stStepsBar" role="group" aria-label="教学步骤">
                                 <div class="st-sub" id="stSub" aria-live="polite"></div>
                                 <div class="qs-steps st-steps-inline" id="stSteps">
-                                                                <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>数据准备：获取与预处理</span></button>
-<button type="button" data-step="2" aria-pressed="false"><b>2</b><span>看清问题：学校与小区</span></button>
-                                <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
-                                <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>加权打分：合成综合得分</span></button>
+                                                                <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
+<button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
+                                <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
+                                <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>问题：自己做要注意什么</span></button>
                               </div>
                               </div>
                               
@@ -20214,7 +20214,7 @@ function stRenderAll() {
   var list = tf.filter(function (f) { return f.get('total') > 0; }).slice()
     .sort(function (a, b) { return (b.get('_score') || 0) - (a.get('_score') || 0); }).slice(0, 12);
   var box = document.getElementById('stRank');
-  if (box && step === 4) {
+  if (box && step === 3) {
     box.innerHTML = list.map(function (f, i) {
       var p = f.getProperties();
       return '<div class="qs-rank-item" data-id="' + p.geoid + '">' +
@@ -20300,10 +20300,10 @@ var ST_GREEN = ST_SCORE;
 var ST_BLUE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
 var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5', K12: '#fbbf24' };
 var ST_TIP = [
-  '这些数据、字段与归一都已由系统准备好。若自己动手（或让 AI 做），注意：① 数据获取：同期同口径、统一坐标系、单位对齐、许可署名；② 数据预处理：缺失与异常值（哨兵码）、去重、几何有效、只在有效样本上归一、记录筛选条件。',
   '盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。',
   '三个因子分别给每个小区打分：需求（学龄密度）、竞争（现有学校服务圈）、可达性（道路密度）。地上小图可点看单个因子，侧栏调服务半径。',
-  '把三个因子各自 min–max 归一，按权重加权得到 0–100 综合得分。拖滑杆看地图与右侧排行怎么变；点排行条目定位。'
+  '把三个因子各自 min–max 归一，按权重加权得到 0–100 综合得分。拖滑杆看地图与右侧排行怎么变；点排行条目定位。',
+  '这些数据、字段与归一都已由系统准备好。若自己动手（或让 AI 做），注意：① 数据获取：同期同口径、统一坐标系、单位对齐、许可署名；② 数据预处理：缺失与异常值（哨兵码）、去重、几何有效、只在有效样本上归一、记录筛选条件。'
 ];
 /* 第 2 步小图点选的因子：'need' | 'comp' | 'acc' | null(不单独看) */
 var ST_FOCUS = null;
@@ -20353,7 +20353,7 @@ function stoInit() {
   STO.map.getView().setCenter(ol.proj.fromLonLat([-111.93, 40.62]));
   STO.map.getView().setZoom(10.4);
 
-  var ST_SHORT = { 1: '数据准备', 2: '看清问题', 3: '三个因子', 4: '加权打分' };
+  var ST_SHORT = { 1: '看清问题', 2: '三个因子', 3: '加权打分', 4: '问题' };
   document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) {
     var n = +b.getAttribute('data-step');
     var full = b.querySelector('span') ? b.querySelector('span').textContent : '';
@@ -20392,7 +20392,7 @@ function stoInit() {
     drB.setAttribute('aria-label', open ? '收起原理说明' : '展开原理说明');
   });
   STO.map.on('singleclick', function (ev) { stoHit(ev); });
-  window.addEventListener('resize', function () { if (STO.step === 3) drawSTminis(); });
+  window.addEventListener('resize', function () { if (STO.step === 2) drawSTminis(); });
   document.querySelectorAll('#stMinis .st-mini').forEach(function (el) {
     el.addEventListener('click', function () {
       var k = el.getAttribute('data-k');
@@ -20461,15 +20461,15 @@ function stoSetStep(n) {
   document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-step') === n)); });
   stSubtitle(ST_TIP[n - 1]);
   ['stBlock2', 'stBlock5'].forEach(function (id, i) {
-    var el = document.getElementById(id); if (el) el.hidden = (i + 3 !== n);
+    var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== n);
   });
-  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (n !== 3);
-  var lyWrap = document.getElementById('stLayersWrap'); if (lyWrap) lyWrap.hidden = (n <= 2);
-  var prepBox = document.getElementById('stPrep'); if (prepBox) prepBox.hidden = (n !== 1);
-  /* 步骤联动图层：0 数据准备 / 2 看清问题 → 只小区轮廓；3 三个因子（学校+服务圈+小区）；4 综合得分（学校+小区） */
-  if (n <= 2) { STO.show.schools = false; STO.show.svc = false; STO.show.tracts2 = true; }
-  if (n === 3) { STO.show.schools = true; STO.show.svc = true; STO.show.tracts2 = true; }
-  if (n >= 4) { STO.show.schools = true; STO.show.svc = false; STO.show.tracts2 = true; }
+  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (n !== 2);
+  var lyWrap = document.getElementById('stLayersWrap'); if (lyWrap) lyWrap.hidden = (n !== 2 && n !== 3);
+  var prepBox = document.getElementById('stPrep'); if (prepBox) prepBox.hidden = (n !== 4);
+  /* 步骤联动图层：1 看清问题 / 4 问题 → 只小区轮廓；2 三个因子（学校+服务圈+小区）；3 综合得分（学校+小区） */
+  if (n === 1 || n === 4) { STO.show.schools = false; STO.show.svc = false; STO.show.tracts2 = true; }
+  if (n === 2) { STO.show.schools = true; STO.show.svc = true; STO.show.tracts2 = true; }
+  if (n === 3) { STO.show.schools = true; STO.show.svc = false; STO.show.tracts2 = true; }
   ST_FOCUS = null;
   document.querySelectorAll('#stMinis .st-mini').forEach(function (el) { el.classList.remove('is-on'); });
   document.querySelectorAll('#stLayers button').forEach(function (b) { b.setAttribute('aria-pressed', String(STO.show[b.getAttribute('data-ly')])); });
@@ -20547,10 +20547,10 @@ function stoDraw() {
   if (!map || !STO.data || !STO.layers.tracts2) return;
   var step = STO.step;
   var tf = STO.layers.tracts2.getSource().getFeatures();
-  var introMode = (step <= 2);           /* 数据准备 / 看清问题：只给小区轮廓，不给学校/服务圈/分数 */
-  var scorMode = (step === 4);
-  var key = (step === 3) ? (ST_FOCUS === 'need' ? 'pop514_dens' : (ST_FOCUS === 'acc' ? 'road_density' : null)) : null;
-  var compMode = (step === 3 && ST_FOCUS === 'comp');
+  var introMode = (step <= 1 || step === 4);  /* 看清问题 / 问题：只给小区轮廓，不给学校/服务圈/分数 */
+  var scorMode = (step === 3);
+  var key = (step === 2) ? (ST_FOCUS === 'need' ? 'pop514_dens' : (ST_FOCUS === 'acc' ? 'road_density' : null)) : null;
+  var compMode = (step === 2 && ST_FOCUS === 'comp');
   stoCompute();
   drawSTminis();
 
@@ -20606,7 +20606,7 @@ function stoDraw() {
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>选中的小区</span>';
     } else if (scorMode) {
       var t = (f.get('_score') || 0) / 100;
-      var fillNow = (step === 4) ? STO.fillStep : STO.hollow;
+      var fillNow = (step === 3) ? STO.fillStep : STO.hollow;
       if (fillNow) {
         f.setStyle(new ol.style.Style({
           fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.72)' : stGreenFill(t) }),
@@ -20636,7 +20636,7 @@ function stoDraw() {
           zIndex: sel ? 30 : 0
         }));
       }
-    } else if (step === 3 && !ST_FOCUS) {
+    } else if (step === 2 && !ST_FOCUS) {
       /* 第 2 步总览：小区淡灰轮廓，三个因子看小图 */
       f.setStyle(new ol.style.Style({
         fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
@@ -20685,7 +20685,7 @@ function stoDraw() {
       lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px solid rgba(210,222,236,0.7)"></span>人口小区</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>选中的小区</span>';
     } else if (scorMode) {
-      var filled = (step === 4) ? STO.fillStep : STO.hollow;
+      var filled = (step === 3) ? STO.fillStep : STO.hollow;
       lg.innerHTML = '<span>' + (filled ? '低' : '描边：低') + '</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>高 适宜性得分（暖=高）</span>' +
         '<span class="ss-lg-sep"></span><span class="ss-lg-item"><span class="ss-lg-dot" style="background:#78e1ff"></span>小学</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#c084fc"></span>初中</span>' +
@@ -20693,7 +20693,7 @@ function stoDraw() {
         (STO.show.svc ? '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px dashed #34d399"></span>服务圈</span>' : '');
     } else if (key) {
       lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_BLUE.join(',') + ')"></span><span>高 ' + (step === 2 ? '学龄密度' : '道路密度') + '</span>';
-    } else if (step === 3 && !ST_FOCUS) {
+    } else if (step === 2 && !ST_FOCUS) {
       lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(224,232,240,0.5)"></span>小区轮廓</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>学校</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px dashed #34d399"></span>服务圈</span>' +
@@ -20706,7 +20706,7 @@ function stoDraw() {
   }
   /* 排行（步骤 3 · 加权打分面板下方） */
   var box = document.getElementById('stRank');
-  if (box && step === 4) {
+  if (box && step === 3) {
     var list = tf.filter(function (f) { return f.get('total') > 0; }).slice()
       .sort(function (a, b) { return (b.get('_score') || 0) - (a.get('_score') || 0); }).slice(0, 12);
     box.innerHTML = list.map(function (f, i) {
@@ -20774,11 +20774,11 @@ function stoPopup(feat, kind, pixel) {
 /* 打开子页时按步骤显示对应的侧栏块 */
 function stoShowBlocks() {
   ['stBlock2', 'stBlock5'].forEach(function (id, i) {
-    var el = document.getElementById(id); if (el) el.hidden = (i + 3 !== STO.step);
+    var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== STO.step);
   });
-  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (STO.step !== 3);
-  var lyWrap = document.getElementById('stLayersWrap'); if (lyWrap) lyWrap.hidden = (STO.step <= 2);
-  var prepBox = document.getElementById('stPrep'); if (prepBox) prepBox.hidden = (STO.step !== 1);
+  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (STO.step !== 2);
+  var lyWrap = document.getElementById('stLayersWrap'); if (lyWrap) lyWrap.hidden = (STO.step !== 2 && STO.step !== 3);
+  var prepBox = document.getElementById('stPrep'); if (prepBox) prepBox.hidden = (STO.step !== 4);
 }
 
 window.__QS__ = { state: QSO, draw: qsDraw };
