@@ -6295,10 +6295,10 @@ body.drawer-open { overflow: hidden; }
                 <div class="ss-panel-title">数据 <small id="stDataName">salt lake · 2020 census</small></div>
                 
                 <div id="stSideSteps"><div class="qs-steps" id="stStepsSide">
-                                    <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
+                                    <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>目标：新设一所学校选哪个社区</span></button>
 <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
                   <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
-                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>问题：自己做要注意什么</span></button>
+                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>存在问题：自己做要注意什么</span></button>
                 </div></div>
                 <div class="qs-tip" id="stTip">盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。</div>
 
@@ -6377,10 +6377,10 @@ body.drawer-open { overflow: hidden; }
                               <div class="st-stepsbar" id="stStepsBar" role="group" aria-label="教学步骤">
                                 <div class="st-sub" id="stSub" aria-live="polite"></div>
                                 <div class="qs-steps st-steps-inline" id="stSteps">
-                                                                <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
+                                                                <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>目标：新设一所学校选哪个社区</span></button>
 <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
                                 <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
-                                <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>问题：自己做要注意什么</span></button>
+                                <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>存在问题：自己做要注意什么</span></button>
                               </div>
                               </div>
                               
@@ -20353,7 +20353,7 @@ function stoInit() {
   STO.map.getView().setCenter(ol.proj.fromLonLat([-111.93, 40.62]));
   STO.map.getView().setZoom(10.4);
 
-  var ST_SHORT = { 1: '看清问题', 2: '三个因子', 3: '加权打分', 4: '问题' };
+  var ST_SHORT = { 1: '目标', 2: '三个因子', 3: '加权打分', 4: '存在问题' };
   document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) {
     var n = +b.getAttribute('data-step');
     var full = b.querySelector('span') ? b.querySelector('span').textContent : '';
