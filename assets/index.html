@@ -20553,16 +20553,27 @@ function stMiniInit() {
     var fs = feats.map(function (f) { return new ol.Feature({ geometry: f.getGeometry().clone(), total: f.get('total'), pop514_dens: f.get('pop514_dens'), nearest_m: f.get('nearest_m'), road_density: f.get('road_density'), crime_per_km2: f.get('crime_per_km2'), crime_na: f.get('crime_na') }); });
     var layer = new ol.layer.Vector({ source: new ol.source.Vector({ features: fs }), zIndex: 2 });
     var rawLayer = new ol.layer.Vector({ source: new ol.source.Vector(), zIndex: 3 });
+    /* 底图参考：小区轮廓（淡灰细线），第 1 步 comp/acc/safe 三张原始数据小图用，给点/线一个定位参考 */
+    var bgFeatures = feats.map(function (f) { return new ol.Feature({ geometry: f.getGeometry().clone(), total: f.get('total') }); });
+    var bgLayer = new ol.layer.Vector({
+      source: new ol.source.Vector({ features: bgFeatures }),
+      zIndex: 1,
+      style: new ol.style.Style({
+        fill: new ol.style.Fill({ color: 'rgba(143,163,181,0.05)' }),
+        stroke: new ol.style.Stroke({ color: 'rgba(196,210,224,0.34)', width: 0.6 })
+      })
+    });
     var map = new ol.Map({
       target: 'stMini' + KEY2[k],
-      layers: [layer, rawLayer],
+      layers: [bgLayer, layer, rawLayer],
       view: new ol.View({ center: ol.proj.fromLonLat([-111.93, 40.60]), zoom: 9.1 }),
       controls: [],
       interactions: []
     });
     /* 小地图不可拖动/缩放：只当缩略图；把主地图当前视野同步给它 */
-    ST_MINI[k] = { map: map, layer: layer, raw: rawLayer };
+    ST_MINI[k] = { map: map, layer: layer, raw: rawLayer, bg: bgLayer };
     rawLayer.setVisible(false);
+    bgLayer.setVisible(false);
   });
 }
 /* 小地图跟随主地图视野（点小图切因子时主地图不变，所以小图视野也就一致） */
@@ -20598,15 +20609,17 @@ function drawSTminisRaw() {
     f.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: stMiniColor(tt, 'need') }), stroke: new ol.style.Stroke({ color: 'rgba(6,9,12,0.45)', width: 0.5 }) }));
   });
   ST_MINI.need.layer.changed();
-  /* 其余三张显示各自原始图层（样式在 stMiniInit / 上面已设图层级 style） */
+  /* 其余三张显示各自原始图层（样式在 stMiniInit / 上面已设图层级 style）；底下垫淡灰小区轮廓做定位参考 */
   ['comp', 'acc', 'safe'].forEach(function (k) {
     var M = ST_MINI[k]; if (!M) return;
     M.raw.setVisible(true);
     M.layer.setVisible(false);
+    M.bg.setVisible(true);
     M.map.updateSize();
   });
   ST_MINI.need.raw.setVisible(false);
   ST_MINI.need.layer.setVisible(true);
+  ST_MINI.need.bg.setVisible(false);
   ST_MINI.need.map.updateSize();
   /* 右上角标签：写原始数据名称 */
   document.querySelectorAll('#stMinis .st-mini-tag').forEach(function (el) {
@@ -20629,6 +20642,7 @@ function setMiniFactorStyles() {
   ['need', 'comp', 'acc', 'safe'].forEach(function (k) {
     var M = ST_MINI[k]; if (!M) return;
     M.raw.setVisible(false);
+    if (M.bg) M.bg.setVisible(false);
     M.layer.setVisible(true);
     var fs = M.layer.getSource().getFeatures();
     var key = ST_FIELDS[k];
