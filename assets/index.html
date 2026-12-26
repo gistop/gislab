@@ -1978,6 +1978,17 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .st-mini { cursor: pointer; }
 .st-mini-map { display: block; width: 100%; height: 100px; border-radius: 5px; overflow: hidden; background: rgb(8 11 15 / 85%); }
 .st-minis[hidden] { display: none; }
+/* 小地图右上角浮动文字标签（原始数据 / 因子名称） */
+.st-mini-tag {
+  position: absolute; right: 7px; top: 6px; z-index: 5;
+  padding: 2px 7px; border-radius: 6px;
+  font-family: var(--font-body); font-size: 10.5px; line-height: 1.45; letter-spacing: .02em;
+  color: #eef3f8; background: rgb(6 9 12 / 74%); border: 1px solid rgb(255 255 255 / 14%);
+  box-shadow: 0 2px 8px -4px rgb(0 0 0 / 70%);
+  pointer-events: none; white-space: nowrap;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.st-mini { position: relative; }
 
 /* 三个因子小条（侧栏） */
 .st-facrow { display: flex; align-items: center; gap: 8px; }
@@ -6264,12 +6275,12 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </div>
                 <div class="ss-legendbar" id="stLegend"></div>
-                <!-- 因子小地图（第 2 步显示：4 张 OL 小地图，无底图；点哪张 → 主地图按该因子着色） -->
+                <!-- 四张小地图（第 1 步：原始数据；第 2 步：因子着色。点哪张 → 主地图按该因子着色） -->
                 <div class="st-minis" id="stMinis" hidden>
-                  <div class="st-mini" data-k="need" title="点击：主地图按「5–14 岁人口密度」着色"><div class="st-mini-map" id="stMiniNeed"></div></div>
-                  <div class="st-mini" data-k="comp" title="点击：主地图按「到现有学校的距离」着色"><div class="st-mini-map" id="stMiniComp"></div></div>
-                  <div class="st-mini" data-k="acc" title="点击：主地图按「道路网密度」着色"><div class="st-mini-map" id="stMiniAcc"></div></div>
-                  <div class="st-mini" data-k="safe" title="点击：主地图按「犯罪密度」（2021 年警情点）着色"><div class="st-mini-map" id="stMiniSafe"></div></div>
+                  <div class="st-mini" data-k="need" title="点击：主地图按「5–14 岁人口密度」着色"><span class="st-mini-tag" data-k="need">学龄人口</span><div class="st-mini-map" id="stMiniNeed"></div></div>
+                  <div class="st-mini" data-k="comp" title="点击：主地图按「到现有学校的距离」着色"><span class="st-mini-tag" data-k="comp">小学</span><div class="st-mini-map" id="stMiniComp"></div></div>
+                  <div class="st-mini" data-k="acc" title="点击：主地图按「道路网密度」着色"><span class="st-mini-tag" data-k="acc">道路</span><div class="st-mini-map" id="stMiniAcc"></div></div>
+                  <div class="st-mini" data-k="safe" title="点击：主地图按「犯罪密度」（2021 年警情点）着色"><span class="st-mini-tag" data-k="safe">犯罪点</span><div class="st-mini-map" id="stMiniSafe"></div></div>
                 </div>
                 <div class="qs-pop" id="stPop" hidden></div>
                 <div class="ss-drawer" id="stDrawer">
@@ -6280,8 +6291,8 @@ body.drawer-open { overflow: hidden; }
                   <aside class="ss-note-panel" id="stNote" role="note">
                     <div class="ss-kde-principle">
                       <p class="ss-kp-lead">学校选址：加权叠置（Overlay）</p>
-                      <p class="ss-kp-p">先在几个<b>因子</b>上分别给每个小区打分（每个因子先 min–max 归一到 0–1）：<b>需求</b> = 5–14 岁人口密度（越大越好）、<b>竞争</b> = 距现有学校越远越好、<b>可达性</b> = 道路网密度。</p>
-                      <p class="ss-kp-formula">得分 = 100 × ( w<sub>D</sub>·D + w<sub>C</sub>·C + w<sub>A</sub>·A ) ⁄ (w<sub>D</sub>+w<sub>C</sub>+w<sub>A</sub>)</p>
+                      <p class="ss-kp-p">先在几个<b>因子</b>上分别给每个小区打分（每个因子先 min–max 归一到 0–1）：<b>需求</b> = 5–14 岁人口密度（越大越好）、<b>竞争</b> = 距现有学校越远越好、<b>可达性</b> = 道路网密度、<b>安全</b> = 犯罪密度（越低越好）。</p>
+                      <p class="ss-kp-formula">得分 = 100 × ( w<sub>D</sub>·D + w<sub>C</sub>·C + w<sub>A</sub>·A + w<sub>S</sub>·S ) ⁄ (w<sub>D</sub>+w<sub>C</sub>+w<sub>A</sub>+w<sub>S</sub>)</p>
                       <p class="ss-kp-p">单看一个因子会偏心：只看人口会选到「人虽多、但已 service 饱和」的地方；再看一眼服务圈，就能看出<b>覆盖缺口</b>在哪。</p>
                       <p class="ss-kp-hint">数据：盐湖县 2020 普查小区 212 个 + 公立 K–12 学校 247 所（Salt Lake County 开放数据 / AGOL）。人口为 0 的山地 / 空地不参与评分。</p>
                       <p class="ss-kp-lead" style="margin-top:10px">如果自己动手做（或让 AI 做）：</p>
@@ -20312,8 +20323,8 @@ var ST_GREEN = ST_SCORE;
 var ST_BLUE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
 var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5', K12: '#fbbf24' };
 var ST_TIP = [
-  '盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。',
-  '四个因子分别给每个小区打分：需求（学龄密度）、竞争（现有学校服务圈）、可达性（道路密度）、安全（犯罪密度，越低越好）。地上小图可点看单个因子，侧栏调服务半径。',
+  '盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。左上四张小图是原始数据：学龄人口小区、学校、道路、犯罪点。',
+  '四个因子分别给每个小区打分：需求（学龄密度）、竞争（现有学校服务圈）、可达性（道路密度）、安全（犯罪密度，越低越好）。左上四张小图是原始数据：学龄人口小区、学校、道路、犯罪点。小图可点看单个因子，侧栏调服务半径。',
   '把四个因子各自 min–max 归一，按权重加权得到 0–100 综合得分（犯罪密度为负向因子：越安全得分越高）。拖滑杆看地图与右侧排行怎么变；点排行条目定位。',
   '这些数据、字段与归一都已由系统准备好。若自己动手（或让 AI 做），注意：① 数据获取：同期同口径、统一坐标系、单位对齐、许可署名；② 数据预处理：缺失与异常值（哨兵码）、去重、几何有效、只在有效样本上归一、记录筛选条件。'
 ];
@@ -20404,7 +20415,7 @@ function stoInit() {
     drB.setAttribute('aria-label', open ? '收起原理说明' : '展开原理说明');
   });
   STO.map.on('singleclick', function (ev) { stoHit(ev); });
-  window.addEventListener('resize', function () { if (STO.step === 2) drawSTminis(); });
+  window.addEventListener('resize', function () { if (STO.step === 1 || STO.step === 2) drawSTminis(); });
   document.querySelectorAll('#stMinis .st-mini').forEach(function (el) {
     el.addEventListener('click', function () {
       var k = el.getAttribute('data-k');
@@ -20477,7 +20488,7 @@ function stoSetStep(n) {
   ['stBlock2', 'stBlock5'].forEach(function (id, i) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== n);
   });
-  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (n !== 2);
+  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = !(n === 1 || n === 2);
   var lyWrap = document.getElementById('stLayersWrap'); if (lyWrap) lyWrap.hidden = (n !== 2 && n !== 3);
   var prepBox = document.getElementById('stPrep'); if (prepBox) prepBox.hidden = (n !== 4);
   /* 步骤联动图层：1 目标 / 4 存在问题 → 只小区轮廓；2 四个因子（学校+服务圈+小区）；3 综合得分（学校+小区） */
@@ -20491,41 +20502,105 @@ function stoSetStep(n) {
 }
 
 
-/* 小地图：3 个 OL 小地图（无底图），矢量数据真实加载（与主地图同一批小区），按单因子 5 级着色 */
+/* 小地图：4 个 OL 小地图（无底图），矢量数据真实加载。
+   第 1 步「目标」→ 原始数据（小区 / 学校 / 道路 / 犯罪点）；
+   第 2 步「四个因子」→ 按单因子 5 级着色（同一批小区），点小图可让主图单看该因子。 */
 var ST_FIELDS = { need: 'pop514_dens', comp: 'nearest_m', acc: 'road_density', safe: 'crime_per_km2' };
-var ST_MINI = {};   /* key -> { map, layer } */
+var ST_MINI = {};   /* key -> { map, layer, raw, factor } */
+var ST_MINI_TAG = {
+  raw: { need: '学龄人口', comp: '学校', acc: '道路', safe: '犯罪点' },
+  factor: { need: '学龄密度', comp: '竞争', acc: '道路密度', safe: '犯罪密度' }
+};
+var ST_RAW = {};    /* 原始数据：{ schools, roads, crime } 已转 EPSG:3857 */
+var ST_RAW_LOADING = null;
 
 function stMiniColor(t, kind) {
   t = Math.max(0, Math.min(0.9999, t || 0));
   var arr = kind === 'comp' ? ['#34d399', '#34d399', '#f08c3c', '#f08c3c'] : ST_BLUE;
   return arr[Math.min(arr.length - 1, Math.floor(t * arr.length))];
 }
-/* 打开小地图：一次性建 3 个 OL.Map（无底图，只有小区面 + 学校点） */
+/* 加载第 1 步小地图要用的原始数据（学校点 / 道路线 / 犯罪点，均为 3857） */
+function stRawLoad() {
+  if (ST_RAW_LOADING) return ST_RAW_LOADING;
+  var base = 'assets/analysis/quickstart/';
+  ST_RAW_LOADING = Promise.all([
+    fetch(base + 'st_schools_mini.json').then(function (r) { return r.json(); }),
+    fetch(base + 'st_roads_mini.json').then(function (r) { return r.json(); }),
+    fetch(base + 'st_crime_mini.json').then(function (r) { return r.json(); })
+  ]).then(function (a) {
+    var T = ol.proj.transform;
+    ST_RAW.schools = a[0].map(function (p) { return T([p[0], p[1]], 'EPSG:4326', 'EPSG:3857'); });
+    ST_RAW.roads = a[1].map(function (r) { return [T([r[0], r[1]], 'EPSG:4326', 'EPSG:3857'), T([r[2], r[3]], 'EPSG:4326', 'EPSG:3857')]; });
+    ST_RAW.crime = a[2].map(function (p) { return T([p[0], p[1]], 'EPSG:4326', 'EPSG:3857'); });
+    return ST_RAW;
+  });
+  return ST_RAW_LOADING;
+}
+/* 打开小地图：一次性建 4 个 OL.Map（无底图）；每张含「因子面层」+「原始数据层」（第 1 步用） */
 function stMiniInit() {
   if (ST_MINI.need) return;
   var fmt = new ol.format.GeoJSON();
   var feats = fmt.readFeatures(STO.data.tracts, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' });
+  var KEY2 = { need: 'Need', comp: 'Comp', acc: 'Acc', safe: 'Safe' };
   ['need', 'comp', 'acc', 'safe'].forEach(function (k) {
     var fs = feats.map(function (f) { return new ol.Feature({ geometry: f.getGeometry().clone(), total: f.get('total'), pop514_dens: f.get('pop514_dens'), nearest_m: f.get('nearest_m'), road_density: f.get('road_density'), crime_per_km2: f.get('crime_per_km2') }); });
     var layer = new ol.layer.Vector({ source: new ol.source.Vector({ features: fs }), zIndex: 2 });
+    var rawLayer = new ol.layer.Vector({ source: new ol.source.Vector(), zIndex: 3 });
     var map = new ol.Map({
-      target: 'stMini' + ({ need: 'Need', comp: 'Comp', acc: 'Acc', safe: 'Safe' }[k]),
-      layers: [layer],
+      target: 'stMini' + KEY2[k],
+      layers: [layer, rawLayer],
       view: new ol.View({ center: ol.proj.fromLonLat([-111.93, 40.60]), zoom: 9.1 }),
       controls: [],
       interactions: []
     });
     /* 小地图不可拖动/缩放：只当缩略图；把主地图当前视野同步给它 */
-    ST_MINI[k] = { map: map, layer: layer };
+    ST_MINI[k] = { map: map, layer: layer, raw: rawLayer };
+    rawLayer.setVisible(false);
   });
 }
 /* 小地图跟随主地图视野（点小图切因子时主地图不变，所以小图视野也就一致） */
 
-/* 绘制：按因子给每个小区着色（5 级蓝→红；comp 用服务圈内绿/缺口橙） */
-function drawSTminis() {
-  if (STO.step !== 2) return;
+/* 第 1 步「目标」：四张小图显示原始数据（小区轮廓 / 一所所小学 / 道路网 / 犯罪点） */
+function drawSTminisRaw() {
   var box = document.getElementById('stMinis'); if (!box || box.hidden) return;
   if (!ST_MINI.need) stMiniInit();
+  var KR = ST_RAW;
+  if (KR.schools && !ST_RAW._built) {
+    ST_RAW._built = true;
+    var segs = KR.roads.map(function (s) { return new ol.Feature({ geometry: new ol.geom.LineString(s) }); });
+    var scPts = KR.schools.map(function (c) { return new ol.Feature({ geometry: new ol.geom.Point(c) }); });
+    ST_MINI.acc.raw.getSource().addFeatures(segs);
+    ST_MINI.comp.raw.getSource().addFeatures(scPts);
+    ST_MINI.acc.raw.setStyle(new ol.style.Style({ stroke: new ol.style.Stroke({ color: 'rgba(255,214,102,0.82)', width: 0.9 }) }));
+    ST_MINI.comp.raw.setStyle(new ol.style.Style({ image: new ol.style.Circle({ radius: 2.0, fill: new ol.style.Fill({ color: '#ffd166' }), stroke: new ol.style.Stroke({ color: 'rgba(8,12,16,0.8)', width: 0.5 }) }) }));
+    /* 犯罪点 5369 个 → 用图层级样式（不逐个 setStyle，避免卡） */
+    ST_MINI.safe.raw.getSource().addFeatures(KR.crime.map(function (c) { return new ol.Feature({ geometry: new ol.geom.Point(c) }); }));
+    /* 5369 个点用图层级样式（不逐个 setStyle） */
+    ST_MINI.safe.raw.setStyle(new ol.style.Style({ image: new ol.style.Circle({ radius: 1.05, fill: new ol.style.Fill({ color: 'rgba(248,113,113,0.80)' }) }) }));
+  }
+  /* 原始数据样式 */
+  var stHollow = new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(143,163,181,0.06)' }), stroke: new ol.style.Stroke({ color: 'rgba(196,210,224,0.42)', width: 0.6 }) });
+  /* need：学龄人口 → 小区轮廓；其余三张显示各自原始图层（样式在 stMiniInit / 上面已设图层级 style） */
+  ['need', 'comp', 'acc', 'safe'].forEach(function (k) {
+    var M = ST_MINI[k]; if (!M) return;
+    M.raw.setVisible(k !== 'need');
+    M.layer.setVisible(true);
+    if (k === 'need') {
+      M.layer.getSource().getFeatures().forEach(function (f) { f.setStyle(stHollow); });
+      M.layer.changed();
+    }
+    M.map.updateSize();
+  });
+  /* 右上角标签：写原始数据名称 */
+  document.querySelectorAll('#stMinis .st-mini-tag').forEach(function (el) {
+    var k = el.getAttribute('data-k');
+    el.textContent = (ST_MINI_TAG.raw[k] || '');
+  });
+}
+
+/* 第 2 步：按因子给每个小区着色（5 级蓝→红；comp 用服务圈内绿/缺口橙）——第 1 步原始数据未到时也先用它占位 */
+function setMiniFactorStyles() {
+  /* 第 2 步：因子着色 */
   var tf = STO.layers.tracts2.getSource().getFeatures();
   var elig = tf.filter(function (f) { return f.get('total') > 0; });
   var range = function (key) { var vs = elig.map(function (f) { return f.get(key); }).filter(function (v) { return v != null; }); return [Math.min.apply(null, vs), Math.max.apply(null, vs)]; };
@@ -20534,6 +20609,8 @@ function drawSTminis() {
   var R = STO.svc;
   ['need', 'comp', 'acc', 'safe'].forEach(function (k) {
     var M = ST_MINI[k]; if (!M) return;
+    M.raw.setVisible(false);
+    M.layer.setVisible(true);
     var fs = M.layer.getSource().getFeatures();
     var key = ST_FIELDS[k];
     fs.forEach(function (f) {
@@ -20554,6 +20631,25 @@ function drawSTminis() {
     M.layer.changed();
     M.map.updateSize();
   });
+  /* 右上角标签：写因子名称 */
+  document.querySelectorAll('#stMinis .st-mini-tag').forEach(function (el) {
+    var k = el.getAttribute('data-k');
+    el.textContent = (ST_MINI_TAG.factor[k] || '');
+  });
+}
+/* 小地图总入口：第 1 步 → 原始数据（学龄人口 / 学校 / 道路 / 犯罪点）；第 2 步 → 因子着色 */
+function drawSTminis() {
+  if (STO.step !== 1 && STO.step !== 2) return;
+  var box = document.getElementById('stMinis'); if (!box || box.hidden) return;
+  if (!ST_MINI.need) stMiniInit();
+  if (STO.step === 1) {
+    if (ST_RAW._built) { drawSTminisRaw(); return; }
+    stRawLoad().then(function () { if (STO.step === 1) drawSTminisRaw(); }).catch(function () {});
+    /* 原始数据还没到：先用因子着色占位，到了再换成原始数据 */
+    setMiniFactorStyles();
+    return;
+  }
+  setMiniFactorStyles();
 }
 /* 主绘制：步骤 1/3/4 → 综合得分；步骤 2 → 三因子小图（点小图可单看一个因子） */
 function stoDraw() {
@@ -20792,7 +20888,7 @@ function stoShowBlocks() {
   ['stBlock2', 'stBlock5'].forEach(function (id, i) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== STO.step);
   });
-  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (STO.step !== 2);
+  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = !(STO.step === 1 || STO.step === 2);
   var lyWrap = document.getElementById('stLayersWrap'); if (lyWrap) lyWrap.hidden = (STO.step !== 2 && STO.step !== 3);
   var prepBox = document.getElementById('stPrep'); if (prepBox) prepBox.hidden = (STO.step !== 4);
 }

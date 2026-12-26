@@ -82,9 +82,12 @@ start "" "<技能目录>/assets/index.html"        # Windows
 **子项 `qs-siting`**（`META.quickstart.subs[1].live = true`）→ 视图 `data-demo="quickstart" data-sub="qs-siting"`，
 独立舞台 `#stStage`（`mkMap('stMap')`），**4 步流程**（底部条 `#stStepsBar` + 窄屏 `#stSideSteps`，`STO.step`）：
 
-1. **目标**：字幕「盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？」地图只显示小区轮廓（淡灰）；隐藏学校/服务圈/图层开关
+1. **目标**：字幕「盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？」地图只显示小区轮廓（淡灰）；隐藏学校/服务圈/图层开关。
+   地图左上同步显示 **4 张 OL 小地图的「原始数据版」**：学龄人口小区轮廓 / 学校（黄点）/ 道路网（黄线）/ 犯罪点（红点）；
+   原始数据来自 `st_schools_mini.json`（247 点）、`st_roads_mini.json`（2618 条 0.01° 去重线段）、`st_crime_mini.json`（5369 点），首次进第 1 步按需 fetch（`stRawLoad`）
 2. **四个因子**：地图左上 **4 张 OL 小地图** `#stMinis`（`stMiniNeed/Comp/Acc/Safe`，无底图、interactions:[]）
-   - 需求 `pop514_dens`（5–14 岁人口密度）· 竞争 `nearest_m` + 服务圈（圈内绿/缺口橙）· 可达性 `road_density` · **安全 `crime_per_km2`**（2021 警情点/km²，负向）
+   - 第 2 步切回「因子着色版」：需求 `pop514_dens`（5–14 岁人口密度）· 竞争 `nearest_m` + 服务圈（圈内绿/缺口橙）· 可达性 `road_density` · **安全 `crime_per_km2`**（2021 警情点/km²，负向）
+   - 小地图右上角浮动标签 `.st-mini-tag`：第 1 步写原始数据名（学龄人口 / 学校 / 道路 / 犯罪点），第 2 步写因子名（学龄密度 / 竞争 / 道路密度 / 犯罪密度），由 `ST_MINI_TAG.raw|factor` 驱动
    - 点小图 `ST_FOCUS=need|comp|acc|safe` → 主地图只按该因子着色（蓝→红 5 级），再点还原；侧栏 `#stBlock2`（4 条色带 + 服务半径滑杆 + 覆盖读数）
 3. **加权打分**：`#stBlock5` 4 根权重滑杆（D 40 / C 35 / A 20 / S 15，合计自动归一）、`#stFill` 填色开关（默认开）、**候选排行 `#stRank` 前 12 并入此块下方**；
    得分 = 100×(wD·D + wC·C + wA·A + wS·S)/Σw，其中 **S 取反归一**（犯罪密度越低分越高）；小区按 5 级暖色带 `ST_SCORE`（蓝→黄→红）填色
