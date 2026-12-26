@@ -6264,7 +6264,6 @@ body.drawer-open { overflow: hidden; }
                   <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
                   <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
                   <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
-                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>读结果：候选小区排行</span></button>
                 </div>
                 </div>
                 <div class="qs-pop" id="stPop" hidden></div>
@@ -6291,7 +6290,6 @@ body.drawer-open { overflow: hidden; }
                   <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
                   <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
                   <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
-                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>读结果：候选小区排行</span></button>
                 </div></div>
                 <div class="qs-tip" id="stTip">蓝色是小学、紫色是初中、红色是高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。</div>
 
@@ -6343,10 +6341,7 @@ body.drawer-open { overflow: hidden; }
                     <input type="checkbox" id="stFill" checked><span>用颜色填充显示高低（取消=只描轮廓）</span>
                   </label>
                   <div class="ss-note">综合得分 0 → 100，越暖（红）越适宜。三因子各自 min–max 归一后按权重加权。</div>
-                </div>
-
-                <div class="st-block" id="stBlock6">
-                  <div class="ss-panel-title">候选小区排行</div>
+                  <div class="ss-panel-title" style="margin-top:6px">候选小区排行（前 12）</div>
                   <div class="qs-rank" id="stRank"></div>
                   <div class="ss-note">得分由三个因子加权归一得到；人口为 0 的山地 / 空地不参与排名。点击条目定位到对应小区。</div>
                 </div>
@@ -20189,7 +20184,7 @@ function stRenderAll() {
   var list = tf.filter(function (f) { return f.get('total') > 0; }).slice()
     .sort(function (a, b) { return (b.get('_score') || 0) - (a.get('_score') || 0); }).slice(0, 12);
   var box = document.getElementById('stRank');
-  if (box) {
+  if (box && step === 3) {
     box.innerHTML = list.map(function (f, i) {
       var p = f.getProperties();
       return '<div class="qs-rank-item" data-id="' + p.geoid + '">' +
@@ -20277,8 +20272,7 @@ var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5'
 var ST_TIP = [
   '蓝色是小学、紫色是初中、红色是高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。',
   '三个因子分别给每个小区打分：需求（学龄密度）、竞争（现有学校服务圈）、可达性（道路密度）。地上小图可点看单个因子，侧栏调服务半径。',
-  '把三个因子各自 min–max 归一，按权重加权得到 0–100 综合得分。拖滑杆看排名怎么变。',
-  '候选小区排行（前 12）。点条目定位到该小区，看它的三个因子与得分。'
+  '把三个因子各自 min–max 归一，按权重加权得到 0–100 综合得分。拖滑杆看地图与右侧排行怎么变；点排行条目定位。'
 ];
 /* 第 2 步小图点选的因子：'need' | 'comp' | 'acc' | null(不单独看) */
 var ST_FOCUS = null;
@@ -20328,7 +20322,7 @@ function stoInit() {
   STO.map.getView().setCenter(ol.proj.fromLonLat([-111.93, 40.62]));
   STO.map.getView().setZoom(10.4);
 
-  var ST_SHORT = { 1: '看清问题', 2: '三个因子', 3: '加权打分', 4: '读结果' };
+  var ST_SHORT = { 1: '看清问题', 2: '三个因子', 3: '加权打分' };
   document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) {
     var n = +b.getAttribute('data-step');
     var full = b.querySelector('span') ? b.querySelector('span').textContent : '';
@@ -20435,7 +20429,7 @@ function stoSetStep(n) {
   STO.step = n;
   document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-step') === n)); });
   stSubtitle(ST_TIP[n - 1]);
-  ['stBlock2', 'stBlock5', 'stBlock6'].forEach(function (id, i) {
+  ['stBlock2', 'stBlock5'].forEach(function (id, i) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== n);
   });
   var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (n !== 2);
@@ -20452,7 +20446,7 @@ function stoSetStep(n) {
 function stoZoom(n) {
   if (!STO.map || !STO.layers.tracts2) return;
   var v = STO.map.getView();
-  if (n === 1 || n === 3 || n === 4) {
+  if (n === 1 || n === 3) {
     v.animate({ center: ol.proj.fromLonLat([-111.93, 40.62]), zoom: 10.4, duration: 450 });
   } else if (n === 2) {
     v.animate({ center: ol.proj.fromLonLat([-111.92, 40.63]), zoom: 10.9, duration: 450 });
@@ -20533,7 +20527,7 @@ function stoDraw() {
   if (!map || !STO.data || !STO.layers.tracts2) return;
   var step = STO.step;
   var tf = STO.layers.tracts2.getSource().getFeatures();
-  var scorMode = (step === 1 || step === 3 || step === 4);
+  var scorMode = (step === 1 || step === 3);
   var key = (step === 2) ? (ST_FOCUS === 'need' ? 'pop514_dens' : (ST_FOCUS === 'acc' ? 'road_density' : null)) : null;
   var compMode = (step === 2 && ST_FOCUS === 'comp');
   stoCompute();
@@ -20675,9 +20669,9 @@ function stoDraw() {
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px dashed #34d399"></span>服务圈</span>';
     }
   }
-  /* 排行（步骤 4） */
+  /* 排行（步骤 3 · 加权打分面板下方） */
   var box = document.getElementById('stRank');
-  if (box && step === 4) {
+  if (box && step === 3) {
     var list = tf.filter(function (f) { return f.get('total') > 0; }).slice()
       .sort(function (a, b) { return (b.get('_score') || 0) - (a.get('_score') || 0); }).slice(0, 12);
     box.innerHTML = list.map(function (f, i) {
@@ -20744,7 +20738,7 @@ function stoPopup(feat, kind, pixel) {
 }
 /* 打开子页时按步骤显示对应的侧栏块 */
 function stoShowBlocks() {
-  ['stBlock2', 'stBlock5', 'stBlock6'].forEach(function (id, i) {
+  ['stBlock2', 'stBlock5'].forEach(function (id, i) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== STO.step);
   });
   var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (STO.step !== 2);
