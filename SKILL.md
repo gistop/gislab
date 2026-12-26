@@ -77,10 +77,22 @@ start "" "<技能目录>/assets/index.html"        # Windows
 **注意**：`nav-link` 用 flex 布局，`is-pending` 子项自带右侧小圆点；
 侧栏滚动在 `.sidebar-inner`（`overflow-y:auto`），不是 `#nav`。
 
-## 快速上手（quickstart）· 分析模式二：学校选址评价（盐湖城，已上线）
+## 快速上手（quickstart）· 子项二：学校选址评价（盐湖城，独立子页，已上线）
 
-同一舞台 `data-demo="quickstart" data-sub="qs-flow"`，侧栏顶部 `#qsMode` 两个按钮：
-「综合案例」（explore，拉斐特）↔「学校选址」（siting，盐湖城），面板分 `#qsExplorePanel` / `#qsSitingPanel` 两个容器。
+**子项 `qs-siting`**（`META.quickstart.subs[1].live = true`）→ 视图 `data-demo="quickstart" data-sub="qs-siting"`，
+独立舞台 `#stStage`（`mkMap('stMap')`），**6 步流程**（`#stSteps`，`STO.step`）：
+
+1. 看清问题：名校点 + 服务圈虚线 + 小区轮廓（不填色）
+2. 需求：`pop514_dens` 5 级蓝→红描边（`ST_BLUE`）
+3. 竞争：服务圈 400–3200 m，小区按「圈内(绿)/圈外缺口(橙)」着色，读 `#stSvcStats` 173 / 38
+4. 可达性：`road_density` 5 级
+5. 加权打分：**此步才出现权重滑杆** `stWD/stWC/stWA`（40/35/25），5 级绿（`ST_GREEN`）描边色/宽度=得分
+6. 读结果：候选小区排行 `#stRank` 前 12，点击定位 + 弹窗（含三因子拆解与综合得分）
+
+- 每步只显示对应的 `.st-block`（2–6），步骤切换可自动开关图层（2 关学校/服务圈；3 开全校；4 关；5 关服务圈开学校；6 同 5）
+- 小区默认镂空（透明填充 + 描边）；`STO.sel` 选中琥珀色 2.4px；点学校 → 学校属性、点小区 → 小区属性·选址评价
+- 与 `qs-flow` 完全解耦（`#qsMode` 已删）；`window.__ST__ = { state: STO, draw: stoDraw }` 调试导出
+- 验证：212 小区 / 247 学校；默认权重 top1=1135.28（64 分）；需求 100 时 top1 得分 100；半径 800 → 98/113、1600 → 173/38
 
 - **数据**（`assets/analysis/quickstart/`，来自盐湖县开放数据 / AGOL，WGS84）：
   `school_tracts.geojson`（212 个 2020 普查小区：`total / u18 / pop514 / pop1519 / pop514_dens / nearest_m / road_density / sch_count`）、
