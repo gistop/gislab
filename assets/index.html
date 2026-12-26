@@ -1952,6 +1952,9 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .qs-rank-item .rm .n { font-size: 11px; color: var(--text); }
 .qs-rank-item .rm .s { font-size: 9.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qs-rank-item .sc { flex: none; font: 600 12px/1 var(--mono, ui-monospace, monospace); color: #7ee2b8; }
+/* 选址页：图例抬到字幕/步骤条之上（避免叠在一起）；窄屏恢复 */
+#stStage .ss-legendbar { bottom: 84px; }
+@media (max-width: 1023px) { #stStage .ss-legendbar { bottom: 16px; } }
 .st-block[hidden] { display: none; }
 
 /* ---- 学校选址：底部步骤条（宽屏：贴地图底部横向 6 步；窄屏放回侧栏纵向） ---- */
@@ -1961,6 +1964,23 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   pointer-events: auto;
 }
 /* 数字=圆标、文字更短（横向 6 步单行排得下）；完整名称放 title */
+/* 电影字幕式说明：贴在步骤条上方，逐字显示；宽屏只在底部条显示，窄屏放回侧栏（#stTip） */
+.st-sub {
+  margin: 0 auto 7px; max-width: 640px; width: max-content;
+  padding: 7px 16px; border-radius: 10px;
+  background: rgb(6 9 12 / 82%); border: 1px solid rgb(226 185 121 / 30%);
+  color: #eef3f8; font-family: var(--font-body); font-size: 13px; line-height: 1.55;
+  text-align: center; letter-spacing: .01em;
+  box-shadow: 0 8px 22px -12px rgb(0 0 0 / 70%);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  opacity: 0; transform: translateY(4px);
+  transition: opacity .28s var(--ease), transform .28s var(--ease);
+  pointer-events: none;
+}
+.st-sub.is-on { opacity: 1; transform: none; }
+.st-sub .st-caret { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--brass); animation: stCaret 1s steps(1) infinite; }
+@keyframes stCaret { 50% { opacity: 0; } }
+@media (max-width: 1023px) { .st-sub { display: none; } }
 .st-stepsbar .qs-steps { overflow-x: auto; scrollbar-width: none; }
 .st-stepsbar .qs-steps::-webkit-scrollbar { display: none; }
 .st-stepsbar .qs-steps {
@@ -6201,6 +6221,7 @@ body.drawer-open { overflow: hidden; }
                 <div class="ss-legendbar" id="stLegend"></div>
                 <!-- 底部步骤条（宽屏贴地图底部；窄屏自动收进侧栏） -->
                 <div class="st-stepsbar" id="stStepsBar" role="group" aria-label="教学步骤">
+                  <div class="st-sub" id="stSub" aria-live="polite"></div>
                   <div class="qs-steps st-steps-inline" id="stSteps">
                   <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
                   <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>需求：学龄人口密度</span></button>
@@ -6238,7 +6259,7 @@ body.drawer-open { overflow: hidden; }
                   <button type="button" data-step="5" aria-pressed="false"><b>5</b><span>加权打分：合成综合得分</span></button>
                   <button type="button" data-step="6" aria-pressed="false"><b>6</b><span>读结果：候选小区排行</span></button>
                 </div></div>
-                <div class="qs-tip" id="stTip">第 1 步 · 看清问题：蓝色=小学 紫色=初中 红色=高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。</div>
+                <div class="qs-tip" id="stTip">蓝色是小学、紫色是初中、红色是高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。</div>
 
                 <div class="st-block" id="stBlock2">
                   <div class="ss-panel-title">需求 · 5–14 岁人口密度（人/km²）</div>
@@ -20208,13 +20229,35 @@ var ST_GREEN = ['#1e4d3f', '#256b52', '#2f8a63', '#3fae74', '#55d38a'];
 var ST_BLUE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
 var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5', K12: '#fbbf24' };
 var ST_TIP = [
-  '看清问题：蓝=小学 紫=初中 红=高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。',
-  '需求：只看「5–14 岁人口密度」——颜色越暖，小区里学龄儿童越密。',
-  '竞争：叠加现有学校的服务圈 —— 半径越大覆盖越多；质心落在圈外的小区就是覆盖缺口。',
-  '可达性：只看「道路网密度」——路网越密，孩子到学校的通达条件越好。',
-  '加权打分：把三个因子各自 min–max 归一，按权重加权得到 0–100 综合得分。拖滑杆看排名怎么变。',
-  '读结果：候选小区排行（前 12）。点条目定位到该小区，看它的三个因子与得分。'
+  '蓝色是小学、紫色是初中、红色是高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。',
+  '只看「5–14 岁人口密度」：颜色越暖，小区里学龄儿童越密。',
+  '叠加现有学校的服务圈：半径越大覆盖越多；质心落在圈外的小区，就是覆盖缺口。',
+  '只看「道路网密度」：路网越密，孩子到学校的通达条件越好。',
+  '把三个因子各自 min–max 归一，按权重加权得到 0–100 综合得分。拖滑杆看排名怎么变。',
+  '候选小区排行（前 12）。点条目定位到该小区，看它的三个因子与得分。'
 ];
+var ST_SUB_TIMER = 0;
+/* 电影字幕：逐字打字 + 光标；重复调用会清掉上一个定时器 */
+function stSubtitle(text) {
+  var el = document.getElementById('stSub');
+  var tip = document.getElementById('stTip');
+  if (tip) tip.textContent = text;   /* 侧栏那份同步（窄屏用） */
+  if (!el) return;
+  clearInterval(ST_SUB_TIMER);
+  el.innerHTML = '';
+  el.classList.remove('is-on');
+  if (!text) return;
+  void el.offsetWidth;
+  var i = 0;
+  el.classList.add('is-on');
+  el.innerHTML = '<span class="st-sub-t"></span><span class="st-caret"></span>';
+  var t = el.querySelector('.st-sub-t');
+  ST_SUB_TIMER = setInterval(function () {
+    i++;
+    t.textContent = text.slice(0, i);
+    if (i >= text.length) { clearInterval(ST_SUB_TIMER); var c = el.querySelector('.st-caret'); if (c) c.remove(); }
+  }, 26);
+}
 
 function stGreenFill(t) { t = Math.max(0, Math.min(0.9999, t || 0)); return ST_GREEN[Math.min(ST_GREEN.length - 1, Math.floor(t * ST_GREEN.length))]; }
 function stBlueFill(t) { t = Math.max(0, Math.min(0.9999, t || 0)); return ST_BLUE[Math.min(ST_BLUE.length - 1, Math.floor(t * ST_BLUE.length))]; }
@@ -20279,7 +20322,7 @@ function stoInit() {
   });
   STO.map.on('singleclick', function (ev) { stoHit(ev); });
 
-  stoLoad().then(function () { stoBuildLayers(); stoDraw(); }).catch(function (e) {
+  stoLoad().then(function () { stoBuildLayers(); stoDraw(); stSubtitle(ST_TIP[STO.step - 1]); }).catch(function (e) {
     var tip = document.getElementById('stTip');
     if (tip) tip.textContent = '数据加载失败：' + e.message;
   });
@@ -20336,7 +20379,7 @@ function stTier(f, key) {
 function stoSetStep(n) {
   STO.step = n;
   document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-step') === n)); });
-  var tip = document.getElementById('stTip'); if (tip) tip.textContent = '第 ' + n + ' 步 · ' + ST_TIP[n - 1];
+  stSubtitle(ST_TIP[n - 1]);
   ['stBlock2', 'stBlock3', 'stBlock4', 'stBlock5', 'stBlock6'].forEach(function (id, i) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== n);
   });
