@@ -572,42 +572,25 @@ GeoTIFF 用 `window.GeoTIFF`（vendor），GeoJSON/SHP 归一化到 0..1 模型�
 > 数据口径注意：2026 年只到 9 月（27 起，未纳入）；2025 年 45 起（偏低但完整）；同一 `EVENT_UNIQUE_ID` 多行 = 多人受害，
 > 不能按「完全重复」删；`GO-2018104863` 这组 ID 跨 2010–2017 多处，三元组去重保留 7 条（不误吞）。
 >
-> 2026-12 更新：克里金页（ana-krig）四数据源切换（`#ssKrigSrc`，`KRIG_SRCS` 配置表 + `krigSwitchSrc()`），前端纯 JS 克里金（`krigPredict` 普通克里金 16 近邻）：
-> - iowa：原有 323 站 2025 年降水（mm，视图 3857 经纬度）
-> - ukno2：`assets/analysis/krig_uk_no2.json`（英国 AURN 背景站 74 个 · 2025 NO₂ µg/m³，捕获率≥75%；`uk_outline.geojson` 裁剪）；
->   数据由 `summary_annual_AURN_2025.rds` + `AURN_metadata.RData` 用 pyreadr 合并
-> - meuse：`assets/analysis/krig_meuse.json`（Meuse 155 样点 · 锌，对数域 log(zn) 插值再 exp；3103 网格点；RD EPSG:28992 经 proj4 → 3857 显示）
-> - jura：`assets/analysis/krig_jura.json`（Jura 359 样点 · 镉，log(cd)；5957 网格点；本地 km → 2056 原点 (2566639,1205532)+km → 3857，约 7.03°E,47.03°N）
-> - 每源配置：`coord`（ll/rd/km）、`logV`、`aMin/aMax/aDef`、`c0Min/c0Max/c0Def`、`sill`、`model`、`view.c3857`、`extent`（数据坐标裁剪，平面数据样点外不着色）；
->   切源时滑块量程/值/模型/说明/视野自动换；读数显示 样点数 / 值域 / 均值 / 模型 / 变程（rd 显示 m）/ 块金基台 / 网格
-> - 数值对照：jura (2.5,3.0) 球状 a=1 c0=.35 c1=.5 → 1.8198；meuse (180,331.5) 球状 a=.6 c0=.05 c1=.55 → 170.8（与 Python 参照一致）
-> - madison：`assets/analysis/krig_madison.json`（麦迪逊城市热岛 139 个温度传感器 · 2016-08-08 20:00，°F，73.4–83.9；
->   由 ESRI Learn 教程起始数据 `Analyze_Urban_Heat_Using_Kriging.ppkx`（7z 格式，py7zr 解 → FileGDB → ogr2ogr）导出；
->   经纬度数据，`extentLL` 裁剪传感器覆盖区 [-89.72,42.87,-89.11,43.33]；变程默认 4 km、块金 0.3、球状模型）
->   另有 `assets/analysis/madison_blockgroups.geojson`（269 个普查街区，WGS84，抽稀后 152KB，带 pop/pop65/d65 字段）；
->   麦迪逊专属「插值范围」切换 `#ssKrigClipRow`：覆盖区（矩形 extentLL）/ **普查街区**（把全部街区多边形画进屏幕级
->   mask canvas，逐格 getImageData 查 alpha → 街区外不着色，只保留插值在街区内部）
-> - **右下角「图层」按钮** `#ssKrigLy`（控件栈内、底图按钮之下，沿用 `.ss-bm` 的「单按钮 + 向左展开面板」交互，独立类名避免与底图委托冲突）：
->   面板竖排 3 个复选框：插值图层（interp）/ 研究区边界（bound）/ 站点（pts），状态 `KRIGO.show`。
->   `krigPaintGrid` 按开关分层：关 interp 时跳过整个网格计算（瞬时）、关 bound 不描金线（麦迪逊「普查街区」模式下 bound=1 时描 269 个街区轮廓）、
->   关 pts 不画白点；图例 `#ssKrigLegend` 随 interp 淡出（opacity .28）；点外部 / Esc 收起
-> - sfbay（湾区雨量，第 5 套切换数据）：`assets/analysis/krig_sfbay.json`（旧金山湾区 9 县 450 个雨量站年均降水量，英寸，
->   19–94，均值 41.1；由 PyGIS 插值教程 `sf_bay_rainfall` / `sf_bay_counties` 两个 WGS84 shapefile 经 ogr2ogr 导出，
->   县界 41 个环 Douglas-Peucker 抽稀 0.003° 后存为 `rings:[[sign,[[lon,lat],…]],…]`）。经纬度数据，以视野中心等距平面 km 计算；
->   变程默认 25 km、块金 0、球状模型、基台 500；`sfInRings(lon,lat,rings)` 射线法（even-odd，含洞）按 9 县轮廓裁剪插值面，
->   `sfRings` 存在时 `SHOW.bound` 描 9 县金色边界；`view.center [-122.33,37.85]` z8.3
-> - 克里金页控件栈同时补了底图切换 `.ss-bm[data-ssbm="ssKrigMap"]`（在图层按钮上方；`.ss-bm + .ss-ly .ss-ly-toggle` 底部圆角）
-> - 2026-12 更新：克里金页新增「渲染方式」切换 —— 保留默认的**叠加 canvas**（`KRIGO.eng='canvas'`），另加**真正的 OL 图层**模式
->   （`eng='ol'`；侧栏 `#ssKrigEng` 按钮组 + 控件栈快切 `#ssKrigEngStack`（小标签 C / OL，单选面板），双向同步）。
->   OL 模式下挂 4 个 OL 图层到 `ssKrigMap`：`interp`（`ol.layer.Image` + `ol.source.ImageStatic`，url 为本次栅格
->   canvas 的 dataURL，每算一次换新源；zIndex 8）、`bound`（Vector，GeoJSON 边界：iowa 州界 / ukno2 轮廓 / sfbay 9 县，z9）、
->   `blocks`（Vector，madison 普查街区，z9）、`pts`（Vector 圆点：经纬度源用 Point；meuse/jura 平面源 → 28992/2056 → 3857
->   的 Point，z10）。`krigDraw` 在 `eng==='ol'` 时改走 `krigDrawOL(def)`：清 canvas 叠加层 → `krigOlRasterFast(def)`
->   生成「视野栅格」（粗格 step 5px + 高梯度自适应细分 fr=2，映射/掩膜缓存 `_olMapCache`、预测缓存 `_olCache`，
->   键含源|a|model|c0|sill|clip|视野|尺寸|迭代号 `_olIt`）→ `krigEnsureOlLayers` 懒建 4 层 → 更新 source/visible。
->   视野小幅变化（<2000 单位）不重算，只 `setImageExtent` 到新视野；平移/缩放后 `moveend` 再重算。
->   图层显隐仍由右下「图层」面板的 `KRIGO.show` 控制（`setVisible`）。seams：`.ss-eng-tag`、`.ss-bm + .ss-ly .ss-ly-toggle`。
->   性能：sfbay OL 首算 ~1.2s（粗格 172×180 + 细分 ~1500 格）、meuse ~0.3s、madison~1.1s、iowa ~3.2s（站点密）。
+> 2026-12 更新：克里金页（ana-krig）**只保留旧金山湾区雨量**（其余 iowa / ukno2 / meuse / jura / madison 五套已删除，数据文件同时移除）。
+> - `assets/analysis/krig_sfbay.json`（旧金山湾区 9 县 450 个雨量站年均降水量，英寸，19–94，均值 41.1；
+>   由 PyGIS 插值教程 `sf_bay_rainfall` / `sf_bay_counties` 两个 WGS84 shapefile 经 ogr2ogr 导出，
+>   县界 41 个环 Douglas-Peucker 抽稀 0.003° 后存为 `rings:[[sign,[[lon,lat],…]],…]`）。
+> - 经纬度数据，以视野中心等距平面 km 计算；参数：变程默认 25 km（滑杆 5–80）、块金 0（0–500）、球状模型、基台 500；
+>   `sfInRings(lon,lat,rings)` 射线法（even-odd，含洞）按 9 县轮廓裁剪插值面，绑定时描 9 县金色边界；
+>   `view.center [-122.33,37.85]` z8.3。侧栏只有：渲染（Canvas / OL 图层）、模型、变程、块金、读数、说明；
+>   没有「数据源」切换行、没有「插值范围」行（madison 专属，已删）。
+> - **右下角「图层」按钮** `#ssKrigLy`（控件栈内；面板 3 个复选框：插值图层 interp / 研究区边界 bound / 站点 pts，状态 `KRIGO.show`），
+>   关 interp 时跳过网格计算、关 bound 不描金线、关 pts 不画白点；图例 `#ssKrigLegend` 随 interp 淡出（opacity .28）；点外部 / Esc 收起。
+> - 克里金页控件栈同时有底图切换 `.ss-bm[data-ssbm="ssKrigMap"]`（在图层按钮上方；`.ss-bm + .ss-ly .ss-ly-toggle` 底部圆角）。
+> - **渲染方式**切换（侧栏 `#ssKrigEng` + 控件栈快切 `#ssKrigEngStack`（三角+圆点图标，单选面板），双向同步；`KRIGO.eng`）：
+>   默认叠加 canvas（`krigDraw`→`krigPaintGrid`，5px 步长逐格预测→离屏着色→9 县裁剪→描边→白点）；
+>   可切**真正的 OL 图层**（`krigDrawOL`）：挂 3 个 OL 层到 `ssKrigMap` —— `interp`（`ol.layer.Image` + `ol.source.ImageStatic`，
+>   url 为本次栅格 canvas 的 dataURL，每次换新源；zIndex 8）、`bound`（Vector，9 县 GeoJSON 金线，z9）、`pts`（Vector 圆点，z10）。
+>   `krigOlRasterFast` 生成「视野栅格」（粗格 step 5px + 高梯度自适应细分 fr=2；映射/掩膜缓存 `_olMapCache`、
+>   预测缓存 `_olCache`，键含 源|a|model|c0|sill|视野|尺寸|迭代号 `_olIt`）；视野小幅变化（<2000 单位）只 `setImageExtent`，
+>   `moveend` 再重算。图层显隐仍走 `KRIGO.show`（`setVisible`）。性能：OL 首算 ~1.2s。
+>   图标语义：底图=叠层、图层=四宫格、渲染=三角+圆点（`is-ol` 时点亮 brass）。
 > - 调试导出 `window.__KRIG__ = { srcs, state, predict }`
 >
 > 2026-12 更新：LISA 页面换成真实数据 + **双数据源切换**（`#ssLisaSrc`：芝加哥 / 英国脱欧，`LISA_SRC` 表）：
