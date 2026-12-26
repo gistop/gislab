@@ -54,6 +54,7 @@ verify/                  本地验证产物（截图/脚本），已 .gitignore�
 | `assets/analysis/uk_brexit_lad.geojson` | **UK Electoral Commission** 2016 脱欧公投（380 个地方政府区）+ ONS LAD 边界 | LISA（英国） |
 | `assets/analysis/lafayette_network.json` | **US Census TIGER** 道路（拉斐特/西拉斐特）+ OpenStreetMap 杂货店 POI | 网络分析（真实路网） |
 | `assets/analysis/krig_sfbay.json` | **PyGIS** 教材 Interpolation 章（`sf_bay_rainfall` / `sf_bay_counties`，WGS84） | 克里金插值（旧金山湾区雨量） |
+| `assets/analysis/quickstart/*.geojson` | **SpatialTurn** 教学仓库（Foundations + CaseStudies，Tippecanoe County, IN） | 快速上手 · 拉斐特综合案例（普查区 / 商铺 / 公园 / 县界） |
 | `assets/classification/*.tif` | **USGS Landsat 9** SR 2026-09（巴塞罗那）+ Copernicus DEM（麦德林） | 影像分类 |
 | `assets/landsat/vendor/*` | OpenLayers (BSD-2)、MapLibre (BSD-3)、geotiff.js、proj4js、shp.js、turf.js | 前端引擎（许可证见各目录） |
 | 底图瓦片 | Esri World Imagery / World Dark Gray、© 天地图（走自建代理，可选） | 地图底图 |

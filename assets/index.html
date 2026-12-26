@@ -1912,6 +1912,53 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   font-family: var(--font-body); font-size: 10.5px; line-height: 1.65;
   color: var(--muted);
 }
+/* ============================================================
+   快速上手 · 拉斐特综合案例（qs-*）
+   ============================================================ */
+.qs-steps { display: flex; flex-direction: column; gap: 4px; }
+.qs-steps button {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  padding: 6px 8px; border-radius: 8px; cursor: pointer;
+  border: 1px solid transparent; background: transparent; color: var(--text-2);
+  font-family: var(--font-body); font-size: 11px;
+  transition: background .14s var(--ease), color .14s var(--ease), border-color .14s var(--ease);
+}
+.qs-steps button b {
+  flex: none; width: 18px; height: 18px; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 1px solid var(--op-line); font-size: 10px; font-weight: 600; color: var(--muted);
+}
+.qs-steps button:hover { background: rgb(255 255 255 / 4%); color: var(--text); }
+.qs-steps button[aria-pressed="true"] {
+  background: rgb(226 185 121 / 12%); border-color: rgb(226 185 121 / 38%); color: var(--text);
+}
+.qs-steps button[aria-pressed="true"] b { border-color: var(--brass); color: var(--brass); background: rgb(226 185 121 / 14%); }
+.qs-tip {
+  font-family: var(--font-body); font-size: 10.5px; line-height: 1.6; color: var(--muted);
+  padding: 6px 8px; border-radius: 8px; background: rgb(255 255 255 / 3%);
+  border-left: 2px solid rgb(226 185 121 / 45%);
+}
+.qs-sel {
+  flex: 1; min-width: 0; height: 26px; padding: 0 6px; border-radius: 7px;
+  border: 1px solid var(--op-line); background: rgb(10 13 17 / 70%); color: var(--text);
+  font-family: var(--font-body); font-size: 11px;
+}
+.qs-ramp { height: 8px; border-radius: 4px; border: 1px solid var(--op-line); margin: 2px 0 2px; }
+.qs-pop {
+  position: absolute; z-index: 12; left: 50%; top: 50%; width: 250px; max-width: 72%;
+  padding: 10px 12px; border-radius: 10px;
+  background: rgb(8 11 14 / 92%); border: 1px solid rgb(226 185 121 / 40%);
+  box-shadow: 0 10px 28px -12px rgb(0 0 0 / 70%);
+  font-family: var(--font-body); font-size: 11px; color: var(--text-2);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.qs-pop h4 { margin: 0 0 6px; font-size: 12px; color: var(--text); font-weight: 600; }
+.qs-pop dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin: 0; }
+.qs-pop dt { color: var(--muted); }
+.qs-pop dd { margin: 0; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.qs-pop .qs-pop-x { position: absolute; right: 5px; top: 3px; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 14px; line-height: 1; }
+.qs-pop .qs-pop-x:hover { color: var(--text); }
+
 /* LISA 左上角「展开/收拢」说明抽屉（参考透视投影 pp-drawer / 栅格化 vrg-drawer） */
 .ss-drawer {
   position: absolute; top: 14px; left: 14px; z-index: 6;
@@ -5989,6 +6036,90 @@ body.drawer-open { overflow: hidden; }
           </div>
         </div>
 
+        <!-- ============ 快速上手 · 拉斐特综合案例 ============ -->
+        <div class="view" data-demo="quickstart" data-sub="qs-flow">
+          <div class="map-stage ss-stage" id="qsStage">
+            <div class="ss-main">
+              <div class="ss-mapwrap">
+                <div class="ss-map" id="qsMap"></div>
+                <div class="ss-ctrl-stack" data-ctrl="qsMap">
+                  <div class="ss-bm" data-ssbm="qsMap" role="group" aria-label="底图切换">
+                    <button class="ss-bm-toggle" type="button" aria-expanded="false" aria-label="切换底图" title="切换底图"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+                    <div class="ss-bm-panel">
+                      <button data-bm="tdtImg" aria-pressed="false" title="天地图影像（含注记）">天地图影像</button>
+                      <button data-bm="tdtVec" aria-pressed="false" title="天地图矢量（含注记）">天地图矢量</button>
+                      <button data-bm="imagery" aria-pressed="true" title="Esri 卫星影像">Esri 影像</button>
+                      <button data-bm="dark" aria-pressed="false" title="Esri 暗灰底图">Esri 暗灰</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="ss-legendbar" id="qsLegend"></div>
+                <div class="qs-pop" id="qsPop" hidden></div>
+                <div class="ss-drawer" id="qsDrawer">
+                  <button class="ss-drawer-btn" id="qsDrawerBtn" type="button" aria-expanded="false" aria-controls="qsNote" aria-label="展开原理说明">
+                    <svg class="ss-drawer-ico ss-ico-in" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/><path d="M15.5 15.5 8.5 8.5"/><path d="M8.5 13.2V8.5h4.7"/></svg>
+                    <svg class="ss-drawer-ico ss-ico-out" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/><path d="M8.5 8.5 15.5 15.5"/><path d="M10.8 15.5h4.7v-4.7"/></svg>
+                  </button>
+                  <aside class="ss-note-panel" id="qsNote" role="note">
+                    <div class="ss-kde-principle">
+                      <p class="ss-kp-lead">GIS 工作流：一条完整的分析链</p>
+                      <p class="ss-kp-p"><b>数据</b>（几何 + 属性）→ <b>筛选</b>（按属性挑要素）→ <b>缓冲</b>（围绕要素按距离扩出范围）→ <b>叠加选择</b>（面与缓冲圈相交即入选）→ <b>统计</b>（求和、均值、中位数）。</p>
+                      <p class="ss-kp-p">每一步都改变「谁被看见」：筛选决定参与的对象，缓冲决定覆盖的范围，叠加决定纳入的空间，统计决定结论的读法。</p>
+                      <p class="ss-kp-hint">本页用印第安纳州 Tippecanoe County（拉斐特 / 普渡大学）真实公开数据：43 个普查区、64 家食品店、68 个公园。</p>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+              <aside class="ss-side" aria-label="快速上手参数">
+                <div class="ss-panel-title">数据 <small id="qsDataName">tippecanoe · Tippecanoe County</small></div>
+                <div class="qs-steps" id="qsSteps">
+                  <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>加载数据 · 查看属性</span></button>
+                  <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>按属性筛选商铺</span></button>
+                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>生成缓冲范围</span></button>
+                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>按位置选择普查区</span></button>
+                  <button type="button" data-step="5" aria-pressed="false"><b>5</b><span>统计汇总结果</span></button>
+                </div>
+                <div class="qs-tip" id="qsTip">第 1 步 · 加载与查看：单击地图上的普查区或商铺，弹窗里就是它的属性记录，就像表格的一行。</div>
+                <div class="ss-panel-title">图层</div>
+                <div class="ss-btns" id="qsLayers">
+                  <button data-ly="tracts" aria-pressed="true">普查区</button>
+                  <button data-ly="stores" aria-pressed="true">商铺</button>
+                  <button data-ly="parks" aria-pressed="true">公园</button>
+                  <button data-ly="county" aria-pressed="true">城市边界</button>
+                </div>
+                <div class="ss-panel-title">专题字段（普查区设色）</div>
+                <label class="ss-row">
+                  <span>设色指标</span>
+                  <select id="qsField" class="qs-sel">
+                    <option value="total_pop">总人口</option>
+                    <option value="median_income">收入中位数（美元）</option>
+                    <option value="households">户数</option>
+                    <option value="store_count">区内商铺数</option>
+                  </select>
+                </label>
+                <div class="ss-note">浅色 → 深色：数值由低到高</div>
+                <div class="qs-ramp" id="qsRamp"></div>
+                <div class="ss-panel-title">商铺筛选与缓冲</div>
+                <div class="ss-btns" id="qsTypes">
+                  <button data-type="all" aria-pressed="true">全部 64</button>
+                  <button data-type="Supermarket" aria-pressed="false">超市 17</button>
+                  <button data-type="Convenience" aria-pressed="false">便利店</button>
+                  <button data-type="Wholesale" aria-pressed="false">批发</button>
+                </div>
+                <label class="ss-row">
+                  <span>缓冲距离</span>
+                  <input type="range" id="qsDist" min="400" max="3200" step="200" value="1600">
+                  <output id="qsDistv">1600 m</output>
+                </label>
+                <div class="ss-panel-title">结果统计</div>
+                <div class="ss-stats" id="qsStats"></div>
+                <div class="ss-note" id="qsStatNote">未生成缓冲时，统计范围为全部 43 个普查区。</div>
+                <div class="ss-note">概念一句话：<b>缓冲</b>（Buffer）就是围绕一个要素，按给定距离向外扩出一圈范围；<b>叠加选择</b>则看哪些面落进了这个范围里。</div>
+              </aside>
+            </div>
+          </div>
+        </div>
+
         <!-- ============ 空间分析 · 方向分布（标准差椭圆） ============ -->
         <div class="view" data-demo="analysis" data-sub="ana-dir">
           <div class="map-stage ss-stage" id="ssDirStage">            <div class="ss-main">
@@ -6636,7 +6767,7 @@ body.drawer-open { overflow: hidden; }
       label: "快速上手",
       icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z"/></svg>',
       subs: [
-        { id: "qs-flow", label: "GIS 工作流概览" },
+        { id: "qs-flow", label: "GIS 工作流概览", live: true },
         { id: "qs-env",  label: "环境与数据准备" }
       ]
     },
@@ -7048,6 +7179,12 @@ body.drawer-open { overflow: hidden; }
   });
 
   showDemo(current.demo, current.sub);
+  /* 默认落在快速上手时：事件发得太早（监听器在后面才注册）→ DOMContentLoaded 后再触发一次 */
+  if (current.demo === 'quickstart') {
+    document.addEventListener('DOMContentLoaded', function () {
+      requestAnimationFrame(function () { window.dispatchEvent(new CustomEvent('gislab:view-quickstart')); });
+    });
+  }
 })();
 
 /* ============================================================
@@ -19232,6 +19369,320 @@ function krigSetEng(eng) {
 window.__KRIG__ = { srcs: KRIG_SRCS, state: KRIGO, predict: krigPredict };
 
 /* ============================================================
+   快速上手 · 拉斐特综合案例（Tippecanoe County, IN）
+   真实数据：assets/analysis/quickstart/{tracts,stores,parks,county,study}.geojson
+   教学链：加载数据 → 按属性筛选商铺 → 生成缓冲 → 按位置选择普查区 → 统计汇总
+   ============================================================ */
+var QSO = {
+  inited: false, map: null, step: 1, field: 'total_pop', type: 'all', dist: 1600,
+  show: { tracts: true, stores: true, parks: true, county: true },
+  data: null, layers: {}, selIds: {}, popup: null
+};
+var QS_FIELD = {
+  total_pop: { label: '总人口', fmt: function (v) { return v == null ? '—' : Number(v).toLocaleString('en-US'); } },
+  median_income: { label: '收入中位数', fmt: function (v) { return v == null ? '—' : '$' + Number(v).toLocaleString('en-US'); } },
+  households: { label: '户数', fmt: function (v) { return v == null ? '—' : Number(v).toLocaleString('en-US'); } },
+  store_count: { label: '区内商铺数', fmt: function (v) { return v == null ? '—' : String(v); } }
+};
+var QS_TIP = [
+  '加载与查看：单击地图上的普查区或商铺，弹窗里就是它的属性记录，就像表格的一行。',
+  '按属性筛选商铺：只留下选定业态的商铺点（如 Supermarket 17 家）。',
+  '生成缓冲范围：围绕当前筛选出的商铺画固定距离的圆并合并。',
+  '按位置选择普查区：与缓冲圈相交的普查区整块入选（金色描边）。',
+  '统计汇总结果：对入选普查区求和、均值、中位数看整体。'
+];
+/* 4 级离散色带（分级统计图，分级数少 → 读得出「哪档」） */
+var QS_CLASSES = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
+function qsRampColor(t) {
+  t = Math.max(0, Math.min(0.9999, t));
+  var i = Math.min(QS_CLASSES.length - 1, Math.floor(t * QS_CLASSES.length));
+  return QS_CLASSES[i];
+}
+/* 缓冲圈（3857 米）：28 边形近似圆 */
+function qsBufferPoly(c, r) {
+  var ring = [];
+  for (var k = 0; k <= 28; k++) {
+    var a = Math.PI * 2 * k / 28;
+    ring.push([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r]);
+  }
+  return new ol.geom.Polygon([ring]);
+}
+/* 面与缓冲圈相交：顶点在圈内 / 圆心在面内 / 圈顶点在面内 / bbox 内网格采样 */
+function qsIntersects(g, buf) {
+  var e = g.getExtent(), be = buf.getExtent();
+  if (e[0] > be[2] || e[2] < be[0] || e[1] > be[3] || e[3] < be[1]) return false;
+  try { if (buf.intersectsCoordinate(ol.extent.getCenter(e))) return true; } catch (err) {}
+  try { if (g.intersectsCoordinate(ol.extent.getCenter(be))) return true; } catch (err2) {}
+  var flat = [];
+  (function walk(x) { if (typeof x[0] === 'number') flat.push(x); else x.forEach(walk); })(g.getCoordinates());
+  var step = Math.max(1, Math.floor(flat.length / 60));
+  for (var i = 0; i < flat.length; i += step) if (buf.intersectsCoordinate(flat[i])) return true;
+  var br = buf.getCoordinates()[0];
+  for (var j = 0; j < br.length; j += 3) if (g.intersectsCoordinate(br[j])) return true;
+  /* 网格采样 */
+  var x0 = Math.max(e[0], be[0]), x1 = Math.min(e[2], be[2]), y0 = Math.max(e[1], be[1]), y1 = Math.min(e[3], be[3]);
+  for (var a = 0; a <= 6; a++) for (var b = 0; b <= 6; b++) {
+    var pt = [x0 + (x1 - x0) * a / 6, y0 + (y1 - y0) * b / 6];
+    if (buf.intersectsCoordinate(pt) && g.intersectsCoordinate(pt)) return true;
+  }
+  return false;
+}
+function qsLoad() {
+  var base = 'assets/analysis/quickstart/';
+  return Promise.all(['tracts', 'stores', 'parks', 'county'].map(function (k) {
+    return fetch(base + k + '.geojson').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  })).then(function (arr) {
+    /* 去掉 median_income 的 Census 哨兵码（-666666666 → null） */
+    arr[0].features.forEach(function (f) {
+      if (f.properties.median_income != null && f.properties.median_income < 0) f.properties.median_income = null;
+    });
+    QSO.data = { tracts: arr[0], stores: arr[1], parks: arr[2], county: arr[3] };
+    return QSO.data;
+  });
+}
+function qsInit() {
+  if (QSO.inited) return;
+  if (!$id('qsStage')) return;
+  QSO.inited = true;
+  QSO.map = mkMap('qsMap');
+  QSO.map.getView().setCenter(ol.proj.fromLonLat([-86.885, 40.42]));
+  QSO.map.getView().setZoom(11.4);
+
+  var rr = document.querySelector('.qs-ramp');
+  if (rr) rr.style.background = 'linear-gradient(90deg,' + QS_CLASSES.join(',') + ')';
+
+  document.querySelectorAll('#qsSteps button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      QSO.step = +b.getAttribute('data-step');
+      document.querySelectorAll('#qsSteps button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      var tip = document.getElementById('qsTip');
+      if (tip) tip.textContent = '第 ' + QSO.step + ' 步 · ' + QS_TIP[QSO.step - 1];
+      qsDraw();
+    });
+  });
+  document.querySelectorAll('#qsLayers button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-ly');
+      QSO.show[k] = !QSO.show[k];
+      b.setAttribute('aria-pressed', String(QSO.show[k]));
+      qsDraw();
+    });
+  });
+  var sel = document.getElementById('qsField');
+  if (sel) sel.addEventListener('change', function () { QSO.field = sel.value; qsDraw(); });
+  document.querySelectorAll('#qsTypes button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      QSO.type = b.getAttribute('data-type');
+      document.querySelectorAll('#qsTypes button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      qsDraw();
+    });
+  });
+  var dist = document.getElementById('qsDist');
+  if (dist) dist.addEventListener('input', function () {
+    QSO.dist = +dist.value;
+    var dv = document.getElementById('qsDistv');
+    if (dv) dv.textContent = dist.value + ' m';
+    qsDraw();
+  });
+  var dr = document.getElementById('qsDrawer'), drB = document.getElementById('qsDrawerBtn');
+  if (dr && drB) drB.addEventListener('click', function () {
+    var open = !dr.classList.contains('is-open');
+    dr.classList.toggle('is-open', open);
+    drB.setAttribute('aria-expanded', String(open));
+    drB.setAttribute('aria-label', open ? '收起原理说明' : '展开原理说明');
+  });
+  QSO.map.on('singleclick', function (ev) { qsHit(ev); });
+
+  qsLoad().then(function () { qsDraw(); }).catch(function (e) {
+    var tip = document.getElementById('qsTip');
+    if (tip) tip.textContent = '数据加载失败：' + e.message;
+  });
+}
+function qsHit(ev) {
+  var hit = null, kind = null;
+  /* 1) 先判商铺（点要素小、优先）——6 px 容差 */
+  if (QSO.layers.stores && QSO.show.stores) {
+    var res = QSO.map.getFeaturesAtPixel(ev.pixel, { hitTolerance: 6, layerFilter: function (l) { return l === QSO.layers.stores; } });
+    if (res && res.length) { hit = res[0]; kind = 'stores'; }
+  }
+  /* 2) 再判普查区 */
+  if (!hit && QSO.layers.tracts && QSO.show.tracts) {
+    var tf = QSO.layers.tracts.getSource().getFeaturesAtCoordinate(ev.coordinate);
+    if (tf && tf.length) {
+      /* 需要经投影来判断点是否落在面内（getFeaturesAtCoordinate 用的是面几何的 intersectsCoordinate） */
+      hit = tf[0]; kind = 'tracts';
+    }
+  }
+  qsPopup(hit, kind, ev.pixel);
+}
+function qsPopup(feat, kind, pixel) {
+  var el = document.getElementById('qsPop');
+  if (!el) return;
+  if (!feat) { el.hidden = true; return; }
+  var p = feat.getProperties();
+  var rows;
+  if (kind === 'tracts') {
+    rows = [['名称', p.name], ['GEOID', p.GEOID], ['总人口', p.total_pop], ['户数', p.households],
+      ['收入中位数', p.median_income == null ? '—' : '$' + Number(p.median_income).toLocaleString('en-US')],
+      ['区内商铺', p.store_count + '（超市 ' + p.supermarket_count + '）']];
+  } else {
+    rows = [['名称', p.store_name], ['业态', p.store_type], ['地址', p.address || '—'], ['城市', p.city || '—']];
+  }
+  /* 弹窗放在该要素附近的空白处（点在图元下方、贴着要素走，不遮住要素本身） */
+  el.innerHTML = '<button class="qs-pop-x" type="button" aria-label="关闭">×</button><h4>' + (kind === 'tracts' ? '普查区属性' : '商铺属性') + '</h4><dl>' +
+    rows.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + (r[1] == null ? '—' : r[1]) + '</dd>'; }).join('') + '</dl>';
+  el.hidden = false;
+  var wrap = document.querySelector('#qsStage .ss-mapwrap');
+  if (wrap && pixel) {
+    var r = wrap.getBoundingClientRect();
+    el.style.left = Math.round(Math.min(r.width - 270, Math.max(8, pixel[0] + 14))) + 'px';
+    el.style.top = Math.round(Math.min(r.height - 150, Math.max(8, pixel[1] - 10))) + 'px';
+  }
+  el.querySelector('.qs-pop-x').addEventListener('click', function () { el.hidden = true; });
+}
+function qsShow() {
+  if (QSO.map) { QSO.map.updateSize(); qsDraw(); }
+}
+function qsDraw() {
+  var map = QSO.map;
+  if (!map || !QSO.data) return;
+  var d = QSO.data, show = QSO.show;
+  /* ---- 图层懒建 ---- */
+  if (!QSO.layers.tracts) {
+    var fmt = new ol.format.GeoJSON();
+    QSO.layers.tracts = new ol.layer.Vector({ source: new ol.source.Vector({ features: fmt.readFeatures(d.tracts, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) }), zIndex: 5 });
+    QSO.layers.parks = new ol.layer.Vector({ source: new ol.source.Vector({ features: fmt.readFeatures(d.parks, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) }),
+      style: new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(88,160,90,0.22)' }), stroke: new ol.style.Stroke({ color: 'rgba(120,200,130,0.9)', width: 1.2 }) }), zIndex: 4 });
+    QSO.layers.county = new ol.layer.Vector({ source: new ol.source.Vector({ features: fmt.readFeatures(d.county, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) }),
+      style: new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }), stroke: new ol.style.Stroke({ color: 'rgba(226,185,121,0.9)', width: 2.2, lineDash: [8, 5] }) }), zIndex: 7 });
+    QSO.layers.stores = new ol.layer.Vector({ source: new ol.source.Vector({ features: fmt.readFeatures(d.stores, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) }),
+      style: new ol.style.Style({ image: new ol.style.Circle({ radius: 4.4, fill: new ol.style.Fill({ color: '#ffd166' }), stroke: new ol.style.Stroke({ color: 'rgba(10,12,16,0.9)', width: 1.4 }) }) }), zIndex: 9 });
+    QSO.layers.buffer = new ol.layer.Vector({ source: new ol.source.Vector(), style: [new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(226,185,121,0.13)' }), stroke: new ol.style.Stroke({ color: 'rgba(226,185,121,0.85)', width: 1.4 }) }), new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(226,185,121,0.10)' }), stroke: new ol.style.Stroke({ color: 'rgba(226,185,121,0.85)', width: 1.4 }) })], zIndex: 6 });
+    QSO.layers.buffer.setVisible(false);
+    map.addLayer(QSO.layers.parks); map.addLayer(QSO.layers.county); map.addLayer(QSO.layers.tracts); map.addLayer(QSO.layers.buffer); map.addLayer(QSO.layers.stores);
+  }
+  /* ---- 可见性 ---- */
+  QSO.layers.tracts.setVisible(!!show.tracts);
+  QSO.layers.stores.setVisible(!!show.stores);
+  QSO.layers.parks.setVisible(!!show.parks);
+  QSO.layers.county.setVisible(!!show.county);
+
+  /* ---- 普查区设色 ---- */
+  var field = QSO.field;
+  var tf = QSO.layers.tracts.getSource().getFeatures();
+  var vals = tf.map(function (f) { return f.get(field); }).filter(function (v) { return v != null && v > 0; });
+  var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+  var span = Math.max(1e-9, vmax - vmin);
+
+  /* ---- 筛选商铺 + 缓冲 + 空间选择 ---- */
+  var type = QSO.type;
+  var stores = QSO.layers.stores.getSource().getFeatures();
+  var active = stores.filter(function (f) { return type === 'all' || f.get('store_type') === type; });
+  /* 隐藏未选中业态的商铺 */
+  stores.forEach(function (f) {
+    if (type !== 'all' && f.get('store_type') !== type) f.setStyle(new ol.style.Style({ image: new ol.style.Circle({ radius: 0, fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }) }) }));
+    else f.setStyle(undefined);
+  });
+  var bufFeatures = [], selIds = {};
+  var bufferOn = QSO.step >= 3;
+  if (bufferOn) {
+    /* 合并所有激活商铺的缓冲圈：用 ol.geom 多边形并集（turf 可用）→ 简化为逐圈绘制 + union */
+    var polys = active.map(function (f) {
+      var c = f.getGeometry().getCoordinates();
+      return qsBufferPoly(c, QSO.dist).getCoordinates()[0].map(function (pt) { return pt.slice(); });
+    });
+    /* 合并相邻/重叠的缓冲圈（turf.union 逐个并）→ 得到一个带洞的大多边形；失败则退回逐个圆 */
+    var merged = null;
+    if (window.turf && turf.union && polys.length) {
+      try {
+        var acc = { type: 'Polygon', coordinates: [polys[0]] };
+        for (var bi = 1; bi < polys.length; bi++) {
+          var u = turf.union(acc, { type: 'Polygon', coordinates: [polys[bi]] });
+          if (!u) break;
+          acc = u;
+        }
+        if (acc) merged = acc;
+      } catch (e) { merged = null; }
+    }
+    if (merged) {
+      /* turf 结果（GeoJSON 多边形/多多边形）→ OL */
+      /* turf.union 多边形版本直接返回带 coordinates 的几何；若返回 Feature 则取 geometry */
+      var mg = (merged && merged.geometry) ? merged.geometry : merged;
+      bufFeatures.push(new ol.Feature({ geometry: new ol.format.GeoJSON().readGeometry(mg, { dataProjection: 'EPSG:3857', featureProjection: 'EPSG:3857' }) }));
+    } else {
+      polys.forEach(function (ring) { bufFeatures.push(new ol.Feature({ geometry: new ol.geom.Polygon([ring]) })); });
+    }
+  }
+  QSO.layers.buffer.getSource().clear();
+  bufFeatures.forEach(function (f) { QSO.layers.buffer.getSource().addFeature(f); });
+  QSO.layers.buffer.setVisible(bufferOn);
+  if (bufferOn) {
+    var bfeats = QSO.layers.buffer.getSource().getFeatures();
+    tf.forEach(function (f) {
+      var g = f.getGeometry(); if (!g) return;
+      var hit = false;
+      for (var i = 0; i < bfeats.length && !hit; i++) if (qsIntersects(g, bfeats[i].getGeometry())) hit = true;
+      if (hit) selIds[f.get('GEOID')] = true;
+    });
+  } else if (QSO.step >= 2) {
+    /* 第 2 步：只显示筛选，不选中 */
+  }
+  QSO.selIds = selIds;
+
+  /* ---- 样式：先按值设色，选中普查区加金色粗边 ---- */
+  tf.forEach(function (f) {
+    var v = f.get(field);
+    var t = (v == null || v <= 0) ? 0 : (v - vmin) / span;
+    var col = qsRampColor(t);
+    var isSel = !!selIds[f.get('GEOID')];
+    var dim = bufferOn && !isSel;   /* 有缓冲时：没入选的普查区淡出，入选的 + 金色描边跳出来 */
+    var m = col.match(/rgb\((\d+),(\d+),(\d+)\)/);
+    /* 注意：配色是 #hex，先转成 rgba 才能带透明度（否则 rgba(...,0.18) 写不成 → 正常色） */
+    var hx = col.charAt(0) === '#' ? [parseInt(col.slice(1, 3), 16), parseInt(col.slice(3, 5), 16), parseInt(col.slice(5, 7), 16)] : (m ? [+m[1], +m[2], +m[3]] : [120, 120, 120]);
+    var fill = new ol.style.Fill({ color: 'rgba(' + hx[0] + ',' + hx[1] + ',' + hx[2] + ',' + (dim ? 0.18 : 0.92) + ')' });
+    var strokeW = isSel ? 2.6 : 0.9;
+    var strokeC = isSel ? 'rgba(226,185,121,0.98)' : (dim ? 'rgba(224,232,240,0.25)' : 'rgba(224,232,240,0.6)');
+    f.setStyle(new ol.style.Style({ fill: fill, stroke: new ol.style.Stroke({ color: strokeC, width: strokeW }), zIndex: isSel ? 8 : 0 }));
+  });
+
+  /* ---- 统计 ---- */
+  var selected = tf.filter(function (f) { return selIds[f.get('GEOID')]; });
+  var pool = bufferOn ? selected : tf;
+  var sum = function (k) { return pool.reduce(function (a, f) { var v = f.get(k); return a + (v == null || v < 0 ? 0 : v); }, 0); };
+  var med = function (k) {
+    var arr = pool.map(function (f) { return f.get(k); }).filter(function (v) { return v != null && v >= 0; }).sort(function (a, b) { return a - b; });
+    if (!arr.length) return null;
+    var m = Math.floor(arr.length / 2);
+    return arr.length % 2 ? arr[m] : (arr[m - 1] + arr[m]) / 2;
+  };
+  var pop = sum('total_pop'), hh = sum('households'), sc = sum('store_count'), sup = sum('supermarket_count');
+  var inc = med('median_income');
+  var st = document.getElementById('qsStats');
+  if (st) {
+    st.innerHTML =
+      '<div class="ss-stat"><span>入选普查区</span><b>' + (bufferOn ? selected.length + ' / ' + tf.length : tf.length) + '</b></div>' +
+      '<div class="ss-stat"><span>覆盖人口</span><b>' + pop.toLocaleString('en-US') + '</b></div>' +
+      '<div class="ss-stat"><span>总户数</span><b>' + hh.toLocaleString('en-US') + '</b></div>' +
+      '<div class="ss-stat"><span>收入中位数</span><b>' + (inc == null ? '—' : '$' + Math.round(inc).toLocaleString('en-US')) + '</b></div>' +
+      '<div class="ss-stat"><span>商铺 / 超市</span><b>' + sc + ' / ' + sup + '</b></div>';
+  }
+  var sn = document.getElementById('qsStatNote');
+  if (sn) sn.textContent = bufferOn ? ('统计范围：缓冲圈内的 ' + selected.length + ' 个普查区；占全部 ' + tf.length + ' 个的 ' + Math.round(selected.length / tf.length * 100) + '%。') : '未生成缓冲时，统计范围为全部 ' + tf.length + ' 个普查区。';
+
+  /* ---- 图例 ---- */
+  var lg = document.getElementById('qsLegend');
+  if (lg) {
+    var fld = QS_FIELD[field] || QS_FIELD.total_pop;
+    lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + QS_CLASSES.join(',') + ')"></span><span>高 ' + fld.label + '</span>' +
+      '<span class="ss-lg-sep"></span><span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>商铺</span>' +
+      '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(120,200,130,0.9)"></span>公园</span>' +
+      (bufferOn ? '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(226,185,121,0.55)"></span>缓冲圈</span>' : '');
+  }
+}
+window.__QS__ = { state: QSO, draw: qsDraw };
+
+
+/* ============================================================
    ⑧ 影像分类（Classification）—— ①高程分级（麦德林 DEM） ②地物分类（巴塞罗那 Landsat SR）
    数据：assets/classification/{medellin_dem,bcn_RGB,bcn_NDVI,bcn_MNDWI,bcn_NDBI}.tif
    全部 EPSG:4326、geotiff.js 读取 → canvas 着色 → ol ImageStatic（4326 bbox 直接用）
@@ -21674,6 +22125,12 @@ window.addEventListener('gislab:view-analysis', function () {
   requestAnimationFrame(function () {
     var v = document.querySelector('.view.is-active[data-demo="analysis"]');
     if (v) ssInitSub(v.getAttribute('data-sub'));
+  });
+});
+window.addEventListener('gislab:view-quickstart', function () {
+  requestAnimationFrame(function () {
+    var v = document.querySelector('.view.is-active[data-demo="quickstart"]');
+    if (v) { qsInit(); qsShow(); }
   });
 });
 document.addEventListener('DOMContentLoaded', function () {

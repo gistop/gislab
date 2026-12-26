@@ -61,7 +61,7 @@ start "" "<技能目录>/assets/index.html"        # Windows
 
 | 序号 | 章节 | 子项 | 状态 |
 |---|---|---|---|
-| 01 | 快速上手 | GIS 工作流概览 / 环境与数据准备 | 占位 |
+| 01 | 快速上手 | **GIS 工作流概览** / 环境与数据准备 | **已上线** / 占位 |
 | 02 | **地理坐标与投影坐标** | **透视投影** | **已上线演示** |
 | 03 | 数据获取与生成 | **Landsat 影像检索**（WRS-2）/ 数据源与下载 | **已上线** / 占位 |
 | 04 | 数据编辑 | **矢量编辑** / **几何校正** / 拓扑与检查 | **已上线 ×2** / 占位 |
@@ -76,6 +76,25 @@ start "" "<技能目录>/assets/index.html"        # Windows
 
 **注意**：`nav-link` 用 flex 布局，`is-pending` 子项自带右侧小圆点；
 侧栏滚动在 `.sidebar-inner`（`overflow-y:auto`），不是 `#nav`。
+
+## 快速上手（quickstart）：拉斐特综合案例（已上线）
+
+**子项 `qs-flow`**（`META.quickstart.subs[0].live = true`）→ 视图 `data-demo="quickstart" data-sub="qs-flow"`，
+布局/样式复用核密度页（`.ss-stage / .ss-side / .ss-ctrl-stack / .ss-drawer / .ss-legendbar`），地图用 OpenLayers（`mkMap('qsMap')`）。
+
+- **数据** `assets/analysis/quickstart/`（WGS84，来自 SpatialTurn 教学仓库：Foundations + CaseStudies）：
+  `tracts.geojson`（43 个普查区，ACS 2024 人口/收入/户数；另挂 `store_count / supermarket_count` 由点面叠加算出）、
+  `stores.geojson`（64 家食品店：Supermarket 17 / Convenience 45 / Wholesale 2）、`parks.geojson`（68 个公园）、
+  `county.geojson`（Tippecanoe County 县界）、`study.geojson`（Lafayette / West Lafayette 城市边界）。
+  注：median_income 的 Census 哨兵码（-666666666）在 `qsLoad()` 里置 null。
+- **交互**：步骤条 `#qsSteps`（1 加载查看 → 2 按属性筛选 → 3 生成缓冲 → 4 按位置选择 → 5 统计）；图层开关 `#qsLayers`；
+  设色字段 `#qsField`（total_pop / median_income / households / store_count，5 级离散色带 `QS_CLASSES`）；
+  业态筛选 `#qsTypes`；缓冲距离 `#qsDist`（400–3200 m，默认 1600 ≈ 1 英里）；读数 `#qsStats`。点击普查区/商铺 → `#qsPop` 属性弹窗
+  （商铺优先，hitTolerance 6）。
+- **空间逻辑**：缓冲圈 = 28 边形（3857 米）→ `turf.union` 逐个并成 MultiPolygon；普查区与缓冲相交判断 `qsIntersects`
+  （bbox 预筛 + 顶点/中心/圈顶点 + 7×7 网格采样）；选中区金色 2.6px 描边 + 其余区透明度 0.18 淡出。
+- **验证**：全部 43 区 / 189,071 人 / 64 商铺 17 超市；筛选超市 17 家 + 1600 m → 34/43 区（79%）；3200 m → 40/43（93%）；
+  点 Census Tract 102.06 弹出属性；`__QS__` 调试导出。全站回归 OK。
 
 ## 空间分析：10 个空间统计教学演示
 
