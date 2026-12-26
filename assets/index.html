@@ -19641,31 +19641,38 @@ function qsDraw() {
   QSO.selIds = selIds;
 
   /* ---- 镂空：只描轮廓，不填色（底图 / 公园 / 缓冲透出来） ---- */
+  /* 注意：tracts 与 outline 共享同一个 source；若要保证绝对不出现填色，镂空时直接把
+     tracts 的样式换成「透明填充 + 细轮廓」（而不是只 setVisible(false)，避免任何残留样式/缓存被绘制） */
   if (show.tracts) {
-    QSO.layers.tracts.setVisible(!QSO.hollow);
-    QSO.layers.outline.setVisible(!!QSO.hollow);
+    if (QSO.hollow) {
+      /* 关键：样式必须同时设在「图层」和每个「要素」上 —— OL 里要素级 style 优先于图层级 style，
+         之前每帧都给要素 setStyle 填色样式，图层级样式函数根本轮不到（才会看到还是填色）。 */
+      var hollowStyle = function (f) {
+        var isSel = selIds && selIds[f.get('GEOID')];
+        return new ol.style.Style({
+          fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
+          stroke: new ol.style.Stroke({ color: isSel ? 'rgba(226,185,121,0.98)' : 'rgba(224,232,240,0.7)', width: isSel ? 2.6 : 1.1 }),
+          zIndex: isSel ? 8 : 0
+        });
+      };
+      QSO.layers.tracts.setStyle(hollowStyle);
+      tf.forEach(function (f) { f.setStyle(hollowStyle); });
+      QSO.layers.tracts.setVisible(true);
+      QSO.layers.outline.setVisible(false);
+    } else {
+      QSO.layers.outline.setVisible(false);
+      QSO.layers.tracts.setStyle(null);
+      tf.forEach(function (f) { f.setStyle(undefined); });
+      QSO.layers.tracts.setVisible(true);
+    }
   } else {
     QSO.layers.tracts.setVisible(false);
     QSO.layers.outline.setVisible(false);
   }
-  if (QSO.hollow) {
-    /* 选中区在轮廓层上金边：单独样式（按 GEOID 判断） */
-    var selSet = selIds;
-    QSO.layers.outline.setStyle(function (f) {
-      var isSel = selSet && selSet[f.get('GEOID')];
-      return new ol.style.Style({
-        fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
-        stroke: new ol.style.Stroke({ color: isSel ? 'rgba(226,185,121,0.98)' : (bufferOn ? 'rgba(224,232,240,0.28)' : 'rgba(224,232,240,0.7)'),
-          width: isSel ? 2.6 : (bufferOn ? 0.8 : 1.1), lineDash: isSel ? undefined : [4, 3] }),
-        zIndex: isSel ? 8 : 0
-      });
-    });
-    /* 注意：outline 与 tracts 共享同一个 source → tracts.setVisible(false) 不会影响 outline */
-    QSO.layers.outline.changed();
-  }
 
   /* ---- 样式：先按值设色，选中普查区加金色粗边 ---- */
-  tf.forEach(function (f) {
+  /* 镂空时不能再按要素 setStyle（要素样式会盖过图层样式函数，填色就又出来了）→ 跳过，交给上面的图层样式函数 */
+  if (!QSO.hollow) tf.forEach(function (f) {
     var v = f.get(field);
     var t = (v == null || v <= 0) ? 0 : (v - vmin) / span;
     var col = qsRampColor(t);
