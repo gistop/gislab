@@ -6288,7 +6288,7 @@ body.drawer-open { overflow: hidden; }
                   <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
                   <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
                 </div></div>
-                <div class="qs-tip" id="stTip">蓝色是小学、紫色是初中、红色是高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。</div>
+                <div class="qs-tip" id="stTip">盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。</div>
 
                 <div class="st-block" id="stBlock2">
                   <div class="ss-panel-title">三个因子（各自分级 · 悬停看小图）</div>
@@ -6343,11 +6343,13 @@ body.drawer-open { overflow: hidden; }
                   <div class="ss-note">得分由三个因子加权归一得到；人口为 0 的山地 / 空地不参与排名。点击条目定位到对应小区。</div>
                 </div>
 
+                <div id="stLayersWrap">
                 <div class="ss-panel-title">图层</div>
                 <div class="ss-btns" id="stLayers">
                   <button data-ly="tracts2" aria-pressed="true">人口小区 212</button>
-                  <button data-ly="schools" aria-pressed="true">现有学校 247</button>
-                  <button data-ly="svc" aria-pressed="true">学校服务圈</button>
+                  <button data-ly="schools" aria-pressed="false">现有学校 247</button>
+                  <button data-ly="svc" aria-pressed="false">学校服务圈</button>
+                </div>
                 </div>
                 <div class="ss-note">数据：盐湖县 2020 普查小区 212 个（含 5–14 岁人口、道路密度、最近学校距离）与公立 K–12 学校 247 所（Salt Lake County 开放数据 / AGOL）。</div>
               </aside>
@@ -20277,7 +20279,7 @@ var ST_GREEN = ST_SCORE;
 var ST_BLUE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
 var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5', K12: '#fbbf24' };
 var ST_TIP = [
-  '蓝色是小学、紫色是初中、红色是高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。',
+  '盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。',
   '三个因子分别给每个小区打分：需求（学龄密度）、竞争（现有学校服务圈）、可达性（道路密度）。地上小图可点看单个因子，侧栏调服务半径。',
   '把三个因子各自 min–max 归一，按权重加权得到 0–100 综合得分。拖滑杆看地图与右侧排行怎么变；点排行条目定位。'
 ];
@@ -20378,7 +20380,7 @@ function stoInit() {
     });
   });
 
-  stoLoad().then(function () { stoBuildLayers(); stoDraw(); stSubtitle(ST_TIP[STO.step - 1]); }).catch(function (e) {
+  stoLoad().then(function () { stoBuildLayers(); stoSetStep(STO.step); }).catch(function (e) {
     var tip = document.getElementById('stTip');
     if (tip) tip.textContent = '数据加载失败：' + e.message;
   });
@@ -20440,8 +20442,9 @@ function stoSetStep(n) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== n);
   });
   var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (n !== 2);
+  var lyWrap = document.getElementById('stLayersWrap'); if (lyWrap) lyWrap.hidden = (n === 1);
   /* 步骤联动图层：1 全看；2 三个因子（学校+服务圈+小区）；3 综合得分（学校+小区）；4 排行（同 3） */
-  if (n === 1) { STO.show.schools = true; STO.show.svc = true; STO.show.tracts2 = true; }
+  if (n === 1) { STO.show.schools = false; STO.show.svc = false; STO.show.tracts2 = true; }
   if (n === 2) { STO.show.schools = true; STO.show.svc = true; STO.show.tracts2 = true; }
   if (n >= 3) { STO.show.schools = true; STO.show.svc = false; STO.show.tracts2 = true; }
   ST_FOCUS = null;
@@ -20521,17 +20524,18 @@ function stoDraw() {
   if (!map || !STO.data || !STO.layers.tracts2) return;
   var step = STO.step;
   var tf = STO.layers.tracts2.getSource().getFeatures();
-  var scorMode = (step === 1 || step === 3);
+  var introMode = (step === 1);          /* 看清问题：只给小区轮廓，不给学校/服务圈/分数 */
+  var scorMode = (step === 3);
   var key = (step === 2) ? (ST_FOCUS === 'need' ? 'pop514_dens' : (ST_FOCUS === 'acc' ? 'road_density' : null)) : null;
   var compMode = (step === 2 && ST_FOCUS === 'comp');
   stoCompute();
   drawSTminis();
 
-  /* 服务圈几何 */
+  /* 服务圈几何（看清问题步不画） */
   var svcSrc = STO.layers.svc.getSource(); svcSrc.clear();
   var schools = STO.layers.schools.getSource().getFeatures();
   var R = STO.svc;
-  if (STO.show.svc) {
+  if (STO.show.svc && !introMode) {
     schools.forEach(function (sf) {
       var c = sf.getGeometry().getCoordinates();
       var ring = [];
@@ -20566,7 +20570,18 @@ function stoDraw() {
         stroke: new ol.style.Stroke({ color: 'rgba(7,13,20,0.8)', width: 0.7 }) }));
       return;
     }
-    if (scorMode) {
+    if (introMode) {
+      f.setStyle(new ol.style.Style({
+        fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.55)' : 'rgba(0,0,0,0)' }),
+        stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(210,222,236,0.55)', width: sel ? 2.2 : 1.0 }),
+        zIndex: sel ? 30 : 0
+      }));
+      return;
+    }
+    if (introMode) {
+      lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px solid rgba(210,222,236,0.7)"></span>人口小区</span>' +
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>选中的小区</span>';
+    } else if (scorMode) {
       var t = (f.get('_score') || 0) / 100;
       var fillNow = (step === 3) ? STO.fillStep : STO.hollow;
       if (fillNow) {
@@ -20643,7 +20658,10 @@ function stoDraw() {
   /* 图例 */
   var lg = document.getElementById('stLegend');
   if (lg) {
-    if (scorMode) {
+    if (introMode) {
+      lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px solid rgba(210,222,236,0.7)"></span>人口小区</span>' +
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>选中的小区</span>';
+    } else if (scorMode) {
       var filled = (step === 3) ? STO.fillStep : STO.hollow;
       lg.innerHTML = '<span>' + (filled ? '低' : '描边：低') + '</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>高 适宜性得分（暖=高）</span>' +
         '<span class="ss-lg-sep"></span><span class="ss-lg-item"><span class="ss-lg-dot" style="background:#78e1ff"></span>小学</span>' +
