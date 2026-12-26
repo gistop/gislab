@@ -1990,15 +1990,17 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 }
 
 /* ---- 学校选址：底部步骤条（宽屏：贴地图底部横向 6 步；窄屏放回侧栏纵向） ---- */
+#stStage { position: relative; }
+/* 相对「地图区域（.ss-mapwrap）」水平居中：stage 中心 - 侧栏一半（300px/2） */
 .st-stepsbar {
-  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
-  z-index: 9; max-width: calc(100% - 130px);
+  position: absolute; left: calc(50% - 150px); bottom: 14px; transform: translateX(-50%);
+  z-index: 9; max-width: calc(100% - 440px);
   pointer-events: auto;
 }
 /* 数字=圆标、文字更短（横向 6 步单行排得下）；完整名称放 title */
 /* 电影字幕式说明：贴在步骤条上方，逐字显示；宽屏只在底部条显示，窄屏放回侧栏（#stTip） */
 .st-sub {
-  margin: 0 auto 7px; max-width: 640px; width: max-content;
+  margin: 0 auto 7px; width: 470px; max-width: 100%;
   padding: 7px 16px; border-radius: 10px;
   background: rgb(6 9 12 / 82%); border: 1px solid rgb(226 185 121 / 30%);
   color: #eef3f8; font-family: var(--font-body); font-size: 13px; line-height: 1.55;
@@ -6261,15 +6263,6 @@ body.drawer-open { overflow: hidden; }
                   <div class="st-mini" data-k="comp" title="点击：地图按「竞争（现有学校服务圈：圈内/缺口）」着色"><div class="st-mini-t">竞争 · 距校距离</div><canvas id="stMiniComp"></canvas></div>
                   <div class="st-mini" data-k="acc" title="点击：地图只按「可达性（道路网密度）」着色"><div class="st-mini-t">可达性 · 路网密度</div><canvas id="stMiniAcc"></canvas></div>
                 </div>
-                <!-- 底部步骤条（宽屏贴地图底部；窄屏自动收进侧栏） -->
-                <div class="st-stepsbar" id="stStepsBar" role="group" aria-label="教学步骤">
-                  <div class="st-sub" id="stSub" aria-live="polite"></div>
-                  <div class="qs-steps st-steps-inline" id="stSteps">
-                  <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
-                  <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
-                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
-                </div>
-                </div>
                 <div class="qs-pop" id="stPop" hidden></div>
                 <div class="ss-drawer" id="stDrawer">
                   <button class="ss-drawer-btn" id="stDrawerBtn" type="button" aria-expanded="false" aria-controls="stNote" aria-label="展开原理说明">
@@ -6358,6 +6351,16 @@ body.drawer-open { overflow: hidden; }
                 </div>
                 <div class="ss-note">数据：盐湖县 2020 普查小区 212 个（含 5–14 岁人口、道路密度、最近学校距离）与公立 K–12 学校 247 所（Salt Lake County 开放数据 / AGOL）。</div>
               </aside>
+              <!-- 底部步骤条（宽屏贴地图底部；窄屏自动收进侧栏） -->
+                              <div class="st-stepsbar" id="stStepsBar" role="group" aria-label="教学步骤">
+                                <div class="st-sub" id="stSub" aria-live="polite"></div>
+                                <div class="qs-steps st-steps-inline" id="stSteps">
+                                <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
+                                <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
+                                <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
+                              </div>
+                              </div>
+                              
             </div>
           </div>
         </div>
