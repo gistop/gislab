@@ -6339,6 +6339,9 @@ body.drawer-open { overflow: hidden; }
                     <output id="stWAv">25</output>
                   </label>
                   <div class="qs-ramp" id="stRamp5" style="background:linear-gradient(90deg,#1e4d3f,#256b52,#2f8a63,#3fae74,#55d38a)"></div>
+                  <label class="ss-row ss-row-chk">
+                    <input type="checkbox" id="stFill" checked><span>用颜色填充显示高低（取消=只描轮廓）</span>
+                  </label>
                   <div class="ss-note">综合得分 0 → 100，绿色越深越适宜。三因子各自 min–max 归一后按权重加权。</div>
                 </div>
 
@@ -20240,6 +20243,8 @@ function stInitEvents() {
       stRenderAll();
     });
   });
+  var fchk = document.getElementById('stFill');
+  if (fchk) fchk.addEventListener('change', function () { STO.fillStep = fchk.checked; stoDraw(); });
   var sv = document.getElementById('stSvc'), svv = document.getElementById('stSvcv');
   if (sv) sv.addEventListener('input', function () {
     S.svc = +sv.value;
@@ -20258,6 +20263,7 @@ function stInitEvents() {
 var STO = {
   inited: false, map: null, step: 1, sel: null, hover: null,
   wD: 40, wC: 35, wA: 25, svc: 1600, hollow: true,
+  fillStep: true,   /* 第 3 步「加权打分」用填色显示高低（填色更能直接读出得分分布） */
   show: { tracts2: true, schools: true, svc: true },
   data: null, layers: {}, loaded: false, loading: null
 };
@@ -20570,16 +20576,17 @@ function stoDraw() {
     }
     if (scorMode) {
       var t = (f.get('_score') || 0) / 100;
-      if (STO.hollow) {
+      var fillNow = (step === 3) ? STO.fillStep : STO.hollow;
+      if (fillNow) {
         f.setStyle(new ol.style.Style({
-          fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : stGreenFill(t), width: sel ? 2.4 : (0.9 + 1.4 * t) }),
+          fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.72)' : stGreenFill(t) }),
+          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(7,13,20,0.85)', width: sel ? 2.0 : 0.8 }),
           zIndex: sel ? 30 : 0
         }));
       } else {
         f.setStyle(new ol.style.Style({
-          fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.72)' : stGreenFill(t) }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(7,13,20,0.85)', width: sel ? 2.0 : 0.8 }),
+          fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
+          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : stGreenFill(t), width: sel ? 2.4 : (0.9 + 1.4 * t) }),
           zIndex: sel ? 30 : 0
         }));
       }
@@ -20645,7 +20652,8 @@ function stoDraw() {
   var lg = document.getElementById('stLegend');
   if (lg) {
     if (scorMode) {
-      lg.innerHTML = '<span>' + (STO.hollow ? '描边：低' : '低') + '</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>高 适宜性得分</span>' +
+      var filled = (step === 3) ? STO.fillStep : STO.hollow;
+      lg.innerHTML = '<span>' + (filled ? '低' : '描边：低') + '</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>高 适宜性得分</span>' +
         '<span class="ss-lg-sep"></span><span class="ss-lg-item"><span class="ss-lg-dot" style="background:#78e1ff"></span>小学</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#c084fc"></span>初中</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#f87171"></span>高中</span>' +
