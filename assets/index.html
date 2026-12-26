@@ -1956,6 +1956,15 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 #stStage .ss-legendbar { bottom: 84px; }
 @media (max-width: 1023px) { #stStage .ss-legendbar { bottom: 16px; } }
 .st-block[hidden] { display: none; }
+/* 宽屏时说明文字已在底部字幕条显示 → 侧栏那份 #stTip 隐藏（窄屏字幕隐藏时才显示侧栏） */
+@media (min-width: 1024px) {
+  #stSideSteps { display: none; }
+  #stTip { display: none; }
+}
+@media (max-width: 1023px) {
+  #stSideSteps { display: block; }
+  #stTip { display: block; }
+}
 
 /* ---- 学校选址：底部步骤条（宽屏：贴地图底部横向 6 步；窄屏放回侧栏纵向） ---- */
 .st-stepsbar {
