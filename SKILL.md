@@ -80,36 +80,20 @@ start "" "<技能目录>/assets/index.html"        # Windows
 ## 快速上手（quickstart）· 子项二：学校选址评价（盐湖城，独立子页，已上线）
 
 **子项 `qs-siting`**（`META.quickstart.subs[1].live = true`）→ 视图 `data-demo="quickstart" data-sub="qs-siting"`，
-独立舞台 `#stStage`（`mkMap('stMap')`），**6 步流程**（`#stSteps`，`STO.step`）：
+独立舞台 `#stStage`（`mkMap('stMap')`），**4 步流程**（`#stStepsBar` 底部条 + 窄屏 `#stSideSteps`，`STO.step`）：
 
-1. 看清问题：名校点 + 服务圈虚线 + 小区轮廓（不填色）
-2. 需求：`pop514_dens` 5 级蓝→红描边（`ST_BLUE`）
-3. 竞争：服务圈 400–3200 m，小区按「圈内(绿)/圈外缺口(橙)」着色，读 `#stSvcStats` 173 / 38
-4. 可达性：`road_density` 5 级
-5. 加权打分：**此步才出现权重滑杆** `stWD/stWC/stWA`（40/35/25），5 级绿（`ST_GREEN`）描边色/宽度=得分
-6. 读结果：候选小区排行 `#stRank` 前 12，点击定位 + 弹窗（含三因子拆解与综合得分）
+1. 看清问题：学校点 + 服务圈虚线 + 小区轮廓（不填色）；底部字幕条（`.st-sub` 打字机）说明
+2. 三个因子（2/3/4 合并）：地图左上**三张因子小地图** `#stMinis`（需求 pop514_dens / 竞争 nearest_m+服务圈 / 可达性 road_density，
+   `stDrawMini` 用 2D canvas 画 212 个小区缩略图）；点小图 `ST_FOCUS = need|comp|acc` → 地图只按该因子着色（蓝红 5 级 / 圈内绿·缺口橙），
+   再点还原；侧栏一个块 `#stBlock2`（三个因子色条 + 服务半径滑杆 + 读数）
+3. 加权打分：`stBlock5`（权重滑杆 40/35/25），小区按综合得分 5 级绿（`ST_GREEN`）描边，镂空
+4. 读结果：`stBlock6` 候选排行前 12，点击定位 + 弹窗（含三因子与得分）
 
-- 每步只显示对应的 `.st-block`（2–6），步骤切换可自动开关图层（2 关学校/服务圈；3 开全校；4 关；5 关服务圈开学校；6 同 5）
-- 小区默认镂空（透明填充 + 描边）；`STO.sel` 选中琥珀色 2.4px；点学校 → 学校属性、点小区 → 小区属性·选址评价
-- 与 `qs-flow` 完全解耦（`#qsMode` 已删）；`window.__ST__ = { state: STO, draw: stoDraw }` 调试导出
+- 步骤联动：1/2 关服务圈显示学校+服务圈+小区；3/4 关服务圈；步骤 2 总览小区淡灰轮廓
+- `stoZoom` 按步定视野；`STO.sel` 选中琥珀色 2.4px；点学校 → 学校属性、点小区 → 小区属性·选址评价
+- `window.__ST__ = { state: STO, draw: stoDraw }` 调试导出
 - 验证：212 小区 / 247 学校；默认权重 top1=1135.28（64 分）；需求 100 时 top1 得分 100；半径 800 → 98/113、1600 → 173/38
-
-- **数据**（`assets/analysis/quickstart/`，来自盐湖县开放数据 / AGOL，WGS84）：
-  `school_tracts.geojson`（212 个 2020 普查小区：`total / u18 / pop514 / pop1519 / pop514_dens / nearest_m / road_density / sch_count`）、
-  `schools.geojson`（247 所公立 K–12 学校：`level` ELEM 166 / MID 41 / HIGH 31 / PREK 5 / K12 4、`enroll`、`district`）。
-- **适宜性评分**（`stCompute`）：需求 = 5–14 岁人口密度（越大越好）、竞争 = 距现有学校距离（越远越好）、
-  可达性 = 道路密度；三因子各自 min-max 归一 → 按权重 `stWD/stWC/stWA`（默认 40/35/25，滑杆 0–100）加权 → 0–100 分；
-  **total≤0 的山地/空地不参与**（灰色淡显）。
-- **渲染**（`stRenderAll`）：5 级离散绿带 `ST_GREEN`（#1e4d3f→#55d38a）按得分填色；选中小区琥珀色 + zIndex 30；
-  学校按学段着色（ELEM 蓝 / MID 紫 / HIGH 红 / PREK 灰 / K12 金）—— 注意**要素级样式**（要素 style 会盖过图层 style）；
-- **服务圈**：半径 `stSvc` 400–3200 m（默认 1600）；围绕 247 所学校画 28 边形圆（`svc` 层，半径 > 2000 时更淡）；
-  小区质心在任一圆内 = 有覆盖，否则 = 缺口（读数 `stSvcStats`：1600 m 时圈内 173 / 缺口 38）；
-- **候选排行**（`#stRank`）：按得分取前 12，点击条目 → fit 该小区 + 弹属性卡（`qsPopup(f,'siting')`）；
-- **图层开关** `#stSitLayers`：人口小区 / 现有学校 / 学校服务圈；
-- 交互：点学校/小区 → `#qsPop`（学校属性 / 小区属性 · 选址评价：人口、5–14 岁、学龄密度、距最近学校、道路密度、综合得分）；
-  切回综合案例时隐藏选址层，`qsDraw()` 恢复拉斐特渲染。
-- 验证：212 小区 / 247 学校 / 247 服务圈；默认权重 top1 = 1135.28（64 分，学龄 1054 人、距最近学校 0.5 km）；
-  需求权重 100 时 top1 变为得分 100；半径 800 m → 圈内 98 / 缺口 113；3200 m → 198 / 13；全站回归 OK。
+- 宽屏（≥1024px）：底部字幕条 + 步骤条居中胶囊、`#stTip`/`#stSideSteps` 隐藏；窄屏回落侧栏
 
 ## 快速上手（quickstart）：拉斐特综合案例（已上线）
 

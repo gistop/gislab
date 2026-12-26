@@ -1956,6 +1956,29 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 #stStage .ss-legendbar { bottom: 84px; }
 @media (max-width: 1023px) { #stStage .ss-legendbar { bottom: 16px; } }
 .st-block[hidden] { display: none; }
+/* ---- 因子小地图：悬浮在地图左上，三张并排（每张 ~170px 宽） ---- */
+.st-minis {
+  position: absolute; left: 14px; top: 66px; z-index: 8;
+  display: flex; flex-direction: column; gap: 6px;
+  pointer-events: none;
+}
+.st-mini {
+  width: 178px; padding: 5px 6px 4px; border-radius: 9px;
+  background: rgb(8 11 14 / 80%); border: 1px solid var(--op-line);
+  box-shadow: 0 8px 20px -14px rgb(0 0 0 / 65%);
+  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  pointer-events: auto; cursor: pointer;
+  transition: border-color .15s var(--ease), transform .15s var(--ease);
+}
+.st-mini:hover, .st-mini.is-on { border-color: rgb(226 185 121 / 55%); transform: translateY(-1px); }
+.st-mini-t { font-family: var(--font-body); font-size: 10px; color: var(--text-2); margin-bottom: 3px; white-space: nowrap; }
+.st-mini canvas { display: block; width: 100%; height: 84px; border-radius: 5px; background: rgb(10 14 20 / 60%); }
+.st-minis[hidden] { display: none; }
+
+/* 三个因子小条（侧栏） */
+.st-facrow { display: flex; align-items: center; gap: 8px; }
+.st-facname { font-family: var(--font-body); font-size: 10.5px; color: var(--text-2); flex: none; min-width: 96px; }
+.st-facramp { flex: 1; min-width: 0; }
 /* 宽屏时说明文字已在底部字幕条显示 → 侧栏那份 #stTip 隐藏（窄屏字幕隐藏时才显示侧栏） */
 @media (min-width: 1024px) {
   #stSideSteps { display: none; }
@@ -6228,16 +6251,20 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </div>
                 <div class="ss-legendbar" id="stLegend"></div>
+                <!-- 因子小地图（第 2 步显示：需求 / 竞争 / 可达性 三张小图） -->
+                <div class="st-minis" id="stMinis" hidden>
+                  <div class="st-mini" data-k="need" title="点击：地图只按「需求（5–14 岁人口密度）」着色"><div class="st-mini-t">需求 · 学龄密度</div><canvas id="stMiniNeed"></canvas></div>
+                  <div class="st-mini" data-k="comp" title="点击：地图按「竞争（现有学校服务圈：圈内/缺口）」着色"><div class="st-mini-t">竞争 · 距校距离</div><canvas id="stMiniComp"></canvas></div>
+                  <div class="st-mini" data-k="acc" title="点击：地图只按「可达性（道路网密度）」着色"><div class="st-mini-t">可达性 · 路网密度</div><canvas id="stMiniAcc"></canvas></div>
+                </div>
                 <!-- 底部步骤条（宽屏贴地图底部；窄屏自动收进侧栏） -->
                 <div class="st-stepsbar" id="stStepsBar" role="group" aria-label="教学步骤">
                   <div class="st-sub" id="stSub" aria-live="polite"></div>
                   <div class="qs-steps st-steps-inline" id="stSteps">
                   <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
-                  <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>需求：学龄人口密度</span></button>
-                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>竞争：距现有学校多远</span></button>
-                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>可达性：道路网密度</span></button>
-                  <button type="button" data-step="5" aria-pressed="false"><b>5</b><span>加权打分：合成综合得分</span></button>
-                  <button type="button" data-step="6" aria-pressed="false"><b>6</b><span>读结果：候选小区排行</span></button>
+                  <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
+                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
+                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>读结果：候选小区排行</span></button>
                 </div>
                 </div>
                 <div class="qs-pop" id="stPop" hidden></div>
@@ -6262,36 +6289,36 @@ body.drawer-open { overflow: hidden; }
                 
                 <div id="stSideSteps"><div class="qs-steps" id="stStepsSide">
                   <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
-                  <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>需求：学龄人口密度</span></button>
-                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>竞争：距现有学校多远</span></button>
-                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>可达性：道路网密度</span></button>
-                  <button type="button" data-step="5" aria-pressed="false"><b>5</b><span>加权打分：合成综合得分</span></button>
-                  <button type="button" data-step="6" aria-pressed="false"><b>6</b><span>读结果：候选小区排行</span></button>
+                  <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>三个因子：需求 · 竞争 · 可达性</span></button>
+                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
+                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>读结果：候选小区排行</span></button>
                 </div></div>
                 <div class="qs-tip" id="stTip">蓝色是小学、紫色是初中、红色是高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。</div>
 
                 <div class="st-block" id="stBlock2">
-                  <div class="ss-panel-title">需求 · 5–14 岁人口密度（人/km²）</div>
-                  <div class="qs-ramp" id="stRamp2" style="background:linear-gradient(90deg,#3b6ea5,#5fb0d4,#f2d98b,#e0803a,#d9534f)"></div>
-                  <div class="ss-note">颜色越暖，小区里 5–14 岁学龄人口越密。人口为 0 的山地 / 空地不参与。</div>
-                  <div class="ss-stats" id="stStats2"></div>
-                </div>
-
-                <div class="st-block" id="stBlock3">
-                  <div class="ss-panel-title">竞争 · 现有学校服务圈</div>
+                  <div class="ss-panel-title">三个因子（各自分级 · 悬停看小图）</div>
+                  <div class="st-facrow">
+                    <span class="st-facname">需求 · 学龄人口密度</span>
+                    <div class="qs-ramp st-facramp" style="background:linear-gradient(90deg,#3b6ea5,#5fb0d4,#f2d98b,#e0803a,#d9534f)"></div>
+                  </div>
+                  <div class="ss-note">5–14 岁人口越密越优</div>
+                  <div class="st-facrow">
+                    <span class="st-facname">竞争 · 距现有学校</span>
+                    <div class="qs-ramp st-facramp" style="background:linear-gradient(90deg,#34d399,#34d399,#f08c3c,#f08c3c)"></div>
+                  </div>
+                  <div class="ss-note">径向圈内已有覆盖（绿），圈外是缺口（橙）</div>
                   <label class="ss-row">
                     <span>服务半径</span>
                     <input type="range" id="stSvc" min="400" max="3200" step="100" value="1600">
                     <output id="stSvcv">1600 m</output>
                   </label>
                   <div class="ss-stats" id="stSvcStats"></div>
-                  <div class="ss-note">半径越大，现有学校「覆盖」的小区越多。质心落在任一圆外的小区 = 覆盖缺口。</div>
-                </div>
-
-                <div class="st-block" id="stBlock4">
-                  <div class="ss-panel-title">可达性 · 道路网密度（km/km²）</div>
-                  <div class="qs-ramp" id="stRamp4" style="background:linear-gradient(90deg,#3b6ea5,#5fb0d4,#f2d98b,#e0803a,#d9534f)"></div>
-                  <div class="ss-note">颜色越暖，小区内路网越密 —— 孩子上学的通达条件越好。</div>
+                  <div class="st-facrow">
+                    <span class="st-facname">可达性 · 道路网密度</span>
+                    <div class="qs-ramp st-facramp" style="background:linear-gradient(90deg,#3b6ea5,#5fb0d4,#f2d98b,#e0803a,#d9534f)"></div>
+                  </div>
+                  <div class="ss-note">路网越密，通达条件越好</div>
+                  <div class="ss-stats" id="stStats2"></div>
                 </div>
 
                 <div class="st-block" id="stBlock5">
@@ -20239,12 +20266,12 @@ var ST_BLUE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
 var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5', K12: '#fbbf24' };
 var ST_TIP = [
   '蓝色是小学、紫色是初中、红色是高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。',
-  '只看「5–14 岁人口密度」：颜色越暖，小区里学龄儿童越密。',
-  '叠加现有学校的服务圈：半径越大覆盖越多；质心落在圈外的小区，就是覆盖缺口。',
-  '只看「道路网密度」：路网越密，孩子到学校的通达条件越好。',
+  '三个因子分别给每个小区打分：需求（学龄密度）、竞争（现有学校服务圈）、可达性（道路密度）。地上小图可点看单个因子，侧栏调服务半径。',
   '把三个因子各自 min–max 归一，按权重加权得到 0–100 综合得分。拖滑杆看排名怎么变。',
   '候选小区排行（前 12）。点条目定位到该小区，看它的三个因子与得分。'
 ];
+/* 第 2 步小图点选的因子：'need' | 'comp' | 'acc' | null(不单独看) */
+var ST_FOCUS = null;
 var ST_SUB_TIMER = 0;
 /* 电影字幕：逐字打字 + 光标；重复调用会清掉上一个定时器 */
 function stSubtitle(text) {
@@ -20291,7 +20318,7 @@ function stoInit() {
   STO.map.getView().setCenter(ol.proj.fromLonLat([-111.93, 40.62]));
   STO.map.getView().setZoom(10.4);
 
-  var ST_SHORT = { 1: '看清问题', 2: '需求', 3: '竞争', 4: '可达性', 5: '加权打分', 6: '读结果' };
+  var ST_SHORT = { 1: '看清问题', 2: '三个因子', 3: '加权打分', 4: '读结果' };
   document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) {
     var n = +b.getAttribute('data-step');
     var full = b.querySelector('span') ? b.querySelector('span').textContent : '';
@@ -20330,6 +20357,15 @@ function stoInit() {
     drB.setAttribute('aria-label', open ? '收起原理说明' : '展开原理说明');
   });
   STO.map.on('singleclick', function (ev) { stoHit(ev); });
+  window.addEventListener('resize', function () { if (STO.step === 2) drawSTminis(); });
+  document.querySelectorAll('#stMinis .st-mini').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var k = el.getAttribute('data-k');
+      ST_FOCUS = (ST_FOCUS === k) ? null : k;
+      document.querySelectorAll('#stMinis .st-mini').forEach(function (x) { x.classList.toggle('is-on', x.getAttribute('data-k') === ST_FOCUS); });
+      stoDraw();
+    });
+  });
 
   stoLoad().then(function () { stoBuildLayers(); stoDraw(); stSubtitle(ST_TIP[STO.step - 1]); }).catch(function (e) {
     var tip = document.getElementById('stTip');
@@ -20389,15 +20425,16 @@ function stoSetStep(n) {
   STO.step = n;
   document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-step') === n)); });
   stSubtitle(ST_TIP[n - 1]);
-  ['stBlock2', 'stBlock3', 'stBlock4', 'stBlock5', 'stBlock6'].forEach(function (id, i) {
+  ['stBlock2', 'stBlock5', 'stBlock6'].forEach(function (id, i) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== n);
   });
-  /* 步骤联动图层：2 只小区、3 小区+服务圈、4 小区、5 小区(综合)、6 小区+学校 */
-  if (n === 2) { STO.show.schools = false; STO.show.svc = false; STO.show.tracts2 = true; }
-  if (n === 3) { STO.show.schools = true; STO.show.svc = true; STO.show.tracts2 = true; }
-  if (n === 4) { STO.show.schools = false; STO.show.svc = false; STO.show.tracts2 = true; }
-  if (n === 5) { STO.show.schools = true; STO.show.svc = false; STO.show.tracts2 = true; }
-  if (n === 6) { STO.show.schools = true; STO.show.svc = false; STO.show.tracts2 = true; }
+  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (n !== 2);
+  /* 步骤联动图层：1 全看；2 三个因子（学校+服务圈+小区）；3 综合得分（学校+小区）；4 排行（同 3） */
+  if (n === 1) { STO.show.schools = true; STO.show.svc = true; STO.show.tracts2 = true; }
+  if (n === 2) { STO.show.schools = true; STO.show.svc = true; STO.show.tracts2 = true; }
+  if (n >= 3) { STO.show.schools = true; STO.show.svc = false; STO.show.tracts2 = true; }
+  ST_FOCUS = null;
+  document.querySelectorAll('#stMinis .st-mini').forEach(function (el) { el.classList.remove('is-on'); });
   document.querySelectorAll('#stLayers button').forEach(function (b) { b.setAttribute('aria-pressed', String(STO.show[b.getAttribute('data-ly')])); });
   stoDraw();
   stoZoom(n);
@@ -20405,24 +20442,92 @@ function stoSetStep(n) {
 function stoZoom(n) {
   if (!STO.map || !STO.layers.tracts2) return;
   var v = STO.map.getView();
-  if (n === 1 || n === 5 || n === 6) {
+  if (n === 1 || n === 3 || n === 4) {
     v.animate({ center: ol.proj.fromLonLat([-111.93, 40.62]), zoom: 10.4, duration: 450 });
-  } else if (n === 2 || n === 4) {
-    v.animate({ center: ol.proj.fromLonLat([-111.90, 40.65]), zoom: 11.6, duration: 450 });
-  } else if (n === 3) {
-    v.animate({ center: ol.proj.fromLonLat([-111.93, 40.62]), zoom: 10.8, duration: 450 });
+  } else if (n === 2) {
+    v.animate({ center: ol.proj.fromLonLat([-111.92, 40.63]), zoom: 10.9, duration: 450 });
   }
 }
 
-/* 主绘制：步骤 1/5/6 → 综合得分；步骤 2 → 需求；步骤 4 → 可达性；步骤 3 → 服务圈着色 */
+/* 小地图：把 212 个小区按单因子分级画进小 canvas（不依赖 OL，纯 2D） */
+function stDrawMini(canvasId, key, kind) {
+  var cv = document.getElementById(canvasId);
+  if (!cv || !STO.layers.tracts2) return;
+  var tf = STO.layers.tracts2.getSource().getFeatures();
+  var dpr = window.devicePixelRatio || 1;
+  var w = cv.clientWidth || 166, h = cv.clientHeight || 84;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  var ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  /* 所有小区的 3857 extent → 缩到小图 */
+  var ext = [Infinity, Infinity, -Infinity, -Infinity];
+  tf.forEach(function (f) { var e = f.getGeometry().getExtent(); ext[0] = Math.min(ext[0], e[0]); ext[1] = Math.min(ext[1], e[1]); ext[2] = Math.max(ext[2], e[2]); ext[3] = Math.max(ext[3], e[3]); });
+  if (!isFinite(ext[0])) return;
+  var pad = 5;
+  var sx = (w - pad * 2) / (ext[2] - ext[0]), sy = (h - pad * 2) / (ext[3] - ext[1]);
+  var s = Math.min(sx, sy);
+  var ox = pad + ((w - pad * 2) - (ext[2] - ext[0]) * s) / 2, oy = pad + ((h - pad * 2) - (ext[3] - ext[1]) * s) / 2;
+  function px(c) { return [ox + (c[0] - ext[0]) * s, h - (oy + (c[1] - ext[1]) * s)]; }
+  /* 颜色分级参数 */
+  var elig = tf.filter(function (f) { return f.get('total') > 0; });
+  var range = function (k) { var vs = elig.map(function (f) { return f.get(k); }).filter(function (v) { return v != null; }); return [Math.min.apply(null, vs), Math.max.apply(null, vs)]; };
+  var rng = kind === 'comp' ? range('nearest_m') : range(key);
+  /* 覆盖判定（comp）用服务圈：学校坐标 */
+  var spos = STO.layers.schools ? STO.layers.schools.getSource().getFeatures().map(function (f) { return f.getGeometry().getCoordinates(); }) : [];
+  var R = STO.svc;
+  tf.forEach(function (f) {
+    var g = f.getGeometry();
+    if (!(f.get('total') > 0)) return;
+    var col;
+    if (kind === 'comp') {
+      var c = ol.extent.getCenter(g.getExtent());
+      var inside = spos.some(function (p) { return Math.hypot(p[0] - c[0], p[1] - c[1]) <= R; });
+      col = inside ? 'rgba(52,211,153,0.9)' : 'rgba(240,140,60,0.95)';
+    } else {
+      var v = f.get(key) || 0, t = (rng[1] === rng[0]) ? 0 : (v - rng[0]) / (rng[1] - rng[0]);
+      col = stBlueFill(t);
+    }
+    ctx.fillStyle = col;
+    var rings = g.getCoordinates();
+    var walk = g.getType() === 'Polygon' ? [rings] : rings;
+    walk.forEach(function (poly) {
+      ctx.beginPath();
+      poly[0].forEach(function (pt, i) { var p = px(pt); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+      ctx.closePath();
+      ctx.fill();
+    });
+    /* 描边细一点 */
+    ctx.strokeStyle = 'rgba(6,9,12,0.6)'; ctx.lineWidth = 0.5; ctx.stroke();
+  });
+  /* 小学/初中/高中点 简画（学校白点太小，统一用白点） */
+  if (STO.layers.schools) {
+    STO.layers.schools.getSource().getFeatures().forEach(function (f) {
+      var p = px(f.getGeometry().getCoordinates());
+      ctx.fillStyle = ST_LVL[f.get('level')] || '#ffc26b';
+      ctx.beginPath(); ctx.arc(p[0], p[1], 1.2, 0, 6.3); ctx.fill();
+    });
+  }
+}
+function drawSTminis() {
+  if (STO.step !== 2) return;
+  var box = document.getElementById('stMinis'); if (!box || box.hidden) return;
+  stDrawMini('stMiniNeed', 'pop514_dens', 'need');
+  stDrawMini('stMiniComp', 'nearest_m', 'comp');
+  stDrawMini('stMiniAcc', 'road_density', 'acc');
+}
+
+/* 主绘制：步骤 1/3/4 → 综合得分；步骤 2 → 三因子小图（点小图可单看一个因子） */
 function stoDraw() {
   var map = STO.map;
   if (!map || !STO.data || !STO.layers.tracts2) return;
   var step = STO.step;
   var tf = STO.layers.tracts2.getSource().getFeatures();
-  var scorMode = (step === 1 || step === 5 || step === 6);
-  var key = step === 2 ? 'pop514_dens' : (step === 4 ? 'road_density' : null);
+  var scorMode = (step === 1 || step === 3 || step === 4);
+  var key = (step === 2) ? (ST_FOCUS === 'need' ? 'pop514_dens' : (ST_FOCUS === 'acc' ? 'road_density' : null)) : null;
+  var compMode = (step === 2 && ST_FOCUS === 'comp');
   stoCompute();
+  drawSTminis();
 
   /* 服务圈几何 */
   var svcSrc = STO.layers.svc.getSource(); svcSrc.clear();
@@ -20494,8 +20599,15 @@ function stoDraw() {
           zIndex: sel ? 30 : 0
         }));
       }
+    } else if (step === 2 && !ST_FOCUS) {
+      /* 第 2 步总览：小区淡灰轮廓，三个因子看小图 */
+      f.setStyle(new ol.style.Style({
+        fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
+        stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(200,214,228,0.35)', width: sel ? 2.2 : 0.8 }),
+        zIndex: sel ? 30 : 0
+      }));
     } else {
-      /* 步骤 3：服务圈覆盖/缺口 着色——圈内有覆盖蓝、圈外缺口橙 */
+      /* 竞争因子：服务圈覆盖/缺口 着色——圈内绿、圈外橙 */
       var c2 = ol.extent.getCenter(f.getGeometry().getExtent());
       var inside2 = spos.some(function (p) { return Math.hypot(p[0] - c2[0], p[1] - c2[1]) <= R; });
       var col3 = inside2 ? 'rgba(52,211,153,0.85)' : 'rgba(240,140,60,0.95)';
@@ -20540,15 +20652,20 @@ function stoDraw() {
         (STO.show.svc ? '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px dashed #34d399"></span>服务圈</span>' : '');
     } else if (key) {
       lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_BLUE.join(',') + ')"></span><span>高 ' + (step === 2 ? '学龄密度' : '道路密度') + '</span>';
+    } else if (step === 2 && !ST_FOCUS) {
+      lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(224,232,240,0.5)"></span>小区轮廓</span>' +
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>学校</span>' +
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px dashed #34d399"></span>服务圈</span>' +
+        '<span class="ss-lg-sep"></span><span>左上角三张小图：需求 / 竞争 / 可达性</span>';
     } else {
       lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(52,211,153,0.85)"></span>服务圈内</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(240,140,60,0.95)"></span>覆盖缺口</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px dashed #34d399"></span>服务圈</span>';
     }
   }
-  /* 排行（步骤 6） */
+  /* 排行（步骤 4） */
   var box = document.getElementById('stRank');
-  if (box) {
+  if (box && step === 4) {
     var list = tf.filter(function (f) { return f.get('total') > 0; }).slice()
       .sort(function (a, b) { return (b.get('_score') || 0) - (a.get('_score') || 0); }).slice(0, 12);
     box.innerHTML = list.map(function (f, i) {
@@ -20615,9 +20732,10 @@ function stoPopup(feat, kind, pixel) {
 }
 /* 打开子页时按步骤显示对应的侧栏块 */
 function stoShowBlocks() {
-  ['stBlock2', 'stBlock3', 'stBlock4', 'stBlock5', 'stBlock6'].forEach(function (id, i) {
+  ['stBlock2', 'stBlock5', 'stBlock6'].forEach(function (id, i) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== STO.step);
   });
+  var miniBox = document.getElementById('stMinis'); if (miniBox) miniBox.hidden = (STO.step !== 2);
 }
 
 window.__QS__ = { state: QSO, draw: qsDraw };
