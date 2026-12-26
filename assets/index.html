@@ -6087,6 +6087,9 @@ body.drawer-open { overflow: hidden; }
                   <button data-ly="parks" aria-pressed="true">公园</button>
                   <button data-ly="county" aria-pressed="true">城市边界</button>
                 </div>
+                <label class="ss-row ss-row-chk">
+                  <input type="checkbox" id="qsHollow"><span>普查区只用轮廓（镂空设色）</span>
+                </label>
                 <div class="ss-panel-title">专题字段（普查区设色）</div>
                 <label class="ss-row">
                   <span>设色指标</span>
@@ -19376,6 +19379,7 @@ window.__KRIG__ = { srcs: KRIG_SRCS, state: KRIGO, predict: krigPredict };
 var QSO = {
   inited: false, map: null, step: 1, field: 'total_pop', type: 'all', dist: 1600,
   show: { tracts: true, stores: true, parks: true, county: true },
+  hollow: false,   /* 普查区填色镂空：只描行政区划轮廓（底图/公园/缓冲透出来） */
   data: null, layers: {}, selIds: {}, popup: null
 };
 var QS_FIELD = {
@@ -19470,6 +19474,8 @@ function qsInit() {
   });
   var sel = document.getElementById('qsField');
   if (sel) sel.addEventListener('change', function () { QSO.field = sel.value; qsDraw(); });
+  var hol = document.getElementById('qsHollow');
+  if (hol) hol.addEventListener('change', function () { QSO.hollow = hol.checked; qsDraw(); });
   document.querySelectorAll('#qsTypes button').forEach(function (b) {
     b.addEventListener('click', function () {
       QSO.type = b.getAttribute('data-type');
@@ -19550,7 +19556,9 @@ function qsDraw() {
   /* ---- 图层懒建 ---- */
   if (!QSO.layers.tracts) {
     var fmt = new ol.format.GeoJSON();
-    QSO.layers.tracts = new ol.layer.Vector({ source: new ol.source.Vector({ features: fmt.readFeatures(d.tracts, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) }), zIndex: 5 });
+    var tractSrc = new ol.source.Vector({ features: fmt.readFeatures(d.tracts, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) });
+    var tractZ = function (f) { return f.get('zidx') || 0; };
+    QSO.layers.tracts = new ol.layer.Vector({ source: tractSrc, zIndex: 5 });
     QSO.layers.parks = new ol.layer.Vector({ source: new ol.source.Vector({ features: fmt.readFeatures(d.parks, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) }),
       style: new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(88,160,90,0.22)' }), stroke: new ol.style.Stroke({ color: 'rgba(120,200,130,0.9)', width: 1.2 }) }), zIndex: 4 });
     QSO.layers.county = new ol.layer.Vector({ source: new ol.source.Vector({ features: fmt.readFeatures(d.county, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' }) }),
@@ -19559,7 +19567,10 @@ function qsDraw() {
       style: new ol.style.Style({ image: new ol.style.Circle({ radius: 4.4, fill: new ol.style.Fill({ color: '#ffd166' }), stroke: new ol.style.Stroke({ color: 'rgba(10,12,16,0.9)', width: 1.4 }) }) }), zIndex: 9 });
     QSO.layers.buffer = new ol.layer.Vector({ source: new ol.source.Vector(), style: [new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(226,185,121,0.13)' }), stroke: new ol.style.Stroke({ color: 'rgba(226,185,121,0.85)', width: 1.4 }) }), new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(226,185,121,0.10)' }), stroke: new ol.style.Stroke({ color: 'rgba(226,185,121,0.85)', width: 1.4 }) })], zIndex: 6 });
     QSO.layers.buffer.setVisible(false);
-    map.addLayer(QSO.layers.parks); map.addLayer(QSO.layers.county); map.addLayer(QSO.layers.tracts); map.addLayer(QSO.layers.buffer); map.addLayer(QSO.layers.stores);
+    QSO.layers.outline = new ol.layer.Vector({ source: QSO.layers.tracts.getSource(),
+      style: new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }), stroke: new ol.style.Stroke({ color: 'rgba(224,232,240,0.6)', width: 0.9 }) }), zIndex: 5 });
+    QSO.layers.outline.setVisible(false);
+    map.addLayer(QSO.layers.parks); map.addLayer(QSO.layers.county); map.addLayer(QSO.layers.tracts); map.addLayer(QSO.layers.buffer); map.addLayer(QSO.layers.outline); map.addLayer(QSO.layers.stores);
   }
   /* ---- 可见性 ---- */
   QSO.layers.tracts.setVisible(!!show.tracts);
@@ -19629,6 +19640,30 @@ function qsDraw() {
   }
   QSO.selIds = selIds;
 
+  /* ---- 镂空：只描轮廓，不填色（底图 / 公园 / 缓冲透出来） ---- */
+  if (show.tracts) {
+    QSO.layers.tracts.setVisible(!QSO.hollow);
+    QSO.layers.outline.setVisible(!!QSO.hollow);
+  } else {
+    QSO.layers.tracts.setVisible(false);
+    QSO.layers.outline.setVisible(false);
+  }
+  if (QSO.hollow) {
+    /* 选中区在轮廓层上金边：单独样式（按 GEOID 判断） */
+    var selSet = selIds;
+    QSO.layers.outline.setStyle(function (f) {
+      var isSel = selSet && selSet[f.get('GEOID')];
+      return new ol.style.Style({
+        fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
+        stroke: new ol.style.Stroke({ color: isSel ? 'rgba(226,185,121,0.98)' : (bufferOn ? 'rgba(224,232,240,0.28)' : 'rgba(224,232,240,0.7)'),
+          width: isSel ? 2.6 : (bufferOn ? 0.8 : 1.1), lineDash: isSel ? undefined : [4, 3] }),
+        zIndex: isSel ? 8 : 0
+      });
+    });
+    /* 注意：outline 与 tracts 共享同一个 source → tracts.setVisible(false) 不会影响 outline */
+    QSO.layers.outline.changed();
+  }
+
   /* ---- 样式：先按值设色，选中普查区加金色粗边 ---- */
   tf.forEach(function (f) {
     var v = f.get(field);
@@ -19673,10 +19708,17 @@ function qsDraw() {
   var lg = document.getElementById('qsLegend');
   if (lg) {
     var fld = QS_FIELD[field] || QS_FIELD.total_pop;
-    lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + QS_CLASSES.join(',') + ')"></span><span>高 ' + fld.label + '</span>' +
-      '<span class="ss-lg-sep"></span><span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>商铺</span>' +
-      '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(120,200,130,0.9)"></span>公园</span>' +
-      (bufferOn ? '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(226,185,121,0.55)"></span>缓冲圈</span>' : '');
+    if (QSO.hollow) {
+      lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px solid rgba(224,232,240,0.7)"></span>普查区轮廓</span>' +
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>商铺</span>' +
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(120,200,130,0.9)"></span>公园</span>' +
+        (bufferOn ? '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(226,185,121,0.55)"></span>缓冲圈</span>' : '');
+    } else {
+      lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + QS_CLASSES.join(',') + ')"></span><span>高 ' + fld.label + '</span>' +
+        '<span class="ss-lg-sep"></span><span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>商铺</span>' +
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(120,200,130,0.9)"></span>公园</span>' +
+        (bufferOn ? '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(226,185,121,0.55)"></span>缓冲圈</span>' : '');
+    }
   }
 }
 window.__QS__ = { state: QSO, draw: qsDraw };
