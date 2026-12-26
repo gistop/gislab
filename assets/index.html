@@ -6338,11 +6338,11 @@ body.drawer-open { overflow: hidden; }
                     <input type="range" id="stWA" min="0" max="100" step="5" value="25">
                     <output id="stWAv">25</output>
                   </label>
-                  <div class="qs-ramp" id="stRamp5" style="background:linear-gradient(90deg,#1e4d3f,#256b52,#2f8a63,#3fae74,#55d38a)"></div>
+                  <div class="qs-ramp" id="stRamp5" style="background:linear-gradient(90deg,#3b6ea5,#5fb0d4,#f2d98b,#e0803a,#d9534f)"></div>
                   <label class="ss-row ss-row-chk">
                     <input type="checkbox" id="stFill" checked><span>用颜色填充显示高低（取消=只描轮廓）</span>
                   </label>
-                  <div class="ss-note">综合得分 0 → 100，绿色越深越适宜。三因子各自 min–max 归一后按权重加权。</div>
+                  <div class="ss-note">综合得分 0 → 100，越暖（红）越适宜。三因子各自 min–max 归一后按权重加权。</div>
                 </div>
 
                 <div class="st-block" id="stBlock6">
@@ -20047,7 +20047,9 @@ function qsDraw() {
 var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5', K12: '#fbbf24' };
 
 /* 5 级绿色色带（离散 → 读得出「哪一档」；不透明，避免底图透出来糊成一片） */
-var ST_GREEN = ['#1e4d3f', '#256b52', '#2f8a63', '#3fae74', '#55d38a'];
+/* 综合得分色带（冷→暖：蓝→青→黄→橙→红；与其它单因子配色一致） */
+var ST_SCORE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
+var ST_GREEN = ST_SCORE;   /* 兼容旧引用（已改暖色） */
 function stGreenFill(t) {
   t = Math.max(0, Math.min(0.9999, t || 0));
   return ST_GREEN[Math.min(ST_GREEN.length - 1, Math.floor(t * ST_GREEN.length))];
@@ -20267,7 +20269,9 @@ var STO = {
   show: { tracts2: true, schools: true, svc: true },
   data: null, layers: {}, loaded: false, loading: null
 };
-var ST_GREEN = ['#1e4d3f', '#256b52', '#2f8a63', '#3fae74', '#55d38a'];
+/* 综合得分色带（冷→暖） */
+var ST_SCORE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
+var ST_GREEN = ST_SCORE;
 var ST_BLUE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
 var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5', K12: '#fbbf24' };
 var ST_TIP = [
@@ -20653,7 +20657,7 @@ function stoDraw() {
   if (lg) {
     if (scorMode) {
       var filled = (step === 3) ? STO.fillStep : STO.hollow;
-      lg.innerHTML = '<span>' + (filled ? '低' : '描边：低') + '</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>高 适宜性得分</span>' +
+      lg.innerHTML = '<span>' + (filled ? '低' : '描边：低') + '</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>高 适宜性得分（暖=高）</span>' +
         '<span class="ss-lg-sep"></span><span class="ss-lg-item"><span class="ss-lg-dot" style="background:#78e1ff"></span>小学</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#c084fc"></span>初中</span>' +
         '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#f87171"></span>高中</span>' +
