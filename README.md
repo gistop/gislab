@@ -57,6 +57,7 @@ verify/                  本地验证产物（截图/脚本），已 .gitignore�
 | `assets/analysis/quickstart/*.geojson` | **SpatialTurn** 教学仓库（Foundations + CaseStudies，Tippecanoe County, IN） | 快速上手 · 拉斐特综合案例（普查区 / 商铺 / 公园 / 县界） |
 | `assets/analysis/quickstart/school_tracts.geojson` 的 `crime_count/crime_per_km2` | **Salt Lake County** 2021 警情点（GIS 数据中心 `crime_pt_2021.geojson`，5408 点）按点面叠加聚合 | 学校选址第 4 因子「安全」 |
 | `assets/analysis/quickstart/st_{schools,roads,crime}_mini.json` | 同上原始数据精简版（247 所学校点 / 2618 条道路线段（0.01° 去重）/ 5369 个犯罪点），由 `schools.geojson`、`roads.geojson`、`crime_pt_2021.geojson` 抽取 | 学校选址第 1 步「目标」四张原始数据小地图 |
+| `assets/analysis/quickstart/school_tracts.geojson` 的 `poll_count/poll_per_km2` + `st_pollution_mini.json` | **Salt Lake County** EPA 棕地/危废点 `pollution_risk.geojson`（195 条，175 点 + 20 无几何；`risk_type` = haz_waste 98 / brownfield 77）按点面叠加聚合；174 个落入小区、70 个小区有污染点，1 个 Ogden 点在县外 | 学校选址第 5 因子「环境」 |
 | `assets/classification/*.tif` | **USGS Landsat 9** SR 2026-09（巴塞罗那）+ Copernicus DEM（麦德林） | 影像分类 |
 | `assets/landsat/vendor/*` | OpenLayers (BSD-2)、MapLibre (BSD-3)、geotiff.js、proj4js、shp.js、turf.js | 前端引擎（许可证见各目录） |
 | 底图瓦片 | Esri World Imagery / World Dark Gray、© 天地图（走自建代理，可选） | 地图底图 |

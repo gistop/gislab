@@ -83,19 +83,19 @@ start "" "<技能目录>/assets/index.html"        # Windows
 独立舞台 `#stStage`（`mkMap('stMap')`），**4 步流程**（底部条 `#stStepsBar` + 窄屏 `#stSideSteps`，`STO.step`）：
 
 1. **目标**：字幕「盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？」地图只显示小区轮廓（淡灰）；隐藏学校/服务圈/图层开关。
-   地图左上同步显示 **4 张 OL 小地图的「原始数据版」**：学龄人口（按 5–14 岁人口密度 5 级填色）/ 学校（黄点）/ 道路网（黄线）/ 犯罪点（红点）；
+   地图左上同步显示 **5 张 OL 小地图的「原始数据版」**：学龄人口（按 5–14 岁人口密度 5 级填色）/ 学校（黄点）/ 道路网（黄线）/ 犯罪点（红点）/ 污染点（危废紫大点·棕地青小点）；
    原始数据来自 `st_schools_mini.json`（247 点）、`st_roads_mini.json`（2618 条 0.01° 去重线段）、`st_crime_mini.json`（5369 点），首次进第 1 步按需 fetch（`stRawLoad`）
-2. **四个因子**：地图左上 **4 张 OL 小地图** `#stMinis`（`stMiniNeed/Comp/Acc/Safe`，无底图、interactions:[]）
-   - 第 2 步切回「因子着色版」：需求 `pop514_dens`（5–14 岁人口密度）· 竞争 `nearest_m` + 服务圈（圈内绿/缺口橙）· 可达性 `road_density` · **安全 `crime_per_km2`**（2021 警情点/km²，负向；`crime_na` 无数据小区灰显）
+2. **五个因子**：地图左上 **5 张 OL 小地图** `#stMinis`（`stMiniNeed/Comp/Acc/Safe/Poll`，无底图、interactions:[]）
+   - 第 2 步切回「因子着色版」：需求 `pop514_dens`（5–14 岁人口密度）· 竞争 `nearest_m` + 服务圈（圈内绿/缺口橙）· 可达性 `road_density` · **安全 `crime_per_km2`**（2021 警情点/km²，负向；`crime_na` 无数据小区灰显）· **环境 `poll_per_km2`**（EPA 棕地/危废点密度 处/km²，负向，全县数据）
    - **数据覆盖说明**：`crime_pt_2021` 的 `USER_jurisdiction` 全为 `CO`（县警长辖区），SLCPD 辖区无数据 → 212 小区中 72 个有犯罪点、139 个有居民小区 `crime_na=true`（灰色）；这些小区按安全因子中位 0.5 参与打分，不参与安全归一化范围
    - 小地图右上角浮动标签 `.st-mini-tag`：第 1 步写原始数据名（学龄人口 / 学校 / 道路 / 犯罪点），第 2 步写因子名（学龄密度 / 竞争 / 道路密度 / 犯罪密度），由 `ST_MINI_TAG.raw|factor` 驱动
    - 点小图 `ST_FOCUS=need|comp|acc|safe` → 主地图只按该因子着色（蓝→红 5 级），再点还原；侧栏 `#stBlock2`（4 条色带 + 服务半径滑杆 + 覆盖读数）
-3. **加权打分**：`#stBlock5` 4 根权重滑杆（D 40 / C 35 / A 20 / S 15，合计自动归一）、`#stFill` 填色开关（默认开）、**候选排行 `#stRank` 前 12 并入此块下方**；
-   得分 = 100×(wD·D + wC·C + wA·A + wS·S)/Σw，其中 **S 取反归一**（犯罪密度越低分越高）；小区按 5 级暖色带 `ST_SCORE`（蓝→黄→红）填色
+3. **加权打分**：`#stBlock5` 5 根权重滑杆（D 35 / C 30 / A 18 / S 12 / P 15，合计自动归一）、`#stFill` 填色开关（默认开）、**候选排行 `#stRank` 前 12 并入此块下方**；
+   得分 = 100×(wD·D + wC·C + wA·A + wS·S + wP·P)/Σw，其中 **S、P 取反归一**（犯罪密度、污染密度越低分越高）；小区按 5 级暖色带 `ST_SCORE`（蓝→黄→红）填色
 4. **存在问题**：`#stPrep` 侧栏块 —— 数据获取 / 数据预处理 的自查提醒（系统已备好数据，自己做或让 AI 做要注意）
 
-- 数据：`school_tracts.geojson`（212 小区；`median_income` 哨兵码置 null；`crime_count / crime_per_km2` 由 **`crime_pt_2021.geojson`** 5408 警情点按点面叠加算得，5369 有效点、落入 5370 次/含边界重复计数说明）；
-  `schools.geojson`（247 公立 K–12 学校，level/enroll/district）
+- 数据：`school_tracts.geojson`（212 小区；`median_income` 哨兵码置 null；`crime_count / crime_per_km2` 由 **`crime_pt_2021.geojson`** 5408 警情点按点面叠加算得，5369 有效点、落入 5370 次/含边界重复计数说明；`poll_count / poll_haz / poll_brown / poll_per_km2` 由 **`pollution_risk.geojson`** 195 条（175 点 + 20 无几何）按点面叠加算得，174 个落入小区、70 个小区有污染点，1 个 Ogden 点在县外）；
+  `schools.geojson`（247 公立 K–12 学校，level/enroll/district）；`st_pollution_mini.json`（175 点 `[lon,lat,isHaz]`）
 - 数据准备示例：`tracts` 中 `total==0` 的 1 个小区不参与评分；min–max 只在 `total>0` 样本上做
 - 交互：点学校/小区 → `#stPop` 属性卡（小区含犯罪密度与犯罪数）；排行点击 → fit + 弹窗
 - `window.__ST__ = { state: STO, draw: stoDraw }` 调试导出；`stoZoom` 已移除（步骤切换不改视野）
