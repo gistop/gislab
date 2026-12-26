@@ -6152,6 +6152,9 @@ body.drawer-open { overflow: hidden; }
                     <button data-ly="schools" aria-pressed="true">现有学校 247</button>
                     <button data-ly="svc" aria-pressed="true">学校服务圈</button>
                   </div>
+                  <label class="ss-row ss-row-chk">
+                    <input type="checkbox" id="stHollow" checked><span>小区只用轮廓（镂空设色）</span>
+                  </label>
                   <div class="ss-panel-title">适宜性因子权重</div>
                   <label class="ss-row">
                     <span>需求 学龄人口密度</span>
@@ -19482,7 +19485,8 @@ var QSO = {
   hollow: false,   /* 普查区填色镂空：只描行政区划轮廓（底图/公园/缓冲透出来） */
   mode: 'explore', /* 'explore' 综合案例 | 'siting' 学校选址评价 */
   siting: { loaded: false, data: null, layers: {}, wD: 40, wC: 35, wA: 25, svc: 1600,
-            show: { tracts2: true, schools: true, svc: true }, rank: [], sel: null, loading: null },
+            show: { tracts2: true, schools: true, svc: true }, rank: [], sel: null, loading: null,
+            hollow: true },   /* 小区填色镂空：只描轮廓 + 得分色小圆标（默认开，底图/服务圈透出来） */
   data: null, layers: {}, selIds: {}, popup: null
 };
 var QS_FIELD = {
@@ -19944,16 +19948,25 @@ function stRenderAll() {
   tf.forEach(function (f) {
     var sel = S.sel && f.get('geoid') === S.sel;
     if (!(f.get('total') > 0)) {
-      f.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: 'rgba(143,163,181,0.12)' }),
+      f.setStyle(new ol.style.Style({ fill: new ol.style.Fill({ color: S.hollow ? 'rgba(143,163,181,0)' : 'rgba(143,163,181,0.12)' }),
         stroke: new ol.style.Stroke({ color: 'rgba(7,13,20,0.8)', width: 0.7 }) }));
       return;
     }
     var t = (f.get('_score') || 0) / 100;
-    f.setStyle(new ol.style.Style({
-      fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.72)' : stGreenFill(t) }),
-      stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(7,13,20,0.85)', width: sel ? 2.0 : 0.8 }),
-      zIndex: sel ? 30 : 0
-    }));
+    if (S.hollow) {
+      /* 镂空：不填充（底图/服务圈透出），用得分色描边 + 质心小圆标（圆越大/越亮 = 分数越高） */
+      f.setStyle(new ol.style.Style({
+        fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
+        stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : stGreenFill(t), width: sel ? 2.4 : (0.9 + 1.4 * t) }),
+        zIndex: sel ? 30 : 0
+      }));
+    } else {
+      f.setStyle(new ol.style.Style({
+        fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.72)' : stGreenFill(t) }),
+        stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(7,13,20,0.85)', width: sel ? 2.0 : 0.8 }),
+        zIndex: sel ? 30 : 0
+      }));
+    }
   });
   /* 服务圈 */
   var svcSrc = S.layers.svc.getSource(); svcSrc.clear();
@@ -19978,7 +19991,7 @@ function stRenderAll() {
   /* 图例（siting 模式） */
   var lg = document.getElementById('qsLegend');
   if (lg) {
-    lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>高 适宜性得分</span>' +
+    lg.innerHTML = '<span>' + (S.hollow ? '描边：低' : '低') + '</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>' + (S.hollow ? '高 适宜性得分' : '高 适宜性得分') + '</span>' +
       '<span class="ss-lg-sep"></span>' +
       '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#78e1ff"></span>小学</span>' +
       '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#c084fc"></span>初中</span>' +
@@ -20070,6 +20083,8 @@ function stInitEvents() {
       stRenderAll();
     });
   });
+  var hc = document.getElementById('stHollow');
+  if (hc) hc.addEventListener('change', function () { S.hollow = hc.checked; stRenderAll(); });
   [['stWD', 'wD', 'stWDv'], ['stWC', 'wC', 'stWCv'], ['stWA', 'wA', 'stWAv']].forEach(function (t) {
     var el = document.getElementById(t[0]), out = document.getElementById(t[2]);
     if (!el) return;
