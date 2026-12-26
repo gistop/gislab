@@ -1953,6 +1953,43 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .qs-rank-item .rm .s { font-size: 9.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .qs-rank-item .sc { flex: none; font: 600 12px/1 var(--mono, ui-monospace, monospace); color: #7ee2b8; }
 .st-block[hidden] { display: none; }
+
+/* ---- 学校选址：底部步骤条（宽屏：贴地图底部横向 6 步；窄屏放回侧栏纵向） ---- */
+.st-stepsbar {
+  position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+  z-index: 9; max-width: calc(100% - 130px);
+  pointer-events: auto;
+}
+/* 数字=圆标、文字更短（横向 6 步单行排得下）；完整名称放 title */
+.st-stepsbar .qs-steps { overflow-x: auto; scrollbar-width: none; }
+.st-stepsbar .qs-steps::-webkit-scrollbar { display: none; }
+.st-stepsbar .qs-steps {
+  flex-direction: row; flex-wrap: nowrap; align-items: stretch; gap: 4px;
+  padding: 6px; border-radius: 12px;
+  background: rgb(8 11 14 / 78%); border: 1px solid var(--op-line);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 10px 26px -14px rgb(0 0 0 / 60%);
+  overflow-x: auto;
+}
+.st-stepsbar .qs-steps button {
+  flex-direction: row; align-items: center; gap: 7px; white-space: nowrap;
+  padding: 7px 12px; border-radius: 9px; font-size: 12.5px;
+}
+.st-stepsbar .qs-steps button b { width: 22px; height: 22px; font-size: 11px; }
+.st-stepsbar .qs-steps button span { font-size: 12.5px; }
+/* 窄屏（<1024px，抽屉式导航）→ 步骤条放回侧栏纵向，隐藏底部条 */
+@media (max-width: 1023px) {
+  .st-stepsbar { position: static; transform: none; max-width: none; display: none; }
+  #stSideSteps { display: block; }
+}
+@media (min-width: 1024px) {
+  #stSideSteps { display: none; }
+}
+
+/* 大字号版（侧栏里那一份，只用在小屏） */
+.qs-steps.st-steps-inline button { font-size: 12.5px; }
+.qs-steps.st-steps-inline button b { width: 20px; height: 20px; font-size: 11px; }
+
 .qs-pop {
   position: absolute; z-index: 12; left: 50%; top: 50%; width: 250px; max-width: 72%;
   padding: 10px 12px; border-radius: 10px;
@@ -6162,6 +6199,17 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </div>
                 <div class="ss-legendbar" id="stLegend"></div>
+                <!-- 底部步骤条（宽屏贴地图底部；窄屏自动收进侧栏） -->
+                <div class="st-stepsbar" id="stStepsBar" role="group" aria-label="教学步骤">
+                  <div class="qs-steps st-steps-inline" id="stSteps">
+                  <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
+                  <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>需求：学龄人口密度</span></button>
+                  <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>竞争：距现有学校多远</span></button>
+                  <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>可达性：道路网密度</span></button>
+                  <button type="button" data-step="5" aria-pressed="false"><b>5</b><span>加权打分：合成综合得分</span></button>
+                  <button type="button" data-step="6" aria-pressed="false"><b>6</b><span>读结果：候选小区排行</span></button>
+                </div>
+                </div>
                 <div class="qs-pop" id="stPop" hidden></div>
                 <div class="ss-drawer" id="stDrawer">
                   <button class="ss-drawer-btn" id="stDrawerBtn" type="button" aria-expanded="false" aria-controls="stNote" aria-label="展开原理说明">
@@ -6181,14 +6229,15 @@ body.drawer-open { overflow: hidden; }
               </div>
               <aside class="ss-side" aria-label="学校选址参数">
                 <div class="ss-panel-title">数据 <small id="stDataName">salt lake · 2020 census</small></div>
-                <div class="qs-steps" id="stSteps">
+                
+                <div id="stSideSteps"><div class="qs-steps" id="stStepsSide">
                   <button type="button" data-step="1" aria-pressed="true"><b>1</b><span>看清问题：学校与小区</span></button>
                   <button type="button" data-step="2" aria-pressed="false"><b>2</b><span>需求：学龄人口密度</span></button>
                   <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>竞争：距现有学校多远</span></button>
                   <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>可达性：道路网密度</span></button>
                   <button type="button" data-step="5" aria-pressed="false"><b>5</b><span>加权打分：合成综合得分</span></button>
                   <button type="button" data-step="6" aria-pressed="false"><b>6</b><span>读结果：候选小区排行</span></button>
-                </div>
+                </div></div>
                 <div class="qs-tip" id="stTip">第 1 步 · 看清问题：蓝色=小学 紫色=初中 红色=高中，虚线圆是每所学校当前的服务圈。点击学校或小区看属性。</div>
 
                 <div class="st-block" id="stBlock2">
@@ -20190,8 +20239,13 @@ function stoInit() {
   STO.map.getView().setCenter(ol.proj.fromLonLat([-111.93, 40.62]));
   STO.map.getView().setZoom(10.4);
 
-  document.querySelectorAll('#stSteps button').forEach(function (b) {
-    b.addEventListener('click', function () { stoSetStep(+b.getAttribute('data-step')); });
+  var ST_SHORT = { 1: '看清问题', 2: '需求', 3: '竞争', 4: '可达性', 5: '加权打分', 6: '读结果' };
+  document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) {
+    var n = +b.getAttribute('data-step');
+    var full = b.querySelector('span') ? b.querySelector('span').textContent : '';
+    b.title = n + ' · ' + full;
+    if (b.closest('#stStepsBar')) { var sp = b.querySelector('span'); if (sp) sp.textContent = ST_SHORT[n] || full; }
+    b.addEventListener('click', function () { stoSetStep(n); });
   });
   document.querySelectorAll('#stLayers button').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -20281,7 +20335,7 @@ function stTier(f, key) {
 
 function stoSetStep(n) {
   STO.step = n;
-  document.querySelectorAll('#stSteps button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-step') === n)); });
+  document.querySelectorAll('#stStepsBar [data-step], #stSideSteps [data-step]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-step') === n)); });
   var tip = document.getElementById('stTip'); if (tip) tip.textContent = '第 ' + n + ' 步 · ' + ST_TIP[n - 1];
   ['stBlock2', 'stBlock3', 'stBlock4', 'stBlock5', 'stBlock6'].forEach(function (id, i) {
     var el = document.getElementById(id); if (el) el.hidden = (i + 2 !== n);
