@@ -2786,117 +2786,24 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   .cm-drop { display: none; }
 }
 
-/* ---------- 栅格编辑（Raster Edit，iframe 内嵌） ---------- */
-.re-stage {
-  display: flex; flex-direction: column; min-height: 0;
-  background: #0c0e12;
-}
-.re-body {
-  position: relative; flex: 1 1 auto; min-height: 0;
-  /* 顶部留 60px 给 float-ops（fixed 右上角 38px 高）避免遮挡「打开/演示数据」 */
-  margin: 62px 12px 12px; border-radius: 10px;
-  border: 1px solid var(--op-line);
-  background: #14161a; overflow: hidden;
-}
-.re-frame {
-  display: block; width: 100%; height: 100%;
-  border: 0; background: transparent;
-  opacity: 0; transition: opacity .22s var(--ease);
-}
-.re-frame.is-ready { opacity: 1; }
+/* ---------- 栅格编辑（Raster Edit）—— 原生 .ss-* 布局 + OpenLayers ---------- */
 .re-loading {
-  position: absolute; inset: 0; z-index: 2;
+  position: absolute; inset: 0; z-index: 20;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-  background: #14161a; color: var(--muted); font-family: var(--font-body); font-size: 11.5px;
+  background: rgb(10 13 17 / 86%); color: var(--muted); font-family: var(--font-body); font-size: 11.5px;
   transition: opacity .2s var(--ease);
 }
 .re-loading[hidden] { display: none !important; }
-.re-spinner {
+.re-spin {
   width: 22px; height: 22px; border-radius: 50%;
   border: 2px solid rgb(240 179 90 / 20%); border-top-color: #f0b35a;
   animation: reSpin .8s linear infinite;
 }
 @keyframes reSpin { to { transform: rotate(360deg); } }
-
-@media (max-width: 700px) {
-  .re-body { margin: 8px; }
-}
-
-/* 栅格编辑页左上角「展开/收拢」说明抽屉（同 ls-drawer 规格，前缀 re-；放在 re-body 内压在 iframe 上） */
-.re-drawer {
-  position: absolute; top: 14px; left: 18px; z-index: 7;
-  display: flex; align-items: flex-start; gap: 8px;
-  pointer-events: none;
-}
-.re-drawer > * { pointer-events: auto; }
-.re-drawer-btn {
-  flex: none; width: 32px; height: 32px; padding: 0;
-  display: grid; place-items: center;
-  border-radius: 50%;
-  border: 1px solid var(--op-line);
-  background: rgba(8, 11, 14, 0.72);
-  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-  color: var(--muted); cursor: pointer;
-  transition: color .14s var(--ease), border-color .14s var(--ease), background .14s var(--ease),
-              box-shadow .2s var(--ease);
-}
-.re-drawer-ico { display: block; transition: opacity .16s var(--ease), transform .16s var(--ease); }
-.re-drawer-btn .re-ico-in  { display: none; }
-.re-drawer-btn .re-ico-out { display: block; }
-.re-drawer-btn[aria-expanded="true"] .re-ico-in  { display: block; }
-.re-drawer-btn[aria-expanded="true"] .re-ico-out { display: none; }
-.re-drawer-btn:hover { color: var(--brass); border-color: rgb(226 185 121 / 45%); }
-.re-drawer-btn[aria-expanded="true"] {
-  color: var(--brass); border-color: rgb(226 185 121 / 55%);
-  background: rgb(226 185 121 / 10%);
-  box-shadow: 0 0 10px rgb(226 185 121 / 28%);
-}
-.re-note {
-  max-width: 430px; margin: 0;
-  padding: 10px 14px; border-radius: 10px;
-  background: rgba(8, 11, 14, 0.78);
-  border: 1px solid var(--op-line);
-  backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
-  pointer-events: none;
-  transform-origin: 0 0;
-  clip-path: inset(0 100% 0 0 round 10px);
-  transform: scale(.9);
-  opacity: 0;
-  transition: transform .34s cubic-bezier(.34,1.56,.64,1),
-              clip-path .3s cubic-bezier(.16,1,.3,1),
-              opacity .18s var(--ease),
-              box-shadow .35s var(--ease);
-  box-shadow: 0 0 0 0 rgba(226, 185, 121, 0);
-}
-.re-drawer.is-open .re-note {
-  clip-path: inset(0 0 0 0 round 10px);
-  transform: scale(1);
-  opacity: 1;
-  pointer-events: auto;
-  box-shadow: 0 8px 24px -10px rgba(226, 185, 121, .28);
-}
-.re-drawer:not(.is-open) .re-note { visibility: hidden; }
-.re-drawer.is-open .re-note { visibility: visible; }
-.re-note-main {
-  margin: 0; font-family: var(--font-body); font-size: 12.5px; line-height: 1.62;
-  color: var(--text-2);
-}
-.re-note-main b { font-family: var(--font-mono); font-weight: 600; color: var(--brass); }
-.re-note > * {
-  opacity: 0; transform: translateY(7px);
-  transition: opacity .26s var(--ease), transform .26s var(--ease);
-}
-.re-drawer.is-open .re-note > * { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) {
-  .re-note, .re-note > * { transition: none !important; }
-  .re-note { clip-path: none; transform: none; }
-  .re-drawer.is-open .re-note > * { transform: none; }
-}
-@media (max-width: 700px) {
-  .re-drawer { top: 12px; left: 12px; }
-  .re-note { max-width: calc(100vw - 110px); padding: 8px 11px; }
-  .re-drawer:not(.is-open) .re-note { display: none; }
-}
+/* 侧栏里的数字输入框（与 ss-row 对齐） */
+.ss-side input[type=number] { -moz-appearance: textfield; }
+.ss-side input[type=number]::-webkit-inner-spin-button,
+.ss-side input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---------- 遥感影像（像素视角 / 数据立方 双视角） ---------- */
 .rs-stage {
@@ -5663,36 +5570,100 @@ body.drawer-open { overflow: hidden; }
 
         <!-- ============ 数据编辑 · 栅格编辑（Raster Edit） ============ -->
         <div class="view" data-demo="edit" data-sub="edit-raster">
-          <div class="map-stage re-stage" id="reStage">
-            <div class="re-body" id="reBody">
-              <!-- 左上角「展开/收拢」说明抽屉（参考透视投影 pp-drawer / 栅格化 vrg-drawer） -->
-              <div class="re-drawer" id="reDrawer">
-                <button class="re-drawer-btn" id="reDrawerBtn" type="button"
-                        aria-expanded="false" aria-controls="reNote"
-                        aria-label="展开说明">
-                  <svg class="re-drawer-ico re-ico-in" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                       stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/>
-                    <path d="M15.5 15.5 8.5 8.5"/>
-                    <path d="M8.5 13.2V8.5h4.7"/>
-                  </svg>
-                  <svg class="re-drawer-ico re-ico-out" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                       stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/>
-                    <path d="M8.5 8.5 15.5 15.5"/>
-                    <path d="M10.8 15.5h4.7v-4.7"/>
-                  </svg>
-                </button>
-                <aside class="re-note" id="reNote" role="note">
-                  <p class="re-note-main">栅格编辑是对像元值的修改，如重分类、滑动窗口运算、重采样、裁剪与掩膜。</p>
-                </aside>
+          <div class="map-stage ss-stage" id="reStage">
+            <div class="ss-main">
+              <div class="ss-mapwrap">
+                <div class="ss-map" id="reMap"></div>
+                <div class="ss-ctrl-stack" data-ctrl="reMap">
+                  <div class="ss-bm" data-ssbm="reMap" role="group" aria-label="底图切换">
+                    <button class="ss-bm-toggle" type="button" aria-expanded="false" aria-label="切换底图" title="切换底图"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button>
+                    <div class="ss-bm-panel">
+                      <button data-bm="tdtImg" aria-pressed="false" title="天地图影像（含注记）">天地图影像</button>
+                      <button data-bm="tdtVec" aria-pressed="false" title="天地图矢量（含注记）">天地图矢量</button>
+                      <button data-bm="imagery" aria-pressed="true" title="Esri 卫星影像">Esri 影像</button>
+                      <button data-bm="dark" aria-pressed="false" title="Esri 暗灰底图">Esri 暗灰</button>
+                      <button data-bm="esriTopo" aria-pressed="false" title="Esri World Topographic Map 地形图（等高线 + 山体阴影 + 道路注记，免 key）">Esri 地形</button>
+                      <button data-bm="s2" aria-pressed="false" title="Sentinel-2 cloudless 2016（EOX，10 m 无云，CC BY 4.0）">Sentinel-2</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="ss-legendbar" id="reLegend"></div>
+                <div class="ss-drawer" id="reDrawer">
+                  <button class="ss-drawer-btn" id="reDrawerBtn" type="button" aria-expanded="false" aria-controls="reNote" aria-label="展开原理说明">
+                    <svg class="ss-drawer-ico ss-ico-in" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/><path d="M15.5 15.5 8.5 8.5"/><path d="M8.5 13.2V8.5h4.7"/></svg>
+                    <svg class="ss-drawer-ico ss-ico-out" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/><path d="M8.5 8.5 15.5 15.5"/><path d="M10.8 15.5h4.7v-4.7"/></svg>
+                  </button>
+                  <aside class="ss-note-panel" id="reNote" role="note">
+                    <div class="ss-kde-principle">
+                      <p class="ss-kp-lead">栅格编辑：改的是「像元值」</p>
+                      <p class="ss-kp-p">一张栅格 = 一张二维数组。每个像元有一个值，地理参考把它钉到地面上（像元 → 行列 → 坐标）。编辑就是在数组上做运算：整波段 <b>+ − × ÷</b> 一个常数，或只改<b>区域内</b>的像元。</p>
+                      <p class="ss-kp-p"><b>NoData</b> 不参与运算、始终保持 NoData；整数类型结果会按原数据类型裁剪（如 16 位钳到 ±32767）；编辑只存在浏览器内存里，不动原文件。</p>
+                      <p class="ss-kp-formula">新值 = f(旧值) × w(像元) ，w=1 在选区内，w=0 在选区外</p>
+                      <p class="ss-kp-hint">操作可撤销，直到「还原原图」。区域判定：像元中心落在多边形内。</p>
+                    </div>
+                  </aside>
+                </div>
+                <div class="re-loading" id="reLoading"><div class="re-spin" aria-hidden="true"></div><span id="reLoadText">正在载入栅格数据…</span></div>
               </div>
-              <div class="re-loading" id="reLoading">
-                <div class="re-spinner" aria-hidden="true"></div>
-                <span id="reLoadText">正在载入栅格编辑实验室…</span>
-              </div>
-              <iframe class="re-frame" id="reFrame" title="栅格编辑实验室"
-                      referrerpolicy="no-referrer"></iframe>
+              <aside class="ss-side" aria-label="栅格编辑参数">
+                <div class="ss-panel-title">数据 <small id="reDataName">medellin_dem · 30m</small></div>
+                <label class="ss-row">
+                  <span>数据源</span>
+                  <select id="reSrc" class="qs-sel" style="flex:1 1 auto;min-width:0">
+                    <option value="medellin">麦德林 DEM · 30m</option>
+                    <option value="bcn">巴塞罗那 NDVI</option>
+                  </select>
+                </label>
+                <div class="ss-stats" id="reMeta"></div>
+                <div class="ss-panel-title" style="margin-top:6px">显示</div>
+                <label class="ss-row">
+                  <span>波段</span>
+                  <select id="reBand" class="qs-sel" style="flex:1 1 auto;min-width:0"></select>
+                </label>
+                <div class="ss-btns" id="reRamp" role="group" aria-label="色带">
+                  <button data-ramp="terrain" aria-pressed="true">地形</button>
+                  <button data-ramp="viridis" aria-pressed="false">Viridis</button>
+                  <button data-ramp="magma" aria-pressed="false">Magma</button>
+                  <button data-ramp="gray" aria-pressed="false">灰度</button>
+                </div>
+                <label class="ss-row"><span>透明度</span><input type="range" id="reOpa" min="0" max="100" step="5" value="90"><output id="reOpav">90%</output></label>
+                <div class="ss-panel-title" style="margin-top:6px">整波段运算</div>
+                <div class="ss-btns" id="reOp" role="group" aria-label="运算符">
+                  <button data-op="+" aria-pressed="true">＋</button>
+                  <button data-op="-" aria-pressed="false">－</button>
+                  <button data-op="*" aria-pressed="false">×</button>
+                  <button data-op="/" aria-pressed="false">÷</button>
+                </div>
+                <label class="ss-row"><span>常数</span><input type="number" id="reOperand" value="1.1" step="any" style="flex:1 1 auto;min-width:0;background:rgb(255 255 255 / 6%);border:1px solid var(--op-line);border-radius:6px;color:var(--text);padding:2px 6px;font-size:11px"><output id="reOperandv" hidden></output></label>
+                <div class="ss-btns" style="margin-top:4px">
+                  <button id="reArithPreview" type="button">预览</button>
+                  <button id="reArithApply" type="button">应用</button>
+                </div>
+                <div class="ss-note" id="reArithNote">选运算符与常数后点「预览」。</div>
+                <div class="ss-panel-title" style="margin-top:6px">区域像元编辑</div>
+                <div class="ss-btns" id="reDrawTool" role="group" aria-label="选区工具">
+                  <button data-tool="rect" aria-pressed="true">矩形</button>
+                  <button data-tool="poly" aria-pressed="false">多边形</button>
+                  <button data-tool="clear" aria-pressed="false">清除</button>
+                </div>
+                <div class="ss-note" id="reAoiInfo">尚未框选：用「矩形」拖拽，或用「多边形」逐点单击圈一个区域。</div>
+                <div class="ss-btns" id="reMode" role="group" aria-label="区域编辑方式">
+                  <button data-mode="set" aria-pressed="true">设为</button>
+                  <button data-mode="add" aria-pressed="false">＋</button>
+                  <button data-mode="sub" aria-pressed="false">－</button>
+                  <button data-mode="mul" aria-pressed="false">×</button>
+                  <button data-mode="div" aria-pressed="false">÷</button>
+                </div>
+                <label class="ss-row"><span>数值</span><input type="number" id="reEditVal" value="3000" step="any" style="flex:1 1 auto;min-width:0;background:rgb(255 255 255 / 6%);border:1px solid var(--op-line);border-radius:6px;color:var(--text);padding:2px 6px;font-size:11px"></label>
+                <div class="ss-btns" style="margin-top:4px">
+                  <button id="reEditApply" type="button">应用编辑</button>
+                  <button id="reUndo" type="button">撤销</button>
+                  <button id="reReset" type="button">还原原图</button>
+                </div>
+                <div class="ss-note" id="reEditNote"></div>
+                <div class="ss-panel-title" style="margin-top:6px">读数</div>
+                <div class="ss-stats" id="reStats"></div>
+              </aside>
             </div>
           </div>
         </div>
@@ -15743,63 +15714,6 @@ window.__VRG__ = V;
 })();
 
 
-/* ============================================================
-   栅格编辑（数据编辑 → 栅格编辑）
-   ------------------------------------------------------------
-   内嵌 assets/rs-edit/index.html（640KB 单文件，自包含 geotiff.js + wasm）。
-   与遥感影像同套路：iframe 隔离，进视图才加载。
-   ============================================================ */
-(function () {
-'use strict';
-
-var RE = { inited: false, loaded: false };
-
-function rId(id) { return document.getElementById(id); }
-
-function reLoad() {
-  var f = rId('reFrame');
-  var ld = rId('reLoading');
-  if (!f || RE.loaded) { if (ld) ld.hidden = true; return; }
-  RE.loaded = true;
-  f.src = 'rs-edit/index.html';
-  f.onload = function () {
-    setTimeout(function () {
-      if (ld) ld.hidden = true;
-      f.classList.add('is-ready');
-    }, 120);
-  };
-  f.onerror = function () {
-    if (ld) ld.hidden = true;
-  };
-}
-
-function reInit() {
-  if (RE.inited) return;
-  if (!rId('reStage')) return;
-  RE.inited = true;
-  /* 左上角「展开/收拢」说明抽屉（同 ls-drawer / vrg-drawer 交互） */
-  var reDr = rId('reDrawer'), reDrB = rId('reDrawerBtn');
-  if (reDr && reDrB) {
-    reDrB.addEventListener('click', function () {
-      var open = !reDr.classList.contains('is-open');
-      reDr.classList.toggle('is-open', open);
-      reDrB.setAttribute('aria-expanded', String(open));
-      reDrB.setAttribute('aria-label', open ? '收起说明' : '展开说明');
-    });
-  }
-  reLoad();
-}
-
-window.addEventListener('gislab:view-edit', function () {
-  requestAnimationFrame(function () { if (rId('reStage')) reInit(); });
-});
-
-document.addEventListener('DOMContentLoaded', function () {
-  if (document.querySelector('.view.is-active[data-sub="edit-raster"]')) requestAnimationFrame(reInit);
-});
-
-window.__RE__ = RE;
-})();
 
 
 /* ===== 空间关系（DE-9IM） ===== */
@@ -20289,6 +20203,418 @@ function stoShowBlocks() {
 
 window.__ST__ = { state: STO, draw: stoDraw };
 
+/* ============================================================
+   栅格编辑（数据编辑 → 栅格编辑）—— 原生 .ss-* 布局 + OpenLayers
+   ------------------------------------------------------------
+   数据：assets/classification/{medellin_dem,bcn_NDVI}.tif（EPSG:4326，geotiff.js 读取）
+   显示：canvas 着色 → dataURL → ol.source.ImageStatic（落在 OL 底图上）
+   编辑：整波段四则运算（常数）；区域像元编辑（OL Draw 矩形/多边形 → 像元中心判定）
+   ============================================================ */
+var REO = {
+  inited: false, map: null, layer: null, aoiSrc: null, drawLayer: null, drawInt: null,
+  src: 'medellin', loading: null,
+  raster: null,          /* { w, h, bbox, band(Float32Array), orig(Uint8/Float32 copy), nodata, min, max } */
+  bandIdx: 0, ramp: 'terrain', opacity: 0.9,
+  op: '+', operand: 1.1,
+  tool: 'rect', mode: 'set', editVal: 3000,
+  aoi: null,             /* OL geometry (3857) */
+  history: [],           /* 栈：每个元素是 band 快照（Float32Array 拷贝） */
+  pendingPreview: null
+};
+
+/* 色带（与 rs-edit 同款 4 套） */
+var RE_RAMPS = {
+  terrain: [[0.0, 38, 84, 92], [0.25, 64, 132, 104], [0.5, 168, 178, 92], [0.75, 196, 148, 96], [1.0, 248, 240, 226]],
+  viridis: [[0.0, 68, 1, 84], [0.25, 59, 82, 139], [0.5, 33, 145, 140], [0.75, 94, 201, 98], [1.0, 253, 231, 37]],
+  magma: [[0.0, 0, 0, 4], [0.25, 81, 18, 124], [0.5, 183, 55, 121], [0.75, 252, 137, 97], [1.0, 252, 253, 191]],
+  gray: [[0.0, 16, 18, 22], [1.0, 244, 241, 234]]
+};
+function reRampColor(t, name) {
+  var ramp = RE_RAMPS[name] || RE_RAMPS.terrain;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  for (var i = 1; i < ramp.length; i++) {
+    if (t <= ramp[i][0]) {
+      var a = ramp[i - 1], b = ramp[i], k = (t - a[0]) / (b[0] - a[0] || 1);
+      return [Math.round(a[1] + (b[1] - a[1]) * k), Math.round(a[2] + (b[2] - a[2]) * k), Math.round(a[3] + (b[3] - a[3]) * k)];
+    }
+  }
+  var last = ramp[ramp.length - 1];
+  return [last[1], last[2], last[3]];
+}
+var RE_SRCS = {
+  medellin: { url: 'assets/classification/medellin_dem.tif', label: '麦德林 DEM · 30m', name: 'medellin_dem' },
+  bcn: { url: 'assets/classification/bcn_NDVI.tif', label: '巴塞罗那 NDVI', name: 'bcn_NDVI' }
+};
+var RE_MSG = { nodata: 'NoData 不参与运算，始终保持 NoData' };
+
+function reBandMinMax(band, nodata) {
+  var mn = Infinity, mx = -Infinity, valid = 0;
+  for (var i = 0; i < band.length; i++) {
+    var v = band[i];
+    if (v !== v || (nodata !== null && nodata !== undefined && v === nodata)) continue;
+    if (v < mn) mn = v; if (v > mx) mx = v; valid++;
+  }
+  return { min: valid ? mn : 0, max: valid ? mx : 0, valid: valid, nodata: band.length - valid };
+}
+
+/* 渲染：band → canvas → dataURL → ImageStatic */
+function reRender() {
+  var R = REO.raster; if (!R || !REO.layer) return;
+  var w = R.w, h = R.h, band = R.band, nd = R.nodata;
+  var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  var cx = cv.getContext('2d'); var img = cx.createImageData(w, h); var d = img.data;
+  var span = (R.max - R.min) || 1;
+  for (var i = 0; i < band.length; i++) {
+    var v = band[i], o = i * 4;
+    if (v !== v || (nd !== null && nd !== undefined && v === nd)) { d[o + 3] = 0; continue; }
+    var c = reRampColor((v - R.min) / span, REO.ramp);
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 235;
+  }
+  cx.putImageData(img, 0, 0);
+  var extent = ol.proj.transformExtent(R.bbox, 'EPSG:4326', 'EPSG:3857');
+  REO.layer.setSource(new ol.source.ImageStatic({
+    url: cv.toDataURL('image/png'),
+    projection: 'EPSG:3857',
+    imageExtent: extent,
+    imageSize: [w, h],
+    interpolate: false
+  }));
+  REO.layer.setOpacity(REO.opacity);
+  /* 图例 */
+  var lg = document.getElementById('reLegend');
+  if (lg) {
+    var c0 = reRampColor(0, REO.ramp), c1 = reRampColor(1, REO.ramp);
+    var grad = 'linear-gradient(90deg,' + RE_RAMPS[REO.ramp].map(function (s) { return 'rgb(' + s[1] + ',' + s[2] + ',' + s[3] + ')'; }).join(',') + ')';
+    lg.innerHTML = '<span>' + R.min.toFixed(1) + '</span><span class="ss-lg-ramp" style="background:' + grad + '"></span><span>' + R.max.toFixed(1) + ' ' + (REO.src === 'bcn' ? 'NDVI' : '高程 m') + '</span>' +
+      '<span class="ss-lg-sep"></span><span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px solid #ffd166"></span>选区</span>';
+  }
+  reDrawStats();
+}
+
+function reDrawStats() {
+  var R = REO.raster; if (!R) return;
+  var st = reBandMinMax(R.band, R.nodata);
+  var el = document.getElementById('reStats');
+  if (el) el.innerHTML = '<div class="ss-stat"><span>像元数</span><b>' + (R.w * R.h).toLocaleString('en-US') + '</b></div>' +
+    '<div class="ss-stat"><span>有效 / NoData</span><b>' + st.valid.toLocaleString('en-US') + ' / ' + st.nodata.toLocaleString('en-US') + '</b></div>' +
+    '<div class="ss-stat"><span>值域</span><b>' + st.min.toFixed(1) + ' – ' + st.max.toFixed(1) + '</b></div>' +
+    '<div class="ss-stat"><span>均值</span><b>' + (st.valid ? ((st.min + st.max) / 2).toFixed(1) : '—') + '</b></div>';
+  var meta = document.getElementById('reMeta');
+  if (meta) meta.innerHTML = '<div class="ss-stat"><span>尺寸</span><b>' + R.w + ' × ' + R.h + '</b></div>' +
+    '<div class="ss-stat"><span>坐标</span><b>WGS84（EPSG:4326）</b></div>';
+}
+
+/* 加载 GeoTIFF */
+function reLoadSrc(key) {
+  var S = RE_SRCS[key] || RE_SRCS.medellin;
+  REO.src = key;
+  var ld = document.getElementById('reLoading');
+  if (ld) { ld.hidden = false; var lt = document.getElementById('reLoadText'); if (lt) lt.textContent = '正在载入 ' + S.label + '…'; }
+  var mod = window.GeoTIFF;
+  if (!mod) { if (ld) ld.hidden = true; return Promise.reject(new Error('GeoTIFF 不可用')); }
+  return fetch(S.url).then(function (r) { return r.arrayBuffer(); })
+    .then(function (buf) { return mod.fromArrayBuffer(buf); })
+    .then(function (t) { return t.getImage(); })
+    .then(function (img) {
+      var w = img.getWidth(), h = img.getHeight();
+      var bbox = img.getBoundingBox();
+      var nodata = null;
+      try { nodata = img.getGDALNoData(); } catch (e) {}
+      if (nodata != null && isNaN(+nodata)) nodata = null; else if (nodata != null) nodata = +nodata;
+      return img.readRasters({ samples: [0] }).then(function (ras) {
+        var src = ras[0];
+        var band = new Float32Array(src.length);
+        for (var i = 0; i < src.length; i++) band[i] = src[i];
+        void nodata;
+        REO.raster = { w: w, h: h, bbox: bbox, band: band, orig: band.slice(), nodata: nodata, min: 0, max: 1 };
+        var st = reBandMinMax(band, nodata);
+        REO.raster.min = st.min; REO.raster.max = st.max;
+        REO.bandIdx = 0; REO.history = [];
+        REO.aoi = null; if (REO.aoiSrc) REO.aoiSrc.clear();
+        /* 重建选区工具（换数据源后旧交互不需要） */
+        if (REO.drawInt) { REO.map.removeInteraction(REO.drawInt); REO.drawInt = null; }
+        reSetTool(REO.tool);
+        var dn = document.getElementById('reDataName'); if (dn) dn.textContent = S.label;
+        /* 波段下拉：单波段也给一个选项 */
+        var bsel = document.getElementById('reBand');
+        if (bsel) {
+          var nb = 1; try { nb = img.getSamplesPerPixel() || 1; } catch (e) {}
+          bsel.innerHTML = '';
+          for (var bi = 0; bi < nb; bi++) {
+            var o = document.createElement('option');
+            o.value = bi; o.textContent = nb === 1 ? '波段 1' : '波段 ' + (bi + 1);
+            bsel.appendChild(o);
+          }
+          bsel.value = '0';
+        }
+        reRender();
+        reFit();
+        if (ld) ld.hidden = true;
+        return REO.raster;
+      });
+    }).catch(function (e) {
+      if (ld) ld.hidden = true;
+      var note = document.getElementById('reEditNote'); if (note) note.textContent = '加载失败：' + e.message;
+      throw e;
+    });
+}
+
+function reFit() {
+  var R = REO.raster; if (!R) return;
+  var ext = ol.proj.transformExtent(R.bbox, 'EPSG:4326', 'EPSG:3857');
+  REO.map.getView().fit(ext, { padding: [40, 40, 40, 40], duration: 0 });
+}
+
+/* ---------- 区域像元编辑 ---------- */
+function reAoiPixels() {
+  var R = REO.raster; if (!R || !REO.aoi) return null;
+  var geom = REO.aoi.clone().transform('EPSG:3857', 'EPSG:4326');
+  var ring = geom.getCoordinates()[0];
+  var bbox = R.bbox;
+  var cols = [];
+  /* 用 bbox 扫描像元中心：像元中心落在多边形内（射线法） */
+  var dx = (bbox[2] - bbox[0]) / R.w, dy = (bbox[3] - bbox[1]) / R.h;
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  ring.forEach(function (p) { if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0]; if (p[1] < minY) minY = p[1]; if (p[1] > maxY) maxY = p[1]; });
+  var c0 = Math.max(0, Math.floor((minX - bbox[0]) / dx)), c1 = Math.min(R.w - 1, Math.ceil((maxX - bbox[0]) / dx));
+  var r0 = Math.max(0, Math.floor((bbox[3] - maxY) / dy)), r1 = Math.min(R.h - 1, Math.ceil((bbox[3] - minY) / dy));
+  var inRing = function (x, y) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  };
+  for (var r = r0; r <= r1; r++) {
+    var cy = bbox[3] - (r + 0.5) * dy;
+    for (var c = c0; c <= c1; c++) {
+      var cx = bbox[0] + (c + 0.5) * dx;
+      if (inRing(cx, cy)) cols.push(r * R.w + c);
+    }
+  }
+  return cols;
+}
+
+function reApplyEdit() {
+  var R = REO.raster; if (!R) return;
+  var idx = reAoiPixels();
+  if (!idx || !idx.length) { var n0 = document.getElementById('reEditNote'); if (n0) n0.textContent = '请先在图上框选区域。'; return; }
+  REO.history.push(R.band.slice());
+  var val = +REO.editVal, mode = REO.mode, nd = R.nodata;
+  var done = 0, skipped = 0;
+  for (var k = 0; k < idx.length; k++) {
+    var i = idx[k], v = R.band[i];
+    if (v !== v || (nd !== null && nd !== undefined && v === nd)) { skipped++; continue; }
+    var res;
+    if (mode === 'set') res = val;
+    else if (mode === 'add') res = v + val;
+    else if (mode === 'sub') res = v - val;
+    else if (mode === 'mul') res = v * val;
+    else if (mode === 'div') res = val === 0 ? NaN : v / val;
+    if (!isFinite(res)) { R.band[i] = NaN; continue; }
+    R.band[i] = res; done++;
+  }
+  REO.max = reBandMinMax(R.band, R.nodata).max;
+  reRender();
+  var n = document.getElementById('reEditNote');
+  if (n) n.textContent = '已编辑 ' + idx.length + ' 个像元（' + ({ set: '设为', add: '＋', sub: '－', mul: '×', div: '÷' }[mode]) + ' ' + val + '），其中 NoData ' + skipped + ' 个。';
+}
+
+function reApplyArith() {
+  var R = REO.raster; if (!R) return;
+  var op = REO.op, val = +REO.operand;
+  var before = R.band;
+  var out = new Float32Array(before.length);
+  var nd = R.nodata;
+  for (var i = 0; i < before.length; i++) {
+    var v = before[i];
+    if (v !== v || (nd !== null && nd !== undefined && v === nd)) { out[i] = NaN; continue; }
+    var res;
+    if (op === '+') res = v + val;
+    else if (op === '-') res = v - val;
+    else if (op === '*') res = v * val;
+    else if (op === '/') res = val === 0 ? NaN : v / val;
+    out[i] = res;
+  }
+  REO.history.push(before.slice());
+  R.band = out;
+  var st = reBandMinMax(out, nd);
+  R.min = st.min; R.max = st.max;
+  R.max = st.max;
+  reRender();
+  var note = document.getElementById('reArithNote');
+  if (note) note.textContent = '已对整波段应用 ' + ({ '+': '＋', '-': '－', '*': '×', '/': '÷' }[op]) + ' ' + val + '，值域变为 ' + R.min.toFixed(2) + ' – ' + R.max.toFixed(2) + '。';
+}
+
+function reUndo() {
+  var R = REO.raster; if (!R || !REO.history.length) return;
+  R.band = REO.history.pop();
+  var st = reBandMinMax(R.band, R.nodata); R.min = st.min; R.max = st.max;
+  reRender();
+}
+
+/* ---------- 选区绘制 ---------- */
+function reSetTool(tool) {
+  REO.tool = tool;
+  document.querySelectorAll('#reDrawTool button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tool') === tool)); });
+  if (REO.drawInt) { REO.map.removeInteraction(REO.drawInt); REO.drawInt = null; }
+  if (!REO.map) return;
+  if (tool === 'clear') {
+    REO.aoi = null; if (REO.aoiSrc) REO.aoiSrc.clear();
+    var info = document.getElementById('reAoiInfo'); if (info) info.textContent = '已清除选区。';
+    return;
+  }
+  if (tool === 'rect') {
+    /* 矩形：用 DragBox 直接拖拽画框 */
+    REO.drawInt = new ol.interaction.DragBox({
+      style: new ol.style.Style({
+        stroke: new ol.style.Stroke({ color: '#ffd166', width: 2, lineDash: [6, 4] }),
+        fill: new ol.style.Fill({ color: 'rgba(255,209,102,0.12)' })
+      })
+    });
+    REO.drawInt.on('boxend', function () {
+      REO.aoi = REO.drawInt.getGeometry().clone();
+      REO.aoiSrc.clear();
+      var info = document.getElementById('reAoiInfo');
+      if (info) {
+        var idx = reAoiPixels();
+        info.textContent = '已框选矩形：' + (idx ? idx.length : 0) + ' 个像元在选区内（像元中心判定）。';
+      }
+    });
+    REO.map.addInteraction(REO.drawInt);
+    return;
+  }
+  /* 多边形：逐点单击、双击结束 */
+  REO.drawInt = new ol.interaction.Draw({
+    source: REO.aoiSrc,
+    type: 'Polygon',
+    freehandCondition: ol.events.condition.never,
+    style: new ol.style.Style({
+      stroke: new ol.style.Stroke({ color: '#ffd166', width: 2, lineDash: [6, 4] }),
+      fill: new ol.style.Fill({ color: 'rgba(255,209,102,0.12)' }),
+      image: new ol.style.Circle({ radius: 3, fill: new ol.style.Fill({ color: '#ffd166' }) })
+    })
+  });
+  REO.drawInt.on('drawend', function (ev) {
+    REO.aoi = ev.feature.getGeometry().clone();
+    REO.aoiSrc.clear();
+    var info = document.getElementById('reAoiInfo');
+    if (info) {
+      var idx = reAoiPixels();
+      info.textContent = '已框选多边形：' + (idx ? idx.length : 0) + ' 个像元在选区内（像元中心判定）。';
+    }
+  });
+  REO.map.addInteraction(REO.drawInt);
+}
+
+/* ---------- 初始化 ---------- */
+function reInit() {
+  if (REO.inited) return;
+  if (!$id('reStage')) return;
+  REO.inited = true;
+  REO.map = mkMap('reMap');
+  REO.map.getView().setCenter(ol.proj.fromLonLat([-75.55, 6.23]));
+  REO.map.getView().setZoom(11);
+  /* 栅格图层 */
+  /* 1x1 透明 PNG 占位（首次 reRender 会换成真实着色图） */
+  var BLANK_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  REO.layer = new ol.layer.Image({ source: new ol.source.ImageStatic({ url: BLANK_PNG,
+    imageExtent: [-8400000, 720000, -8400001, 720001] }), opacity: 0.9, zIndex: 5 });
+  REO.map.addLayer(REO.layer);
+  REO.aoiSrc = new ol.source.Vector();
+  REO.drawLayer = new ol.layer.Vector({ source: REO.aoiSrc, zIndex: 10 });
+  REO.map.addLayer(REO.drawLayer);
+
+  /* 抽屉 */
+  var dr = $id('reDrawer'), drB = $id('reDrawerBtn');
+  if (dr && drB) drB.addEventListener('click', function () {
+    var open = !dr.classList.contains('is-open');
+    dr.classList.toggle('is-open', open);
+    drB.setAttribute('aria-expanded', String(open));
+    drB.setAttribute('aria-label', open ? '收起原理说明' : '展开原理说明');
+  });
+
+  /* 数据源 */
+  var srcSel = $id('reSrc');
+  if (srcSel) srcSel.addEventListener('change', function () { reLoadSrc(srcSel.value); });
+
+  /* 色带 */
+  document.querySelectorAll('#reRamp button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      REO.ramp = b.getAttribute('data-ramp');
+      document.querySelectorAll('#reRamp button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      reRender();
+    });
+  });
+  var opa = $id('reOpa'), opav = $id('reOpav');
+  if (opa) opa.addEventListener('input', function () {
+    REO.opacity = +opa.value / 100;
+    if (opav) opav.textContent = opa.value + '%';
+    if (REO.layer) REO.layer.setOpacity(REO.opacity);
+  });
+
+  /* 整波段运算 */
+  document.querySelectorAll('#reOp button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      REO.op = b.getAttribute('data-op');
+      document.querySelectorAll('#reOp button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  var operand = $id('reOperand');
+  if (operand) operand.addEventListener('input', function () { REO.operand = +operand.value; });
+  var prevBtn = $id('reArithPreview');
+  if (prevBtn) prevBtn.addEventListener('click', function () {
+    var note = $id('reArithNote');
+    if (note) note.textContent = '预览：将把整波段 ' + ({ '+': '＋', '-': '－', '*': '×', '/': '÷' }[REO.op]) + ' ' + REO.operand + '（点「应用」生效）。';
+  });
+  var applyBtn = $id('reArithApply');
+  if (applyBtn) applyBtn.addEventListener('click', function () {
+    var ov = $id('reOperand'); if (ov) REO.operand = +ov.value;
+    reApplyArith();
+  });
+
+  /* 区域编辑 */
+  document.querySelectorAll('#reDrawTool button').forEach(function (b) {
+    b.addEventListener('click', function () { reSetTool(b.getAttribute('data-tool')); });
+  });
+  document.querySelectorAll('#reMode button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      REO.mode = b.getAttribute('data-mode');
+      document.querySelectorAll('#reMode button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    });
+  });
+  var edVal = $id('reEditVal');
+  if (edVal) edVal.addEventListener('input', function () { REO.editVal = +edVal.value; });
+  var edApply = $id('reEditApply');
+  if (edApply) edApply.addEventListener('click', function () {
+    var ev = $id('reEditVal'); if (ev) REO.editVal = +ev.value;   /* 点击时重读，避免漏掉未触发 input 的赋值 */
+    reApplyEdit();
+  });
+  var undo = $id('reUndo');
+  if (undo) undo.addEventListener('click', reUndo);
+  var reset = $id('reReset');
+  if (reset) reset.addEventListener('click', function () {
+    var R = REO.raster; if (!R) return;
+    REO.history.push(R.band.slice());
+    R.band = R.orig.slice();
+    var st = reBandMinMax(R.band, R.nodata); R.min = st.min; R.max = st.max;
+    reRender();
+    var n = $id('reEditNote'); if (n) n.textContent = '已还原为载入时的原图。';
+  });
+
+  reLoadSrc(REO.src).catch(function () {});
+  reSetTool(REO.tool);   /* 默认启用「矩形」选区工具 */
+}
+
+window.addEventListener('gislab:view-edit', function () {
+  requestAnimationFrame(function () { if ($id('reStage')) reInit(); });
+});
+document.addEventListener('DOMContentLoaded', function () {
+  if (document.querySelector('.view.is-active[data-sub="edit-raster"]')) requestAnimationFrame(reInit);
+});
+window.__REO__ = REO;
+
 
 /* ============================================================
    ⑧ 影像分类（Classification）—— ①高程分级（麦德林 DEM） ②地物分类（巴塞罗那 Landsat SR）
@@ -22703,6 +23029,7 @@ document.addEventListener('click', function (e) {
   else if (mapId === 'ssClsMap' && CLSO.map) map = CLSO.map;
   else if (mapId === 'ssNetMap' && NETO.map) map = NETO.map;
   else if (mapId === 'qsSitingMap' && STO.map) map = STO.map;
+  else if (mapId === 'reMap' && REO.map) map = REO.map;
   if (map) ssSetBase(map, key);
   /* 核密度页若切到 MapLibre 引擎，底图切换同步到 MapLibre 图层 */
   if (mapId === 'ssKdeMap' && typeof KDEO !== 'undefined' && KDEO.eng === 'ml' && KDEO._mlSetBase) {

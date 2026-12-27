@@ -544,30 +544,16 @@ GeoTIFF 用 `window.GeoTIFF`（vendor），GeoJSON/SHP 归一化到 0..1 模型�
 
 ## 栅格编辑演示（数据编辑 → 栅格编辑）
 
-内嵌 `assets/rs-edit/index.html`（640KB 单文件，自包含 geotiff.js + wasm）。
+**原生 `.ss-*` 布局 + OpenLayers**（不再是 iframe：`assets/rs-edit/index.html` 已弃用/留档）。
+视图 `data-demo="edit" data-sub="edit-raster"`：`#reStage.ss-stage` → `.ss-main`（左地图 + 右 300px `.ss-side` 参数栏）。
 
-左上角「展开/收拢」说明抽屉：`#reDrawer`（`.re-drawer` 同 ls-drawer 规格）放在**主页面** `#reBody` 内（iframe 外层、`#reLoading` 之前，z:7 压在 iframe 上）；文案：「栅格编辑是对像元值的修改，如重分类、滑动窗口运算、重采样、裁剪与掩膜。」；绑定在 `reInit()` 的 `reLoad()` 之前；窄屏断点 700px。
-
-来源：`rasteredit/栅格编辑实验室.html`，原样拷贝，**没改一行**——它本身就是深色主题
-（`#14161a` + `#f0b35a` 黄铜），和 GISLab 一致。
-
-**功能**：载入 GeoTIFF / 内置 demo → 波段统计 → 整波段四则运算 → 局部 AOI 像元编辑 →
-撤销重做 → 导出 GeoTIFF。支持 8/16/32 位 int/float、自动识别 NoData。
-
-### 接入要点
-
-- iframe 加载（和 rs-pixel/rs-cube 同套路），进视图才加载
-- 加路由 `rs-edit/` 到 `export_service.py`
-- **`.re-body` 顶部要留 `margin-top: 62px`**：float-ops 是 fixed 右上角（38px 高），
-  而这个 iframe 从 `top: 13` 开始会盖住「打开/演示数据」按钮。
-  （遥感影像不重叠是因为它上面有 63px 的切换标签栏顶着）
-
-### 验证
-
-- 侧栏顺序：矢量编辑 → **栅格编辑** → 几何校正 ✓
-- demo-dem.tif 载入成功（64×64、int16、EPSG:4326）
-- 7 个章节切换全通，QA 0 报错
-- PC / 手机端无横向滚动
+- **地图**：`mkMap('reMap')`（底图栈：Esri 影像/暗灰/地形/Sentinel-2/天地图，`data-ssbm="reMap"` 已在底图委托里加分支）；栅格层 `REO.layer = ol.layer.Image`（canvas 着色 → dataURL → `ol.source.ImageStatic`，`interpolate:false` 保持像元硬边）；选区层 `REO.drawLayer`。
+- **数据源**：`assets/classification/medellin_dem.tif`（743×854，麦德林 DEM 30m，约 1376–3143 m）与 `bcn_NDVI.tif`（347×248，巴塞罗那 NDVI，约 -0.99–0.94）；geotiff.js 读取 `getBoundingBox()` + `getGDALNoData()`。
+- **右侧参数**：数据源下拉、尺寸/坐标读数、波段下拉（单波段=「波段 1」）、色带（地形 / Viridis / Magma / 灰度，`RE_RAMPS`）、透明度、整波段四则运算（＋－×÷ 常数 → `reApplyArith`）、区域像元编辑（矩形=OL `DragBox` 拖拽 / 多边形=OL `Draw` 逐点单击双击结束 / 清除）、设为/＋/－/×/÷ + 数值 → `reApplyEdit`、撤销 `reUndo`、还原原图 `reReset`、读数（像元数/有效/值域/均值）。
+- **区域判定**：`reAoiPixels()` —— 选区几何转 4326，扫 bbox 内像元，**像元中心**落在多边形内（射线法）。
+- **NoData**：不参与运算、保持 NoData；编辑/运算后重算 min/max 并重绘。
+- 调试导出 `window.__REO__`（state: REO）。
+- 验证：加载麦德林 DEM 743×854；矩形拖拽 → 33652 像元；多边形 → 16876 像元；整波段 ×2 → 值域 2752–6286；撤销/还原恢复 1376–3143；切巴塞罗那 NDVI 正常；底图切换正常；全站回归 errors NONE。
 
 ## 矢量与栅格演示（数据及获取 → 矢量与栅格）
 
