@@ -8519,6 +8519,20 @@ function loop(now){
 }
 
 window.addEventListener('resize', resize);
+/* 视图切到「透视投影」时补一次 resize：本页初始为 display:none（尺寸 0），
+   此时 resize() 只能拿到 320×260 兜底 → canvas 内部像素远小于显示尺寸才显模糊；
+   等 window resize（如全屏/改窗口）才会重算变清晰。ResizeObserver 覆盖侧栏收拢等非 window resize 的尺寸变化 */
+window.addEventListener('gislab:view-projection', function () {
+  requestAnimationFrame(function () {
+    if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) resize();
+  });
+});
+if (typeof ResizeObserver !== 'undefined') {
+  var _roPp = new ResizeObserver(function () {
+    if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) resize();
+  });
+  _roPp.observe(cv);
+}
 
 /* 初始化 */
 resize();
