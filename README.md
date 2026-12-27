@@ -54,7 +54,7 @@ verify/                  本地验证产物（截图/脚本），已 .gitignore�
 | `assets/analysis/uk_brexit_lad.geojson` | **UK Electoral Commission** 2016 脱欧公投（380 个地方政府区）+ ONS LAD 边界 | LISA（英国） |
 | `assets/analysis/lafayette_network.json` | **US Census TIGER** 道路（拉斐特/西拉斐特）+ OpenStreetMap 杂货店 POI | 网络分析（真实路网） |
 | `assets/analysis/krig_sfbay.json` | **PyGIS** 教材 Interpolation 章（`sf_bay_rainfall` / `sf_bay_counties`，WGS84） | 克里金插值（旧金山湾区雨量） |
-| `assets/analysis/quickstart/*.geojson` | **SpatialTurn** 教学仓库（Foundations + CaseStudies，Tippecanoe County, IN） | 快速上手 · 学校选址评价（盐湖城，`school_tracts.geojson` / `schools.geojson`） |
+| `assets/analysis/quickstart/*.geojson` | **SpatialTurn** 教学仓库（Foundations + CaseStudies，Tippecanoe County, IN） | 快速上手 · 学校选址（盐湖城，`school_tracts.geojson` / `schools.geojson`） |
 | `assets/analysis/quickstart/school_tracts.geojson` 的 `crime_count/crime_per_km2` | **Salt Lake County** 2021 警情点（GIS 数据中心 `crime_pt_2021.geojson`，5408 点）按点面叠加聚合 | 学校选址第 4 因子「安全」 |
 | `assets/analysis/quickstart/st_{schools,roads,crime}_mini.json` | 同上原始数据精简版（247 所学校点 / 2618 条道路线段（0.01° 去重）/ 5369 个犯罪点），由 `schools.geojson`、`roads.geojson`、`crime_pt_2021.geojson` 抽取 | 学校选址第 1 步「目标」原始数据小地图（学龄人口/学校/道路/犯罪点） |
 | `assets/analysis/quickstart/school_tracts.geojson` 的 `poll_count/poll_per_km2` + `st_pollution_mini.json` | **Salt Lake County** EPA 棕地/危废点 `pollution_risk.geojson`（195 条，175 点 + 20 无几何；`risk_type` = haz_waste 98 / brownfield 77）按点面叠加聚合；174 个落入小区、70 个小区有污染点，1 个 Ogden 点在县外 | 学校选址第 5 因子「环境」 |
