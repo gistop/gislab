@@ -6784,8 +6784,8 @@ body.drawer-open { overflow: hidden; }
       var on = !!g.querySelector('.nav-link[aria-current="true"]');
       g.classList.toggle("is-current", on);
     });
-    /* 页面标签只显示小节名（章节名太长）；占位项没 label 时退回章节名 */
-    document.title = (target && target.label ? target.label : ((META[demoKey] || {}).label || "演示")) + " · GIS 入门";
+    /* 页面标签只显示小节名（章节名太长；站点名已在侧栏，不再重复拼）；占位项没 label 时退回章节名 */
+    document.title = target && target.label ? target.label : ((META[demoKey] || {}).label || "演示");
   }
 
   nav.addEventListener("click", function (e) {
