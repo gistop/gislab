@@ -2949,6 +2949,7 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .geo-dual { flex: 1 1 auto; display: flex; min-width: 0; }
 .geo-pane {
   flex: 1 1 50%; min-width: 0;
+  position: relative;
   display: flex; flex-direction: column;
   padding: 8px 6px 6px;
 }
@@ -2957,6 +2958,17 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   padding: 0 4px 6px;
   font-family: var(--font-body); font-size: 11px;
 }
+/* 双图模式：待校正 / 参考 的「标签 + 文件名」浮在各自数据区左下角 */
+.geo-dual .geo-pane-head {
+  position: absolute; left: 10px; bottom: 8px; z-index: 4;
+  padding: 3px 7px; margin: 0; border-radius: 6px;
+  background: rgb(8 11 14 / 66%);
+  border: 1px solid rgb(255 255 255 / 8%);
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+  max-width: calc(100% - 20px);
+  transition: opacity .18s var(--ease);
+}
+.geo-dual .geo-pane-head .geo-fname { min-width: 0; max-width: 42%; }
 .geo-tag {
   flex: none;
   font-size: 10px; letter-spacing: .04em;
@@ -5864,7 +5876,7 @@ body.drawer-open { overflow: hidden; }
                       <canvas class="geo-cv" id="geoSrcCv"></canvas>
                       <div class="geo-empty" id="geoSrcEmpty">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="m5 16 4.5-4.5 3 3L16 10l3 3.5"/><circle cx="9" cy="8.5" r="1.4"/></svg>
-                        <p>拖入文件，或点左上「<b>+ 待校正</b>」<br>影像 / GeoTIFF / SHP / GeoJSON</p>
+                        <p>拖入文件，或点左下「<b>+ 待校正</b>」<br>影像 / GeoTIFF / SHP / GeoJSON</p>
                         <button class="geo-demo-btn" id="geoLoadDemo" type="button">载入示例数据</button>
                       </div>
                     </div>
@@ -5886,7 +5898,7 @@ body.drawer-open { overflow: hidden; }
                       <canvas class="geo-cv" id="geoRefCv"></canvas>
                       <div class="geo-empty" id="geoRefEmpty">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13L15 19.5l-6-2-5.5 2Z"/><path d="M9 4.5v13M15 6.5v13"/></svg>
-                        <p>拖入文件，或点左上「<b>+ 参考</b>」<br>参考影像 / 矢量底图</p>
+                        <p>拖入文件，或点左下「<b>+ 参考</b>」<br>参考影像 / 矢量底图</p>
                       </div>
                     </div>
                   </div>
