@@ -299,6 +299,7 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   color: var(--muted); font-size: 0.88rem;
   flex: 1 1 auto; min-width: 0;
 }
+.sidebar-search[hidden] { display: none !important; }
 .sidebar-search input {
   flex: 1; min-width: 0; border: none; background: none;
   font: inherit; color: var(--text); outline: none;
@@ -6762,6 +6763,16 @@ body.drawer-open { overflow: hidden; }
     });
   });
 
+  /* 搜索框：目录条目少时不显示（几个条目一屏看得完，搜索框反而占位置）；
+     条目数达到阈值（>= SEARCH_MIN_ITEMS）才显示 */
+  var SEARCH_MIN_ITEMS = 20;
+  (function () {
+    var total = 0;
+    Object.keys(META).forEach(function (k) { total += (META[k].subs || []).length; });
+    var box = document.querySelector(".drawer-head .sidebar-search");
+    if (box) box.hidden = total < SEARCH_MIN_ITEMS;
+  })();
+
   /* 章节占位视图：按 demoKey 懒创建，只在没有真实演示时使用 */
   function placeholderView(demoKey, subId) {
     var id = "ph-" + demoKey;
@@ -6837,7 +6848,8 @@ body.drawer-open { overflow: hidden; }
     navToggle.setAttribute("aria-expanded", "true");
     if (typeof syncNavTip === "function") syncNavTip();
     var s = document.getElementById("nav-search");
-    if (s) setTimeout(function () { s.focus(); }, 60);
+    /* 搜索框在目录条目少时是隐藏的 → 隐藏时不聚焦（否则会把焦点放到看不见的控件上） */
+    if (s && s.offsetParent !== null) setTimeout(function () { s.focus(); }, 60);
   }
   function closeDrawer() {
     body.classList.remove("drawer-open");
