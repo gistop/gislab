@@ -61,7 +61,7 @@ start "" "<技能目录>/assets/index.html"        # Windows
 
 | 序号 | 章节 | 子项 | 状态 |
 |---|---|---|---|
-| 01 | 快速上手 | **GIS 工作流概览** / **学校选址评价** | **已上线 ×2** |
+| 01 | 快速上手 | **学校选址评价** | **已上线** |
 | 02 | **地理坐标与投影坐标** | **透视投影** | **已上线演示** |
 | 03 | 数据获取与生成 | **矢量与栅格** / **遥感影像** / **Landsat 影像检索**（WRS-2） | **已上线 ×3** |
 | 04 | 数据编辑 | **矢量编辑** / **栅格编辑** / **常用处理** / **几何校正** | **已上线 ×4** |
@@ -99,28 +99,9 @@ start "" "<技能目录>/assets/index.html"        # Windows
 - 数据准备示例：`tracts` 中 `total==0` 的 1 个小区不参与评分；min–max 只在 `total>0` 样本上做
 - 交互：点学校/小区 → `#stPop` 属性卡（小区含犯罪密度与犯罪数）；排行点击 → fit + 弹窗
 - `window.__ST__ = { state: STO, draw: stoDraw }` 调试导出；`stoZoom` 已移除（步骤切换不改视野）
-- 验证：212 小区 / 247 学校 / 4 张小地图均有 OL 视图；默认权重 top1=1135.28（67 分）；需求 100 时 top1 得分 100；半径 800 → 98/113；全站回归 OK
+- 验证：212 小区 / 247 学校 / 5 张小地图均有 OL 视图；默认权重 top1=1135.28（67 分）；全站回归 OK
 - 宽屏（≥1024px）：底部字幕条 + 步骤条（`width:470px`，`left: calc(50% - 150px)` 相对舞台 → 地图区居中）；窄屏回落侧栏
 - 取色：综合得分与单因子统一冷→暖 `#3b6ea5 → #5fb0d4 → #f2d98b → #e0803a → #d9534f`
-
-## 快速上手（quickstart）：拉斐特综合案例（已上线）
-
-**子项 `qs-flow`**（`META.quickstart.subs[0].live = true`）→ 视图 `data-demo="quickstart" data-sub="qs-flow"`，
-布局/样式复用核密度页（`.ss-stage / .ss-side / .ss-ctrl-stack / .ss-drawer / .ss-legendbar`），地图用 OpenLayers（`mkMap('qsMap')`）。
-
-- **数据** `assets/analysis/quickstart/`（WGS84，来自 SpatialTurn 教学仓库：Foundations + CaseStudies）：
-  `tracts.geojson`（43 个普查区，ACS 2024 人口/收入/户数；另挂 `store_count / supermarket_count` 由点面叠加算出）、
-  `stores.geojson`（64 家食品店：Supermarket 17 / Convenience 45 / Wholesale 2）、`parks.geojson`（68 个公园）、
-  `county.geojson`（Tippecanoe County 县界）、`study.geojson`（Lafayette / West Lafayette 城市边界）。
-  注：median_income 的 Census 哨兵码（-666666666）在 `qsLoad()` 里置 null。
-- **交互**：步骤条 `#qsSteps`（1 加载查看 → 2 按属性筛选 → 3 生成缓冲 → 4 按位置选择 → 5 统计）；图层开关 `#qsLayers`；
-  设色字段 `#qsField`（total_pop / median_income / households / store_count，5 级离散色带 `QS_CLASSES`）；
-  业态筛选 `#qsTypes`；缓冲距离 `#qsDist`（400–3200 m，默认 1600 ≈ 1 英里）；读数 `#qsStats`。点击普查区/商铺 → `#qsPop` 属性弹窗
-  （商铺优先，hitTolerance 6）。
-- **空间逻辑**：缓冲圈 = 28 边形（3857 米）→ `turf.union` 逐个并成 MultiPolygon；普查区与缓冲相交判断 `qsIntersects`
-  （bbox 预筛 + 顶点/中心/圈顶点 + 7×7 网格采样）；选中区金色 2.6px 描边 + 其余区透明度 0.18 淡出。
-- **验证**：全部 43 区 / 189,071 人 / 64 商铺 17 超市；筛选超市 17 家 + 1600 m → 34/43 区（79%）；3200 m → 40/43（93%）；
-  点 Census Tract 102.06 弹出属性；`__QS__` 调试导出。全站回归 OK。
 
 ## 空间分析：10 个空间统计教学演示
 
