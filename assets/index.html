@@ -5763,6 +5763,13 @@ body.drawer-open { overflow: hidden; }
                     <button data-eng="ml" aria-pressed="false" title="MapLibre 渲染">MapLibre</button>
                   </div>
                 </div>
+                <div class="ss-kde-eng">
+                  <span class="ss-kde-eng-lbl">渲染方式</span>
+                  <div class="ss-btns" id="ssKdeRender" role="group" aria-label="地图渲染方式">
+                    <button data-render="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
+                    <button data-render="ol" aria-pressed="false" title="真正的 OpenLayers 图层：热力栅格 ImageStatic + 点矢量层">OL 图层</button>
+                  </div>
+                </div>
                 <label class="ss-row ss-row-chk ss-kde-delay">
                   <input type="checkbox" id="ssKdeDelay" checked><span>resize 延迟重绘（防抖，拖动窗口不卡）</span>
                 </label>
@@ -6029,6 +6036,13 @@ body.drawer-open { overflow: hidden; }
                     <button data-sig="3" aria-pressed="false">3σ</button>
                   </div>
                 </label>
+                <label class="ss-row">
+                  <span>渲染方式</span>
+                  <div class="ss-btns" id="ssDirEng" role="group" aria-label="地图渲染方式">
+                    <button data-eng="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
+                    <button data-eng="ol" aria-pressed="false" title="真正的 OpenLayers 图层：点/椭圆/连线矢量层">OL 图层</button>
+                  </div>
+                </label>
                 <div class="ss-panel-title">读数</div>
                 <div class="ss-stats" id="ssDirStats"></div>
                 <div class="ss-note">多伦多命案（Toronto Police open data，2005–2024；「案件」口径：同一 <code>EVENT_UNIQUE_ID</code> + 日期 + 坐标只计 1 个事件点，共 1330 起）的 <b>标准差椭圆 SDE</b>。<br>四段椭圆中心按时间顺序用箭头相连（重心轨迹）；计算投影 <b>UTM 17N</b>（EPSG:32617，单位 km），地图用 Web 墨卡托显示。</div>
@@ -6095,6 +6109,13 @@ body.drawer-open { overflow: hidden; }
                   <div class="ss-btns" id="ssLisaSrc">
                     <button data-src="chi" aria-pressed="true" title="芝加哥 77 个社区 · 2025 年犯罪统计">芝加哥</button>
                     <button data-src="uk" aria-pressed="false" title="英国 380 个地方政府区 · 2016 脱欧公投（留欧/脱欧得票率）">英国脱欧</button>
+                  </div>
+                </label>
+                <label class="ss-row">
+                  <span>渲染方式</span>
+                  <div class="ss-btns" id="ssLisaEng" role="group" aria-label="地图渲染方式">
+                    <button data-eng="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
+                    <button data-eng="ol" aria-pressed="false" title="真正的 OpenLayers 图层：多边形矢量层">OL 图层</button>
                   </div>
                 </label>
                 <div class="ss-panel-title">参数</div>
@@ -6321,6 +6342,13 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </label>
                 <label class="ss-row">
+                  <span>渲染方式</span>
+                  <div class="ss-btns" id="ssNetRender" role="group" aria-label="地图渲染方式">
+                    <button data-render="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
+                    <button data-render="ol" aria-pressed="false" title="真正的 OpenLayers 图层：边/服务区/路径/节点矢量层">OL 图层</button>
+                  </div>
+                </label>
+                <label class="ss-row">
                   <span>服务区阈值</span>
                   <input type="range" id="ssNetSaTh" min="1" max="20" step="1" value="5">
                   <output id="ssNetSaThv">5</output>
@@ -6437,6 +6465,13 @@ body.drawer-open { overflow: hidden; }
                   <button data-cmode="dem" role="tab" aria-pressed="true">高程分级</button>
                   <button data-cmode="lu" role="tab" aria-pressed="false">地物分类</button>
                 </div>
+                <label class="ss-row">
+                  <span>渲染方式</span>
+                  <div class="ss-btns" id="ssClsRender" role="group" aria-label="地图渲染方式">
+                    <button data-render="ol" aria-pressed="true" title="真正的 OpenLayers 图层：分类栅格 ImageStatic（默认）">OL 图层</button>
+                    <button data-render="canvas" aria-pressed="false" title="叠加 canvas 绘制分类结果">Canvas</button>
+                  </div>
+                </label>
 
                 <!-- 高程分级面板 -->
                 <div id="ssClsDemPane">
@@ -16176,7 +16211,8 @@ function mkOverlay(ovId, stageId) {
 var KDEO = { inited: false, map: null, ov: null, data: null, ready: false,
              rIdx: 1, magMin: 3.0, weight: true, showPts: true,
              eqs: null,   /* [{lon,lat,mag}] 预处理后的地震点 */
-             boundaries: null };   /* 加州县界 geojson（只画外框） */
+             boundaries: null,   /* 加州县界 geojson（只画外框） */
+             render: 'canvas', olLayers: null };   /* render: 'canvas' 叠加 canvas | 'ol' OpenLayers 图层 */
 
 /* 搜索半径（km）：rIdx 0..3 → 10..100 km（对数步长：12/25/50/100） */
 var KDE_R_KM = [10, 25, 50, 100];
@@ -16281,9 +16317,16 @@ function kdeInit() {
       setKdeEngine(to);
     });
   });
+  /* ---- 渲染方式：Canvas 叠加 ⇄ OL 图层（只在 OpenLayers 底图引擎下可用） ---- */
+  document.querySelectorAll('#ssKdeRender button').forEach(function (b) {
+    b.addEventListener('click', function () { kdeSetRender(b.getAttribute('data-render')); });
+  });
+
   function setKdeEngine(eng) {
     KDEO.eng = eng;
     engBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-eng') === eng)); });
+    /* MapLibre 引擎没有 OL 图层：切到 ml 时渲染方式回 canvas */
+    if (eng === 'ml' && KDEO.render === 'ol') kdeSetRender('canvas');
     var wrap = $id('ssKdeStage').querySelector('.ss-mapwrap');
     var olEl = $id('ssKdeMap'), mlEl = $id('ssKdeMapML');
     if (wrap) wrap.classList.toggle('ml-on', eng === 'ml');
@@ -16481,6 +16524,13 @@ function kdeDraw() {
     pts.push(e);
   }
 
+  /* OL 图层渲染：热力面 → ImageStatic 栅格层；原始点 → Vector 层（需 OL 底图引擎） */
+  if (KDEO.render === 'ol' && KDEO.eng === 'ol') {
+    kdeDrawOL(A, pts, rpx, radiusKm, res, W, H);
+    return;
+  }
+  if (KDEO.olLayers) KDEO.olLayers.forEach(function (L) { L.setVisible(false); });
+
   /* 屏幕坐标 + 权重 */
   var pxs = [], wts = [];
   for (var j = 0; j < pts.length; j++) {
@@ -16576,6 +16626,118 @@ function kdeDraw() {
   }
 }
 
+/* KDE · OL 图层渲染：热力面（offscreen canvas → dataURL → ol.source.ImageStatic 覆盖当前视野）
+   + 原始点（ol.layer.Vector）；与 canvas 版同一套算法（屏幕网格 step=4）与色带 */
+function kdeDrawOL(A, pts, rpx, radiusKm, res, W, H) {
+  var map = KDEO.map;
+  if (!map) return;
+  var dpr = KDEO.ov ? KDEO.ov.dpr : 1;
+  var toPx = A.toPx;
+  var size = map.getSize();
+  var ext = map.getView().calculateExtent(size);
+
+  /* 1) 热力面：屏幕网格逐点高斯叠加（沿用 canvas 版算法） */
+  var pxs = [], wts = [];
+  for (var j = 0; j < pts.length; j++) {
+    var q = toPx(pts[j].lon, pts[j].lat);
+    if (!q) continue;
+    pxs.push(q);
+    wts.push(kdeWeightOf(pts[j].mag));
+  }
+  var step = 4;
+  var cols = Math.ceil(W / step), rows = Math.ceil(H / step);
+  var buf = new Float32Array(cols * rows);
+  var maxV = 0;
+  var R2 = rpx * rpx;
+  for (var ry = 0; ry < rows; ry++) {
+    for (var cx = 0; cx < cols; cx++) {
+      var px = cx * step, py = ry * step;
+      var sum = 0;
+      for (var k = 0; k < pxs.length; k++) {
+        var dx = pxs[k][0] - px, dy = pxs[k][1] - py;
+        var d2 = dx * dx + dy * dy;
+        if (d2 > R2 * 16) continue;
+        sum += wts[k] * Math.exp(-d2 / (2 * R2));
+      }
+      buf[ry * cols + cx] = sum;
+      if (sum > maxV) maxV = sum;
+    }
+  }
+  var off = document.createElement('canvas');
+  off.width = cols; off.height = rows;
+  var octx = off.getContext('2d');
+  if (maxV > 0) {
+    var img = octx.createImageData(cols, rows);
+    for (var jj = 0; jj < rows; jj++) for (var kk = 0; kk < cols; kk++) {
+      var v = buf[jj * cols + kk] / maxV;
+      var a = clamp((v - 0.02) / 0.98, 0, 1);
+      var c = ramp(v);
+      var idx = (jj * cols + kk) * 4;
+      img.data[idx] = c[0]; img.data[idx + 1] = c[1]; img.data[idx + 2] = c[2];
+      img.data[idx + 3] = Math.round(232 * a);
+    }
+    octx.putImageData(img, 0, 0);
+  }
+
+  /* 2) 图层：热力 ImageStatic（zIndex 6）+ 原始点 Vector（zIndex 7） */
+  var heatLayer = KDEO.olLayers && KDEO.olLayers[0];
+  var heatSrc = new ol.source.ImageStatic({
+    url: off.toDataURL('image/png'),
+    projection: 'EPSG:3857',
+    imageExtent: ext,
+    imageSize: [cols, rows],
+    interpolate: true
+  });
+  if (heatLayer) heatLayer.setSource(heatSrc);
+  else heatLayer = new ol.layer.Image({ source: heatSrc, zIndex: 6 });
+
+  var ptFeats = pts.map(function (e) {
+    var f = new ol.Feature({ geometry: new ol.geom.Point(ol.proj.fromLonLat([e.lon, e.lat])) });
+    f.set('_mag', e.mag);
+    return f;
+  });
+  var ptLayer = KDEO.olLayers && KDEO.olLayers[1];
+  var ptSrc = new ol.source.Vector({ features: ptFeats });
+  if (ptLayer) { ptLayer.setSource(ptSrc); }
+  else {
+    ptLayer = new ol.layer.Vector({ source: ptSrc, zIndex: 7,
+      style: function (f) {
+        var mag = f.get('_mag');
+        var col = dirLerpStops(DIR_MAG_STOPS, mag);
+        var rad = Math.max(1.6, dirMagRadius(mag, res) / Math.max(1, dpr)) * 0.9;
+        return new ol.style.Style({
+          image: new ol.style.Circle({ radius: rad, fill: new ol.style.Fill({ color: dirRgba(col, 0.8) }),
+            stroke: new ol.style.Stroke({ color: 'rgba(8,10,13,0.55)', width: 0.7 }) })
+        });
+      } });
+  }
+  heatLayer.setVisible(true);
+  ptLayer.setVisible(!!KDEO.showPts);
+  if (!KDEO.olLayers) { map.addLayer(heatLayer); map.addLayer(ptLayer); KDEO.olLayers = [heatLayer, ptLayer]; }
+
+  /* 3) 图例（与 canvas 版一致） */
+  var lg = $id('ssKdeLegend');
+  if (lg) {
+    lg.innerHTML = '<span>低</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' +
+      [0, .18, .38, .55, .72, .86, 1].map(rampCss).join(',') + ')"></span><span>' + (KDEO.weight ? '高能量释放密度' : '高事件密度') + '</span>';
+  }
+}
+
+/* KDE · 渲染方式切换：canvas ⇄ OL */
+function kdeSetRender(mode) {
+  if (KDEO.render === mode) return;
+  KDEO.render = mode;
+  document.querySelectorAll('#ssKdeRender button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-render') === mode));
+  });
+  if (mode === 'canvas' && KDEO.olLayers) {
+    KDEO.olLayers.forEach(function (L) { KDEO.map.removeLayer(L); });
+    KDEO.olLayers = null;
+  }
+  if (KDEO.ov) KDEO.ov.clear();
+  kdeDraw();
+}
+
 /* ============================================================
    ② 方向分布（标准差椭圆 SDE）—— 多伦多命案点数据（Toronto Police open data，WGS84）
    数据：assets/analysis/toronto_homicides.json
@@ -16587,7 +16749,8 @@ function kdeDraw() {
    交互：年代段按钮（全部 / 四段）、标准差层级 1σ/2σ/3σ；四段椭圆中心按时间顺序用带箭头的折线相连
    ============================================================ */
 var DIRO = { inited: false, map: null, ov: null, data: null, ready: false,
-             seg: 'all', sig: 1, sdes: null, pts: [], src: null };
+             seg: 'all', sig: 1, sdes: null, pts: [], src: null,
+             eng: 'canvas', olLayers: null };
 /* 数据地址：优先 OSS（公共读 + CORS 已开，带 Cache-Control 缓存），失败回退仓库内本地文件
    （断网 / OSS 故障 / file:// 下也能用）。改数据时两处同步或只更新 OSS。 */
 var DIR_DATA_URLS = [
@@ -16814,6 +16977,10 @@ function dirInit() {
     DIRO.sig = +b.getAttribute('data-sig');
     dirDraw();
   });
+  /* 渲染方式：Canvas 叠加 ⇄ OL 矢量图层 */
+  document.querySelectorAll('#ssDirEng button').forEach(function (b) {
+    b.addEventListener('click', function () { dirSetEng(b.getAttribute('data-eng')); });
+  });
   /* 抽屉 */
   var dr = $id('ssDirDrawer'), drB = $id('ssDirDrawerBtn');
   if (dr && drB) {
@@ -16897,6 +17064,9 @@ function dirDraw() {
     return;
   }
   var pts = DIRO.pts;
+  /* OL 图层渲染：点云 / 椭圆 / 中心连线交给 ol.layer.Vector */
+  if (DIRO.eng === 'ol') { ov.clear(); dirDrawOL(R, pts); return; }
+  if (DIRO.olLayers) DIRO.olLayers.forEach(function (L) { L.setVisible(false); });
   function toPx(lon, lat) {
     var p = map.getPixelFromCoordinate(ol.proj.fromLonLat([lon, lat]));
     return p ? [p[0] / dpr, p[1] / dpr] : null;
@@ -17063,6 +17233,153 @@ function dirDraw() {
   }
 }
 
+/* 方向分布 · OL 图层渲染：点云 + 中心连线 + 四段椭圆（都用 ol.layer.Vector）
+   与 canvas 版同色：点按类型、椭圆按年代段 ink、中心连线金色 */
+function dirDrawOL(R, pts) {
+  var map = DIRO.map;
+  var focus = R.focus, segs = R.segs;
+  var sig = DIRO.sig;
+  var allMode = DIRO.seg === 'all';
+  var focusSegId = allMode ? null : DIRO.seg;
+
+  function to3857(lon, lat) { return ol.proj.fromLonLat([lon, lat]); }
+
+  /* ---- 1) 点云（按类型着色） ---- */
+  var ptFeats = pts.map(function (p) {
+    var f = new ol.Feature({ geometry: new ol.geom.Point(to3857(p[0], p[1])) });
+    var c = DIR_TYPE_COLORS[p[2]] || DIR_TYPE_COLORS['Other'];
+    f.set('_c', dirRgba(c, allMode ? 0.42 : 0.62));
+    return f;
+  });
+  var ptSrc = new ol.source.Vector({ features: ptFeats });
+  var ptLayer = new ol.layer.Vector({ source: ptSrc, zIndex: 5,
+    style: function (f) {
+      var c = f.get('_c') || 'rgba(150,170,190,0.5)';
+      return new ol.style.Style({
+        image: new ol.style.Circle({ radius: 3.2, fill: new ol.style.Fill({ color: c }),
+          stroke: new ol.style.Stroke({ color: 'rgba(8,10,13,0.5)', width: 0.6 }) })
+      });
+    } });
+
+  /* ---- 2) 中心连线（按时间顺序，带箭头用 RegularShape） ---- */
+  var lineFeats = [];
+  var centers = segs.map(function (s) { return to3857(s.center[0], s.center[1]); });
+  if (centers.length > 1) {
+    lineFeats.push(new ol.Feature({ geometry: new ol.geom.LineString(centers) }));
+  }
+  var lineLayer = new ol.layer.Vector({ source: new ol.source.Vector({ features: lineFeats }), zIndex: 7,
+    style: function () {
+      return [
+        new ol.style.Style({ stroke: new ol.style.Stroke({ color: 'rgba(8,11,14,0.55)', width: 6 }) }),
+        new ol.style.Style({ stroke: new ol.style.Stroke({ color: 'rgba(226,185,121,0.95)', width: 2.2 }) })
+      ];
+    } });
+
+  /* ---- 3) 四段椭圆（按年代段 ink 色，高亮/淡显与 canvas 版一致） ---- */
+  var ellFeats = [];
+  segs.forEach(function (s) {
+    var ink = s.seg.ink;
+    var active = !focusSegId || focusSegId === s.seg.id;
+    var a = s.a * sig, b = s.b * sig;
+    var ll = dirEllipseLonLat(s.centerUTM[0], s.centerUTM[1], a, b, s.theta, 96);
+    var ring = ll.map(function (q) { return to3857(q[0], q[1]); });
+    if (ring.length < 3) return;
+    ring.push(ring[0].slice());
+    var f = new ol.Feature({ geometry: new ol.geom.Polygon([ring]) });
+    f.set('_st', { stroke: dirRgba(ink, active ? 0.95 : 0.35), fill: dirRgba(ink, (active ? 0.10 : 0.03) * (sig === 1 ? 1 : 0.7)), lw: active ? 2 : 1.2, dash: active ? [] : [5, 4] });
+    ellFeats.push(f);
+  });
+  var ellLayer = new ol.layer.Vector({ source: new ol.source.Vector({ features: ellFeats }), zIndex: 6,
+    style: function (f) {
+      var st = f.get('_st');
+      return new ol.style.Style({
+        stroke: new ol.style.Stroke({ color: st.stroke, width: st.lw, lineDash: st.dash || [] }),
+        fill: new ol.style.Fill({ color: st.fill })
+      });
+    } });
+
+  /* ---- 4) 中心点 / 标签（OL Overlay 文本，位置跟着地图；保持与 canvas 版一致） ---- */
+  var overlays = DIRO._olOverlays || (DIRO._olOverlays = []);
+  overlays.forEach(function (o) { map.removeOverlay(o); });
+  overlays.length = 0;
+  var mapEl = map.getTargetElement();
+  if (mapEl) {
+    segs.forEach(function (s) {
+      var active = !focusSegId || focusSegId === s.seg.id;
+      var el = document.createElement('div');
+      el.className = 'ss-dir-ol-lbl';
+      el.textContent = s.seg.label;
+      el.style.cssText = 'font:600 11px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:' + (active ? s.seg.color : 'rgba(255,255,255,0.65)') +
+        ';background:rgba(8,11,14,0.82);padding:1px 4px;border-radius:3px;pointer-events:none;white-space:nowrap;';
+      var ov = new ol.Overlay({ element: el, position: to3857(s.center[0], s.center[1]), positioning: 'top-left', offset: [6, -18], stopEvent: false });
+      map.addOverlay(ov); overlays.push(ov);
+    });
+    if (allMode) {
+      var el2 = document.createElement('div');
+      el2.className = 'ss-dir-ol-lbl';
+      el2.style.cssText = 'pointer-events:none;';
+      var ov2 = new ol.Overlay({ element: el2, position: to3857(focus.center[0], focus.center[1]), positioning: 'center-center', stopEvent: false });
+      map.addOverlay(ov2); overlays.push(ov2);
+    }
+  }
+
+  /* 建层/换层：先把旧的 3 个图层移除，再加新的（简单可靠） */
+  if (DIRO.olLayers) DIRO.olLayers.forEach(function (L) { map.removeLayer(L); });
+  map.addLayer(ellLayer); map.addLayer(lineLayer); map.addLayer(ptLayer);
+  DIRO.olLayers = [ptLayer, lineLayer, ellLayer];
+
+  /* ---- 5) 读数面板（与 canvas 版同文案） ---- */
+  var st = $id('ssDirStats');
+  if (st) {
+    var rows = '';
+    rows += '<div class="ss-stat"><span>' + (allMode ? '总体 SDE（2005–2024）' : '当前段 ' + (dirSegById(focusSegId) || {}).label) + '</span><b>' + focus.n + ' 起</b></div>';
+    rows += '<div class="ss-stat"><span>平均中心</span><b>' + focus.center[0].toFixed(4) + ', ' + focus.center[1].toFixed(4) + '</b></div>';
+    rows += '<div class="ss-stat"><span>长半轴（' + sig + 'σ）</span><b>' + (focus.a * sig).toFixed(2) + ' km</b></div>';
+    rows += '<div class="ss-stat"><span>短半轴（' + sig + 'σ）</span><b>' + (focus.b * sig).toFixed(2) + ' km</b></div>';
+    rows += '<div class="ss-stat"><span>方向角（正北 0°，顺时针）</span><b>' + focus.az.toFixed(1) + '°</b></div>';
+    rows += '<div class="ss-stat"><span>长/短比</span><b>' + (focus.b > 0 ? (focus.a / focus.b).toFixed(2) : '—') + '</b></div>';
+    var tbl = '<div class="ss-dir-tbl"><div class="ss-dir-row ss-dir-hd"><span>年代段</span><span>案件</span><span>方向角</span></div>';
+    segs.forEach(function (s) {
+      var on = focusSegId === s.seg.id;
+      tbl += '<div class="ss-dir-row' + (on ? ' is-on' : '') + '"><span><i class="ss-dir-dot" style="background:' + s.seg.color + '"></i>' + s.seg.label + '</span><span>' + s.n + '</span><span>' + s.az.toFixed(1) + '°</span></div>';
+    });
+    tbl += '</div>';
+    st.innerHTML = rows + tbl;
+  }
+  /* ---- 6) 图例 ---- */
+  var lg = $id('ssDirLegend');
+  if (lg) {
+    var segLg = DIR_SEGS.map(function (sg) {
+      return '<span class="ss-lg-item"><i class="ss-lg-dot" style="width:9px;height:9px;border-radius:2px;background:' + sg.color + '"></i>' + sg.label + '</span>';
+    }).join('');
+    lg.innerHTML = segLg +
+      '<span class="ss-lg-sep"></span>' +
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:rgb(242 113 107 / 85%)"></i>枪击</span>' +
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:rgb(240 198 116 / 85%)"></i>刺杀</span>' +
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:rgb(150 170 190 / 85%)"></i>其他</span>' +
+      '<span class="ss-lg-sep"></span>' +
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="width:10px;height:10px;border-radius:50%;border:2px solid #e2b979;background:transparent"></i>' + sig + 'σ 椭圆</span>' +
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:#e2b979"></i>平均中心</span>';
+  }
+}
+
+/* 方向分布 · 渲染方式切换：canvas ⇄ OL */
+function dirSetEng(eng) {
+  if (DIRO.eng === eng) return;
+  DIRO.eng = eng;
+  document.querySelectorAll('#ssDirEng button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-eng') === eng));
+  });
+  if (eng === 'canvas' && DIRO.olLayers) {
+    DIRO.olLayers.forEach(function (L) { DIRO.map.removeLayer(L); });
+    DIRO.olLayers = null;
+    (DIRO._olOverlays || []).forEach(function (o) { DIRO.map.removeOverlay(o); });
+    DIRO._olOverlays = [];
+  }
+  if (DIRO.ov) DIRO.ov.clear();
+  dirDraw();
+}
+
 /* 画椭圆轮廓 + 填充（s：SDE 结果；sigMul：1/2/3；toPx：经纬度→像素） */
 function dirStrokeEllipse(ctx, s, sigMul, toPx, style) {
   var a = s.a * sigMul, b = s.b * sigMul;
@@ -17111,7 +17428,8 @@ function dirArrow(ctx, x, y, ang, size, color) {
    - 局部 Moran's I：I_i = z_i · Σ_j w_ij z_j / (m2) 标准式（行标准化权重）
    ============================================================ */
 var LISAO = { inited: false, map: null, ov: null, nb: 'queen', onlySig: false,
-              src: 'chi', varKey: 'total', geo: null, ready: false };
+              src: 'chi', varKey: 'total', geo: null, ready: false,
+              eng: 'canvas', olLayers: null, olFeatures: null };   /* eng: 'canvas' 叠加 canvas | 'ol' OpenLayers 矢量图层 */
 
 /* 双数据源定义：芝加哥社区 2025 犯罪统计 / 英国 380 个地方政府区 2016 脱欧公投 */
 var LISA_SRC = {
@@ -17338,6 +17656,10 @@ function lisaInit() {
   });
   var sig = $id('ssLisaOnlySig');
   if (sig) sig.addEventListener('change', function () { LISAO.onlySig = sig.checked; lisaDraw(); });
+  /* 渲染方式：Canvas 叠加 ⇄ OL 矢量图层 */
+  document.querySelectorAll('#ssLisaEng button').forEach(function (b) {
+    b.addEventListener('click', function () { lisaSetEng(b.getAttribute('data-eng')); });
+  });
   /* 左上角「展开/收拢」说明抽屉 */
   var dr = $id('ssLisaDrawer'), drB = $id('ssLisaDrawerBtn');
   if (dr && drB) {
@@ -17412,6 +17734,10 @@ function lisaDraw() {
   try { res = lisaCalc(); } catch (e) { console.warn('lisaCalc', e); return; }
   var fs = LISAO.geo.features;
   var n = res.n;
+
+  /* OL 图层渲染：多边形的类别色交给 ol.layer.Vector 的 style 函数 */
+  if (LISAO.eng === 'ol') { ov.clear(); lisaDrawOL(res, def, fs, n); return; }
+  if (LISAO.olLayers) LISAO.olLayers.forEach(function (L) { L.setVisible(false); });
 
   function toPx(lon, lat) {
     var p = map.getPixelFromCoordinate(ol.proj.fromLonLat([lon, lat]));
@@ -17499,6 +17825,104 @@ function lisaDraw() {
       el.classList.toggle('is-dim', shown[i] === 0);
     });
   }
+}
+
+/* LISA · OL 图层渲染：多边形按类别着色（与 canvas 版同色），读数/图例与 canvas 版共用同一份文案 */
+function lisaDrawOL(res, def, fs, n) {
+  var map = LISAO.map;
+  var sigCol = { HH: 'rgba(220,60,60,0.72)', LL: 'rgba(60,120,220,0.72)', HL: 'rgba(240,170,80,0.72)', LH: 'rgba(90,200,180,0.72)' };
+  var dimCol = { HH: 'rgba(220,60,60,0.30)', LL: 'rgba(60,120,220,0.30)', HL: 'rgba(240,170,80,0.30)', LH: 'rgba(90,200,180,0.30)' };
+  var nHH = 0, nLL = 0, nHL = 0, nLH = 0, nNs = 0, nSig = 0;
+  var allHH = 0, allLL = 0, allHL = 0, allLH = 0;
+
+  /* 首次：把 geojson 多边形转成 OL 要素（带 idx），后面只更新样式 */
+  var layer = LISAO.olLayers && LISAO.olLayers[0];
+  if (!layer || !LISAO.olFeatures || LISAO.olFeatures.length !== fs.length) {
+    var feats = fs.map(function (f, idx) {
+      var ft = new ol.format.GeoJSON().readFeature(f, { dataProjection: 'EPSG:4326', featureProjection: 'EPSG:3857' });
+      ft.set('idx', idx);
+      return ft;
+    });
+    var src = new ol.source.Vector({ features: feats });
+    var stFn = function (ft) {
+      var c = ft.get('_lisa');
+      if (!c) return null;
+      return new ol.style.Style({
+        fill: new ol.style.Fill({ color: c.fill }),
+        stroke: new ol.style.Stroke({ color: c.stroke, width: c.w })
+      });
+    };
+    if (!layer) {
+      layer = new ol.layer.Vector({ source: src, style: stFn, zIndex: 6 });
+      map.addLayer(layer);
+      LISAO.olLayers = [layer];
+    } else {
+      layer.setSource(src);
+    }
+    LISAO.olFeatures = feats;
+  }
+  var feats2 = LISAO.olFeatures;
+  fs.forEach(function (f, idx) {
+    var sig = res.p[idx] < 0.05;
+    if (sig) nSig++;
+    if (res.cat[idx] === 'HH') allHH++; else if (res.cat[idx] === 'LL') allLL++;
+    else if (res.cat[idx] === 'HL') allHL++; else allLH++;
+    var fill, stroke, w;
+    if (!sig) {
+      if (LISAO.onlySig) { nNs++; feats2[idx].set('_lisa', { fill: 'rgba(0,0,0,0)', stroke: 'rgba(0,0,0,0)', w: 0 }); return; }
+      fill = dimCol[res.cat[idx]]; stroke = 'rgba(255,255,255,0.12)'; w = 0.5;
+    } else {
+      if (res.cat[idx] === 'HH') { nHH++; } else if (res.cat[idx] === 'LL') { nLL++; }
+      else if (res.cat[idx] === 'HL') { nHL++; } else { nLH++; }
+      fill = sigCol[res.cat[idx]]; stroke = 'rgba(255,255,255,0.45)'; w = 0.8;
+    }
+    feats2[idx].set('_lisa', { fill: fill, stroke: stroke, w: w });
+  });
+  layer.setVisible(true);
+  layer.changed();
+
+  /* 读数（与 canvas 版一致） */
+  var st = $id('ssLisaStats');
+  if (st) {
+    var withNb = res.w.filter(function (a) { return a.length > 0; }).length;
+    st.innerHTML =
+      '<div class="ss-stat"><span>' + def.statLabel + '</span><b>' + n + '</b></div>' +
+      '<div class="ss-stat"><span>均值（每个' + (LISAO.src === 'uk' ? '地区' : '社区') + '）</span><b>' + def.fmt(res.mean) + '</b></div>' +
+      '<div class="ss-stat"><span>HH / LL（显著）</span><b>' + nHH + ' / ' + nLL + '</b></div>' +
+      '<div class="ss-stat"><span>HL / LH（显著）</span><b>' + nHL + ' / ' + nLH + '</b></div>' +
+      '<div class="ss-stat"><span>HH / LL（全部）</span><b>' + allHH + ' / ' + allLL + '</b></div>' +
+      '<div class="ss-stat"><span>HL / LH（全部）</span><b>' + allHL + ' / ' + allLH + '</b></div>' +
+      '<div class="ss-stat"><span>显著（p&lt;0.05）</span><b>' + nSig + '</b></div>' +
+      '<div class="ss-stat"><span>有邻居的' + (LISAO.src === 'uk' ? '地区' : '社区') + '</span><b>' + withNb + ' / ' + n + '</b></div>';
+  }
+  var lg = $id('ssLisaLegend');
+  if (lg) {
+    lg.innerHTML =
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:rgba(220,60,60,0.85)"></i>HH 高-高</span>' +
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:rgba(60,120,220,0.85)"></i>LL 低-低</span>' +
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:rgba(240,170,80,0.85)"></i>HL</span>' +
+      '<span class="ss-lg-item"><i class="ss-lg-dot" style="background:rgba(90,200,180,0.85)"></i>LH</span>';
+  }
+  var keys = $id('ssLisaKeys');
+  if (keys) {
+    var shown = LISAO.onlySig ? [nHH, nLL, nHL, nLH] : [allHH, allLL, allHL, allLH];
+    Array.prototype.slice.call(keys.children).forEach(function (el, i) {
+      el.classList.toggle('is-dim', shown[i] === 0);
+    });
+  }
+}
+
+/* LISA · 渲染方式切换：canvas（叠加层）⇄ OL（矢量图层） */
+function lisaSetEng(eng) {
+  if (LISAO.eng === eng) return;
+  LISAO.eng = eng;
+  document.querySelectorAll('#ssLisaEng button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-eng') === eng));
+  });
+  /* 换引擎：canvas 模式清 overlay；OL 模式隐藏 OL 层 */
+  if (LISAO.ov) LISAO.ov.clear();
+  if (LISAO.olLayers) LISAO.olLayers.forEach(function (L) { L.setVisible(false); });
+  lisaDraw();
 }
 
 /* 标准正态 CDF 近似（Abramowitz & Stegun 26.2.17） */
@@ -19365,7 +19789,8 @@ var CLSO = {
         /* 卷帘：分类结果层左右切开 —— 左=底图，右=分类结果；swipeX 为切线占地图宽度的比例 0..1 */
         swipe: { on: false, x: 0.5 },
         th: { ndvi: 0.35, forest: 0.60, water: 0.20, built: 0.10 } },
-  ready: false
+  ready: false,
+  render: 'ol'   /* 'ol' OL 图层（ImageStatic 栅格）| 'canvas' 叠加 canvas 绘制 */
 };
 
 /* 高程分级调色板：低→高（绿谷 → 黄坡 → 棕山 → 灰峰） */
@@ -19510,18 +19935,27 @@ function clsRebuild() {
     L.idxLayers.forEach(function (ly) { CLSO.map.removeLayer(ly); });
     L.idxLayers = [];
   }
+  /* canvas 模式：清空旧绘制清单 + 画布（稍后按当前模式重画） */
+  CLSO._ovItems = [];
+  if (CLSO.render === 'canvas' && CLSO.ov) CLSO.ov.clear();
 
   if (CLSO.mode === 'dem') {
     var url = clsDemCanvas();
-    D.layer = new ol.layer.Image({
-      source: new ol.source.ImageStatic({
-        url: url, projection: 'EPSG:4326',
-        imageExtent: D.bbox, imageSize: [D.w, D.h],
-        interpolate: true
-      }),
-      opacity: 0.92, zIndex: 5
-    });
-    CLSO.map.addLayer(D.layer);
+    D.url = url; D.urlW = D.w; D.urlH = D.h; D.bboxNow = D.bbox;
+    if (CLSO.render === 'ol') {
+      D.layer = new ol.layer.Image({
+        source: new ol.source.ImageStatic({
+          url: url, projection: 'EPSG:4326',
+          imageExtent: D.bbox, imageSize: [D.w, D.h],
+          interpolate: true
+        }),
+        opacity: 0.92, zIndex: 5
+      });
+      CLSO.map.addLayer(D.layer);
+    } else {
+      D.layer = null;
+      clsDrawOv(url, D.bbox, D.w, D.h, 0.92, false);
+    }
     clsDemStats();
   } else {
     /* 指数栅格图层：每个开启的指数各一张 ImageStatic（zIndex 4，在分类结果之下、底图之上）
@@ -19535,27 +19969,40 @@ function clsRebuild() {
       if (idxOn[k] === false) return;          /* 默认全开（undefined 视为开） */
       if (L.idxUrls == null) L.idxUrls = {};
       var u = L.idxUrls[k] || (L.idxUrls[k] = clsIdxCanvas(k));
-      var ly = new ol.layer.Image({
-        source: new ol.source.ImageStatic({
-          url: u, projection: 'EPSG:4326',
-          imageExtent: L.bbox, imageSize: [L.w, L.h],
-          interpolate: true
-        }),
-        opacity: 0.55, zIndex: 4 + ki * 0.05
-      });
-      L.idxLayers.push(ly);
-      CLSO.map.addLayer(ly);
+      if (CLSO.render === 'ol') {
+        var ly = new ol.layer.Image({
+          source: new ol.source.ImageStatic({
+            url: u, projection: 'EPSG:4326',
+            imageExtent: L.bbox, imageSize: [L.w, L.h],
+            interpolate: true
+          }),
+          opacity: 0.55, zIndex: 4 + ki * 0.05
+        });
+        L.idxLayers.push(ly);
+        CLSO.map.addLayer(ly);
+      }
     });
     var curl = clsLuCanvas();
-    L.layer = new ol.layer.Image({
-      source: new ol.source.ImageStatic({
-        url: curl, projection: 'EPSG:4326',
-        imageExtent: L.bbox, imageSize: [L.w, L.h],
-        interpolate: false
-      }),
-      opacity: 0.95, zIndex: 5
-    });
-    if (L.showLu !== false) CLSO.map.addLayer(L.layer);   /* 关掉「分类结果」复选框时不显示分类层 */
+    L.url = curl;
+    if (CLSO.render === 'ol') {
+      L.layer = new ol.layer.Image({
+        source: new ol.source.ImageStatic({
+          url: curl, projection: 'EPSG:4326',
+          imageExtent: L.bbox, imageSize: [L.w, L.h],
+          interpolate: false
+        }),
+        opacity: 0.95, zIndex: 5
+      });
+      if (L.showLu !== false) CLSO.map.addLayer(L.layer);   /* 关掉「分类结果」复选框时不显示分类层 */
+    } else {
+      L.layer = null;
+      /* canvas 模式：清空重画（指数层 + 分类结果层） */
+      if (CLSO.ov) CLSO.ov.clear();
+      if (idxOn.ndvi !== false) clsDrawOv(L.idxUrls && L.idxUrls.ndvi, L.bbox, L.w, L.h, 0.55, true);
+      if (idxOn.mndwi !== false) clsDrawOv(L.idxUrls && L.idxUrls.mndwi, L.bbox, L.w, L.h, 0.55, true);
+      if (idxOn.ndbi !== false) clsDrawOv(L.idxUrls && L.idxUrls.ndbi, L.bbox, L.w, L.h, 0.55, true);
+      if (L.showLu !== false) clsDrawOv(curl, L.bbox, L.w, L.h, 0.95, false);
+    }
     clsSwipeSync();   /* 卷帘：分类层 + 底图层加 clip；分界线贴到切线位置 */
     clsLuStats();
     /* stats 已更新 → 同步宽屏决策树的叶节点百分比（拖动阈值时每帧刷新） */
@@ -19563,6 +20010,67 @@ function clsRebuild() {
     /* 栅格值查询面板与决策树路径高亮随阈值/级数变化重算 */
     if (typeof clsRefreshProbe === 'function') clsRefreshProbe();
   }
+}
+
+/* 分类页 · Canvas 渲染：把分类/指数栅格的 dataURL 按 bbox 画到 #ssClsOv（对齐地图投影）
+   缓存清单 CLSO._ovItems：地图移动/缩放后 clsRedrawOv() 用缓存重画（不用重算 dataURL） */
+function clsDrawOv(url, bbox, w, h, opacity, isIdx) {
+  var ov = CLSO.ov; if (!ov || !url) return;
+  var map = CLSO.map; if (!map) return;
+  var items = CLSO._ovItems || (CLSO._ovItems = []);
+  items.push({ url: url, bbox: bbox, w: w, h: h, opacity: opacity, isIdx: isIdx });
+  ov.size();
+  var ctx = ov.ctx, dpr = ov.dpr;
+  var p0 = map.getPixelFromCoordinate(ol.proj.fromLonLat([bbox[0], bbox[1]]));
+  var p1 = map.getPixelFromCoordinate(ol.proj.fromLonLat([bbox[2], bbox[3]]));
+  if (!p0 || !p1) return;
+  var x0 = Math.min(p0[0], p1[0]) / dpr, x1 = Math.max(p0[0], p1[0]) / dpr;
+  var y0 = Math.min(p0[1], p1[1]) / dpr, y1 = Math.max(p0[1], p1[1]) / dpr;
+  var img = new Image();
+  img.onload = function () {
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ctx.imageSmoothingEnabled = !isIdx;
+    ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0);
+    ctx.restore();
+  };
+  img.src = url;
+}
+
+/* 用缓存清单重画（地图移动/缩放后调用；clsRebuild 时清单会被重建） */
+function clsRedrawOv() {
+  var ov = CLSO.ov, map = CLSO.map, items = CLSO._ovItems;
+  if (!ov || !map || !items || !items.length) return;
+  ov.size();
+  ov.clear();
+  var ctx = ov.ctx, dpr = ov.dpr;
+  items.forEach(function (it) {
+    var p0 = map.getPixelFromCoordinate(ol.proj.fromLonLat([it.bbox[0], it.bbox[1]]));
+    var p1 = map.getPixelFromCoordinate(ol.proj.fromLonLat([it.bbox[2], it.bbox[3]]));
+    if (!p0 || !p1) return;
+    var x0 = Math.min(p0[0], p1[0]) / dpr, x1 = Math.max(p0[0], p1[0]) / dpr;
+    var y0 = Math.min(p0[1], p1[1]) / dpr, y1 = Math.max(p0[1], p1[1]) / dpr;
+    var img = new Image();
+    img.onload = function () {
+      ctx.save();
+      ctx.globalAlpha = it.opacity;
+      ctx.imageSmoothingEnabled = !it.isIdx;
+      ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0);
+      ctx.restore();
+    };
+    img.src = it.url;
+  });
+}
+
+/* 分类页 · 渲染方式切换：OL 图层（ImageStatic） ⇄ Canvas 叠加 */
+function clsSetRender(mode) {
+  if (CLSO.render === mode) return;
+  CLSO.render = mode;
+  document.querySelectorAll('#ssClsRender button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-render') === mode));
+  });
+  if (mode === 'ol' && CLSO.ov) CLSO.ov.clear();
+  clsRebuild();
 }
 
 /* ============================================================
@@ -20644,6 +21152,7 @@ function clsInit() {
   if (!$id('ssClsStage')) return;
   CLSO.inited = true;
   CLSO.map = mkMap('ssClsMap');
+  CLSO.ov = mkOverlay('ssClsOv');
   /* 麦德林视野（数据加载后会 fit 到范围） */
   CLSO.map.getView().setCenter(ol.proj.fromLonLat([-75.55, 6.235]));
   CLSO.map.getView().setZoom(11.3);
@@ -20723,6 +21232,14 @@ function clsInit() {
 
   /* 模式切换：高程分级 / 地物分类 */
   var D = CLSO.dem;
+  /* 渲染方式：OL 图层 ⇄ Canvas 叠加 */
+  document.querySelectorAll('#ssClsRender button').forEach(function (b) {
+    b.addEventListener('click', function () { clsSetRender(b.getAttribute('data-render')); });
+  });
+  /* canvas 模式下地图移动 / 缩放后重画（bbox 像素位置变了） */
+  CLSO.map.on('moveend', function () {
+    if (CLSO.render === 'canvas') clsRedrawOv();
+  });
   document.querySelectorAll('#ssClsMode button').forEach(function (b) {
     b.addEventListener('click', function () {
       document.querySelectorAll('#ssClsMode button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
@@ -20920,7 +21437,8 @@ var NETO = {
   facilo: null,                    /* 服务区：设施点节点 id */
   blocked: {},                     /* edgeIdx -> true（手动阻断） */
   result: null, hoverEdge: -1,
-  lastMs: 0
+  lastMs: 0,
+  render: 'canvas', olLayers: null   /* render: 'canvas' 叠加 canvas | 'ol' OpenLayers 图层 */
 };
 
 /* 数据源配置：虚拟城市（内置 165 节点）/ 拉斐特真实路网（TIGER 道路，10k 节点 + 商店 POI） */
@@ -21182,6 +21700,7 @@ function netInit() {
   bindBtns('#ssNetImp', 'data-imp', function (v) { NETO.imp = v; netRefreshSaDefault(); netRunIfReady(); });
   bindBtns('#ssNetDir', 'data-dir', function (v) { NETO.dir = v; netRunIfReady(); });
   bindBtns('#ssNetSpeed', 'data-spd', function (v) { NETO.speed = v; netRunIfReady(); });
+  bindBtns('#ssNetRender', 'data-render', function (v) { netSetRender(v); });
   bindBtns('#ssNetRings', 'data-rings', function (v) { NETO.rings = +v; netRunIfReady(); });
   var th = $id('ssNetSaTh');
   if (th) th.addEventListener('input', function () {
@@ -21447,6 +21966,10 @@ function netDraw() {
   var N = NETO.nodes, E = NETO.edges;
   var r = NETO.result;
   var unit = netImpUnit();
+
+  /* OL 图层渲染：边 / 服务区面 / 路径 / 节点 / 起终点 → ol.layer.Vector */
+  if (NETO.render === 'ol') { netDrawOL(N, E, r); return; }
+  if (NETO.olLayers) NETO.olLayers.forEach(function (L) { L.setVisible(false); });
 
   /* 参考页风格色：主干道绿 / 次干道黄 / 支路灰；环色蓝→紫 */
   var KIND = {
@@ -21716,6 +22239,170 @@ function netDraw() {
   }
 }
 
+/* 网络分析 · OL 图层渲染：边 / 服务区凸包 / 路径 / 节点 / 起终点 → ol.layer.Vector */
+function netDrawOL(N, E, r) {
+  var map = NETO.map; if (!map) return;
+  var KIND = { main: { color: '#34d399', w: 3.2 }, secondary: { color: '#fbbf24', w: 2.4 }, local: { color: '#94a3b8', w: 1.6 } };
+  var RING_FILL = ['rgba(56,189,248,0.26)', 'rgba(56,189,248,0.16)', 'rgba(56,189,248,0.10)', 'rgba(167,139,250,0.16)', 'rgba(167,139,250,0.09)'];
+  var RING_STROKE = ['#38bdf8', '#5ec9f5', '#7dd3fc', '#a78bfa', '#c4b5fd'];
+  function LL(n) { return ol.proj.fromLonLat(n); }
+
+  /* 旧层移除（每次重算重建，简单可靠） */
+  if (NETO.olLayers) NETO.olLayers.forEach(function (L) { map.removeLayer(L); });
+
+  var layers = [];
+
+  /* 1) 服务区凸包面（从外环到内环叠加） */
+  if (NETO.mode === 'sa' && r && r.ok && r.sa) {
+    var polyFeats = [];
+    var sa = r.sa;
+    var nR = sa.polys ? sa.polys.length : 0;
+    for (var pi2 = nR - 1; pi2 >= 0; pi2--) {
+      var poly = sa.polys[pi2];
+      if (!poly || poly.length < 3) continue;
+      var ring = poly.map(LL); ring.push(ring[0].slice());
+      var f = new ol.Feature({ geometry: new ol.geom.Polygon([ring]) });
+      f.set('_st', { fill: RING_FILL[pi2] || RING_FILL[RING_FILL.length - 1], stroke: RING_STROKE[pi2] || RING_STROKE[RING_STROKE.length - 1] });
+      polyFeats.push(f);
+    }
+    if (polyFeats.length) {
+      layers.push(new ol.layer.Vector({ source: new ol.source.Vector({ features: polyFeats }), zIndex: 5,
+        style: function (f) { var s = f.get('_st'); return new ol.style.Style({ fill: new ol.style.Fill({ color: s.fill }), stroke: new ol.style.Stroke({ color: s.stroke, width: 1.2 }) }); } }));
+    }
+  }
+
+  /* 2) 边（按 kind 样式；阻断边虚线灰） */
+  var edgeFeats = [];
+  var big = E.length > 3000;
+  for (var i = 0; i < E.length; i++) {
+    var e = E[i];
+    var blocked = !!NETO.blocked[i];
+    var fa = new ol.Feature({ geometry: new ol.geom.LineString([LL(N[e.a]), LL(N[e.b])]) });
+    fa.set('_st', blocked ? { color: '#475569', w: 2, dash: [5, 5] } : { color: (KIND[e.kind] || KIND.local).color, w: big ? (e.kind === 'main' ? 2.4 : e.kind === 'secondary' ? 1.8 : 1) : (KIND[e.kind] || KIND.local).w, dash: [] });
+    edgeFeats.push(fa);
+  }
+  layers.push(new ol.layer.Vector({ source: new ol.source.Vector({ features: edgeFeats }), zIndex: 6,
+    style: function (f) { var s = f.get('_st'); return new ol.style.Style({ stroke: new ol.style.Stroke({ color: s.color, width: s.w, lineDash: s.dash }) }); } }));
+
+  /* 3) 服务区覆盖边（按环着色细线） */
+  if (NETO.mode === 'sa' && r && r.ok && r.sa && r.sa.edges) {
+    var covFeats = [];
+    for (var q = 0; q < r.sa.edges.length; q++) {
+      var se = r.sa.edges[q]; var eq = E[se.idx]; if (!eq) continue;
+      var fc = new ol.Feature({ geometry: new ol.geom.LineString([LL(N[eq.a]), LL(N[eq.b])]) });
+      fc.set('_c', RING_STROKE[se.ring - 1] || '#94a3b8');
+      covFeats.push(fc);
+    }
+    if (covFeats.length) {
+      layers.push(new ol.layer.Vector({ source: new ol.source.Vector({ features: covFeats }), zIndex: 7,
+        style: function (f) { return new ol.style.Style({ stroke: new ol.style.Stroke({ color: f.get('_c'), width: 2.2, lineDash: [] }) }); } }));
+    }
+  }
+
+  /* 4) 最短路径（白描边 + 蓝色线） */
+  if (NETO.mode === 'sp' && r && r.ok && r.pathEdges && r.pathEdges.length) {
+    var segPts = [];
+    for (var k = 0; k < r.pathEdges.length; k++) {
+      var ei = r.pathEdges[k]; if (ei < 0) continue;
+      var e3 = E[ei]; if (!e3) continue;
+      var from = r.pathNodes[k], to = r.pathNodes[k + 1];
+      segPts.push({ a: LL(from === e3.b && to === e3.a ? N[e3.b] : N[e3.a]), b: LL(from === e3.b && to === e3.a ? N[e3.a] : N[e3.b]) });
+    }
+    var pathFeats = segPts.map(function (s) { return new ol.Feature({ geometry: new ol.geom.LineString([s.a, s.b]) }); });
+    layers.push(new ol.layer.Vector({ source: new ol.source.Vector({ features: pathFeats }), zIndex: 9,
+      style: function () {
+        return [
+          new ol.style.Style({ stroke: new ol.style.Stroke({ color: 'rgba(255,255,255,0.92)', width: 8.5 }) }),
+          new ol.style.Style({ stroke: new ol.style.Stroke({ color: '#0ea5e9', width: 5.2 }) })
+        ];
+      } }));
+  }
+
+  /* 5) 节点（大图只画被选中的 / 路径上的） */
+  var pathSet = {};
+  if (NETO.mode === 'sp' && r && r.ok && r.pathNodes) r.pathNodes.forEach(function (id) { pathSet[id] = 1; });
+  var nodeFeats = [];
+  for (var ni = 0; ni < N.length; ni++) {
+    var inPath = !!pathSet[ni], isFac = (NETO.mode === 'sa' && NETO.facilo === ni);
+    var isA = NETO.pickA === ni, isB = NETO.pickB === ni;
+    var isBig = isA || isB || isFac || inPath;
+    if (E.length > 3000 && !isBig) continue;
+    var fn = new ol.Feature({ geometry: new ol.geom.Point(LL(N[ni])) });
+    fn.set('_st', {
+      fill: inPath ? 'rgba(255,214,140,0.95)' : (isA || isFac ? 'rgba(34,197,94,1)' : (isB ? 'rgba(239,68,68,1)' : 'rgba(240,244,250,' + (isBig ? 0.95 : 0.5) + ')')),
+      r: isBig ? 4.4 : 2.4,
+      stroke: (isA || isB || isFac) ? '#fff' : null
+    });
+    nodeFeats.push(fn);
+  }
+  layers.push(new ol.layer.Vector({ source: new ol.source.Vector({ features: nodeFeats }), zIndex: 8,
+    style: function (f) {
+      var s = f.get('_st');
+      return new ol.style.Style({ image: new ol.style.Circle({ radius: s.r, fill: new ol.style.Fill({ color: s.fill }),
+        stroke: s.stroke ? new ol.style.Stroke({ color: s.stroke, width: 1.6 }) : undefined }) });
+    } }));
+
+  /* 6) 起终点 / 设施点标记（大圆 + 字母） */
+  var pinFeats = [];
+  function addPin(nodeIdx, color, label) {
+    if (nodeIdx == null || nodeIdx < 0) return;
+    var fp = new ol.Feature({ geometry: new ol.geom.Point(LL(N[nodeIdx])) });
+    fp.set('_st', { color: color, label: label });
+    pinFeats.push(fp);
+  }
+  if (NETO.mode === 'sp') { addPin(NETO.pickA, 'rgba(34,197,94,1)', 'A'); addPin(NETO.pickB, 'rgba(239,68,68,1)', 'B'); }
+  else addPin(NETO.facilo, 'rgba(34,197,94,1)', 'F');
+  if (pinFeats.length) {
+    layers.push(new ol.layer.Vector({ source: new ol.source.Vector({ features: pinFeats }), zIndex: 10,
+      style: function (f) {
+        var s = f.get('_st');
+        return new ol.style.Style({
+          image: new ol.style.Circle({ radius: 6.5, fill: new ol.style.Fill({ color: s.color }), stroke: new ol.style.Stroke({ color: 'rgba(8,11,14,0.85)', width: 1.8 }) }),
+          text: new ol.style.Text({ text: s.label, font: '600 9.5px ui-monospace, monospace', fill: new ol.style.Fill({ color: 'rgba(8,11,14,0.95)' }) })
+        });
+      } }));
+  }
+
+  layers.forEach(function (L) { map.addLayer(L); });
+  NETO.olLayers = layers;
+
+  /* 图例（与 canvas 版同文案） */
+  var lg = $id('ssNetLegend');
+  if (lg) {
+    var extra = '';
+    if (NETO.mode === 'sa') {
+      for (var lr = 0; lr < NETO.rings; lr++) {
+        extra += '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:' + RING_STROKE[lr] + '"></span>' + (lr + 1) + ' 环</span>';
+      }
+    }
+    lg.innerHTML =
+      (NETO.src === 'lafayette' ? '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:rgba(167,139,250,0.95)"></span>杂货店</span>' : '') +
+      '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#34d399"></span>主干道</span>' +
+      '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#fbbf24"></span>次干道</span>' +
+      '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#94a3b8"></span>支路</span>' +
+      '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1.5px dashed #64748b"></span>被阻断</span>' +
+      (NETO.mode === 'sp'
+        ? '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#22c55e"></span>起点</span>' +
+          '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ef4444"></span>终点</span>'
+        : '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#22c55e"></span>设施点</span>' + extra);
+  }
+}
+
+/* 网络分析 · 渲染方式切换：canvas ⇄ OL */
+function netSetRender(mode) {
+  if (NETO.render === mode) return;
+  NETO.render = mode;
+  document.querySelectorAll('#ssNetRender button').forEach(function (b) {
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-render') === mode));
+  });
+  if (mode === 'canvas' && NETO.olLayers) {
+    NETO.olLayers.forEach(function (L) { NETO.map.removeLayer(L); });
+    NETO.olLayers = null;
+  }
+  if (NETO.ov) NETO.ov.clear();
+  netDraw();
+}
+
 /* ---------- 视图切换钩子：只保留 5 个空间分析页 ---------- */
 function ssInitSub(sub) {
   if (sub === 'ana-kde') kdeInit();
@@ -21823,6 +22510,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 })();
 window.__SS__ = { DEMO_PTS: DEMO_PTS, buildDemo: buildDemo, sdeParams: sdeParams, lisaCalc: lisaCalc, normCdf: normCdf };
+window.__KDE__ = KDEO; window.__DIR__ = DIRO; window.__LISA__ = LISAO;
 window.__CLS__ = CLSO;
 
 })();

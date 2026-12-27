@@ -106,6 +106,15 @@ start "" "<技能目录>/assets/index.html"        # Windows
 
 `空间分析` 下 6 个 live 子项：核密度、方向分布、LISA、克里金插值、**网络分析（ana-net）**、**影像分类**（「最近邻指数 ana-nni」已删除）。
 
+> 2026-12 更新：**6 个空间分析页均可切换「Canvas / OL 图层」渲染方式**（除底图外 —— 底图始终是 OL 瓦片）：
+> - 克里金（已有）：`#ssKrigEng` / `#ssKrigEngStack` → `KRIGO.eng`（`canvas` / `ol`），OL 模式挂 3 层：`interp`（ImageStatic 栅格）+ `bound`（9 县金线 Vector）+ `pts`（站点 Vector）。
+> - 核密度：`#ssKdeRender` → `KDEO.render`（`canvas` 默认 / `ol`）；OL 模式 `kdeDrawOL`：热力面 offscreen canvas → dataURL → `ol.source.ImageStatic`（覆盖当前视野 extent）+ 原始点 `ol.layer.Vector`；与 MapLibre 引擎（`KDEO.eng`）互斥（切 ml 自动回 canvas）。
+> - 方向分布：`#ssDirEng` → `DIRO.eng`；OL 模式 `dirDrawOL`：点云 Vector（按类型色）+ 中心连线 Vector + 四段椭圆 Polygon Vector（按年代段 ink）+ 标签用 `ol.Overlay`。
+> - LISA：`#ssLisaEng` → `LISAO.eng`；OL 模式 `lisaDrawOL`：多边形按类别色（HH/LL/HL/LH，显著/不显著）的 `ol.layer.Vector` style 函数。
+> - 网络分析：`#ssNetRender` → `NETO.render`；OL 模式 `netDrawOL`：服务区凸包 Polygon + 边 LineString（按 kind）+ 服务区覆盖边 + 路径 + 节点 Point + 起终点标记。
+> - 影像分类：`#ssClsRender` → `CLSO.render`（默认 `ol` = 现有 ImageStatic 层；`canvas` 新增 `clsDrawOv` 把分类/指数栅格 dataURL 按 bbox 画到 `#ssClsOv`，moveend 用 `clsRedrawOv` 重画）。
+> - 调试导出：`window.__KDE__` / `__DIR__` / `__LISA__`（+ 原有 `__KRIG__` / `__ST__` / `__REO__` 等）。
+
 > 2026-12 更新：**网络分析（ana-net）双数据源**（`#ssNetSrc`：虚拟城市 / 拉斐特路网，`NET_SRC` 表 + `netLoadSrc()`）：
 > - 虚拟城市：`assets/analysis/demo_city_network.json`（165 节点 / 319 边）
 > - 拉斐特：`assets/analysis/lafayette_network.json`（TIGER `roads.geojson` 3466 条 MultiLineString → 顶点在「被 ≥2 条线共享」处打断 →
