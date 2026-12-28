@@ -3813,13 +3813,17 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 #vcMapWrap .vc-ctrl-stack .ol-zoom button:hover { color: var(--brass); background: rgb(226 185 121 / 10%); }
 /* 版权信息弱化，贴在底边 */
 #vcMap .ol-attribution {
-  left: auto; right: 10px; bottom: 4px;
+  position: absolute; top: auto; left: 10px; right: auto; bottom: 3px; transform: none;
   background: none; padding: 0;
-  font-family: var(--font-mono); font-size: 9.5px; color: rgb(110 115 123 / 85%);
+  font-family: var(--font-body); font-size: 8.5px; color: rgba(255, 255, 255, 0.62);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85); max-width: 60%;
+  list-style: none;
 }
+#vcMap .ol-attribution ul { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+#vcMap .ol-attribution li { display: inline; }
 #vcMap .ol-attribution button { display: none; }
-#vcMap .ol-attribution ul { text-shadow: 0 1px 3px rgb(0 0 0 / 90%); }
-#vcMap .ol-attribution a { color: rgb(140 148 160 / 90%); }
+#vcMap .ol-attribution a { color: rgba(255, 255, 255, 0.62); }
+#vcMap .ol-attribution.ol-uncollapsible { margin: 0; }
 
 /* 旧的 .vc-params / .vc-list 浮动布局样式已废弃（现在底部是 .vc-bottom） */
 
@@ -4183,25 +4187,28 @@ input[type=range]::-moz-range-thumb {
 .pp-drawer.is-open .pp-anchor > :nth-child(6) { transition-delay: .145s; }
 .pp-drawer.is-open .pp-anchor > :nth-child(7) { transition-delay: .17s; }
 .pp-drawer.is-open .pp-anchor > :nth-child(8) { transition-delay: .195s; }
+/* 说明面板排版统一：主句 13px、公式行 13px、注脚 12px，三行同属 --text-2 体系，
+   只有数学符号（与画布对象同色）和强调词（P/P′）提亮；字号对比靠字重而非缩小字号 */
 .pp-anchor-main {
-  margin: 0; font-family: var(--font-body); font-size: 12.5px; line-height: 1.62;
+  margin: 0; font-family: var(--font-body); font-size: 13px; line-height: 1.62;
   color: var(--text-2);
 }
 .pp-anchor-main b {
-  font-family: var(--font-mono); font-weight: 600; color: var(--brass);
+  font-family: var(--font-mono); font-weight: 600; color: var(--text);
 }
 /* P（球面点）= 淡青白（同画布上 P 点和球面国界）；P′（平面投影）= 暖橙（同平面国界） */
 .pp-anchor-main b.pp-p-sphere { color: #e6fbff; }
 .pp-anchor-main b.pp-p-plane  { color: #ff9e4a; }
 .pp-anchor-formula {
-  margin: 7px 0 0; padding-top: 7px;
+  margin: 8px 0 0; padding-top: 8px;
   border-top: 1px solid var(--op-line);
-  font-family: var(--font-body); font-size: 11.5px; color: var(--text-2);
+  font-family: var(--font-body); font-size: 13px; color: var(--text-2);
   display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
 }
+.pp-anchor-formula .pp-f-lead { color: var(--text-2); }
 .pp-anchor-formula .pp-f-eq {
-  font-family: var(--font-mono); font-size: 13px; font-weight: 600;
-  color: var(--brass); letter-spacing: .02em;
+  font-family: var(--font-mono); font-size: 15px; font-weight: 600;
+  color: var(--brass); letter-spacing: .02em; line-height: 1.2;
 }
 /* 公式里的符号与面板/画布同色：λ 经度、φ 纬度 = 点 P 淡青白（面板「点 P 经度 λ / 纬度 φ」），x/y 平面坐标 = 暖橙 */
 .pp-f-eq i { font-style: normal; }
@@ -4209,18 +4216,23 @@ input[type=range]::-moz-range-thumb {
 .pp-f-eq i.c-lon  { color: #e6fbff; }
 .pp-f-eq i.c-pl   { color: #ff9e4a; }
 .pp-anchor-formula .pp-f-what {
-  font-size: 11px; color: var(--muted);
+  font-size: 12px; color: var(--text-2); opacity: .82;
 }
+/* 展开/收起步骤链：不用「圆圈ⓘ」——改成一个低键槽的 chevron，展开时向下转 180° */
 .pp-f-btn {
-  flex: none; width: 18px; height: 18px; padding: 0; margin-left: 2px;
-  border-radius: 50%; border: 1px solid var(--op-line);
-  background: rgb(255 255 255 / 3%); color: var(--muted);
-  font-family: var(--font-body); font-size: 11px; line-height: 1;
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; padding: 0; margin-left: 2px;
+  border: 0; border-radius: 6px;
+  background: transparent; color: var(--text-2);
   cursor: pointer; pointer-events: auto;
-  transition: color .14s var(--ease), border-color .14s var(--ease), background .14s var(--ease);
+  transition: color .14s var(--ease), background .14s var(--ease);
 }
-.pp-f-btn:hover { color: var(--brass); border-color: rgb(226 185 121 / 45%); }
-.pp-f-btn[aria-expanded="true"] { color: var(--brass); border-color: rgb(226 185 121 / 55%); background: rgb(226 185 121 / 12%); }
+.pp-f-btn svg { width: 14px; height: 14px; display: block;
+  transition: transform .22s var(--ease); }
+.pp-f-btn:hover { color: var(--brass); background: rgb(226 185 121 / 12%); }
+.pp-f-btn[aria-expanded="true"] { color: var(--brass); background: rgb(226 185 121 / 12%); }
+.pp-f-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.pp-f-btn:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
 
 /* 内部步骤链：桌面横向，窄屏纵向 */
 .pp-steps {
@@ -4241,12 +4253,12 @@ input[type=range]::-moz-range-thumb {
   max-height: 150px; padding-top: 7px; padding-bottom: 7px;
 }
 .pp-step { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
-.pp-step-sym { font-family: var(--font-mono); font-size: 11.5px; color: var(--brass); white-space: nowrap; }
+.pp-step-sym { font-family: var(--font-mono); font-size: 13px; color: var(--brass); white-space: nowrap; }
 .pp-step-sym i { font-style: normal; }
 .pp-step-sym i.c-lat { color: #e6fbff; }
 .pp-step-sym i.c-lon { color: #e6fbff; }
 .pp-step-sym i.c-pl  { color: #ff9e4a; }
-.pp-step-lab { font-family: var(--font-body); font-size: 9px; color: var(--muted); white-space: nowrap; }
+.pp-step-lab { font-family: var(--font-body); font-size: 10px; color: var(--muted); white-space: nowrap; }
 .pp-arrow { color: var(--muted); font-family: var(--font-mono); font-size: 12px; }
 .pp-arrow-proj { color: var(--brass); }
 
@@ -4304,8 +4316,8 @@ input[type=range]::-moz-range-thumb {
   .pp-scope-label { writing-mode: horizontal-tb; }
 }
 .pp-anchor-note {
-  margin: 7px 0 0; font-size: 11.5px; color: var(--muted);
-  padding-top: 7px; border-top: 1px solid var(--op-line);
+  margin: 8px 0 0; font-size: 12px; line-height: 1.55; color: var(--text-2); opacity: .82;
+  padding-top: 8px; border-top: 1px solid var(--op-line);
 }
 .pp-anchor-sub {
   margin: 4px 0 0; font-family: var(--font-body); font-size: 11px;
@@ -4321,7 +4333,10 @@ input[type=range]::-moz-range-thumb {
     max-width: none; padding: 8px 11px;
     flex: 1 1 auto; min-width: 0;
   }
-  .pp-anchor-main { font-size: 11.5px; }
+  .pp-anchor-main { font-size: 12.5px; }
+  .pp-anchor-formula { font-size: 12.5px; }
+  .pp-anchor-formula .pp-f-eq { font-size: 14px; }
+  .pp-anchor-note { font-size: 11.5px; }
   .pp-anchor-sub { font-size: 10px; }
   .pp-drawer:not(.is-open) .pp-anchor { display: none; }
 }
@@ -4541,7 +4556,7 @@ body.drawer-open { overflow: hidden; }
               <p class="pp-anchor-main">光源把球面上每一点（比如 <b class="pp-p-sphere">P</b>）映到切平面上（比如 <b class="pp-p-plane">P′</b>）——地图就是这么来的</p>
               <p class="pp-anchor-formula">
                 <span class="pp-f-lead">投影的本质：</span><span class="pp-f-eq">(<i class="c-pl">x</i>, <i class="c-pl">y</i>) = f(<i class="c-lon">λ</i>, <i class="c-lat">φ</i>)</span><span class="pp-f-what">经纬度转化为平面坐标</span>
-                <button class="pp-f-btn" id="ppFExpand" type="button" aria-expanded="false" aria-controls="ppSteps" title="展开/收起内部步骤" aria-label="展开内部步骤">ⓘ</button>
+                <button class="pp-f-btn" id="ppFExpand" type="button" aria-expanded="false" aria-controls="ppSteps" title="展开/收起内部步骤" aria-label="展开内部步骤"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
               </p>
               <div class="pp-steps" id="ppSteps" aria-hidden="true">
                 <div class="pp-step">
@@ -5777,6 +5792,8 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssKdeNote" role="note">
                     <div class="ss-kde-principle">
+                      <p class="ss-kp-p">由离散点生成连续密度面，可得到区域内任意位置的估计密度值，用以刻画点的聚集程度，可用核密度分析实现。</p>
+                      <p class="ss-kp-p">适合表达点（地震点、犯罪点、设施点）多不多，不适合表达观测值的外推和内插（气象要素插值）。</p>
                       <p class="ss-kp-lead">核密度（KDE）的原理：</p>
                       <p class="ss-kp-p">把每一个点想象成往四周“抹”开的一团高斯钟形（<b>核函数</b>），半径由 <b>r</b> 决定：离点越近，贡献越大；越远，贡献按指数快速衰减。</p>
                       <p class="ss-kp-p">把所有点的核函数<b>逐像素叠加</b>，就得到一张连续曲面的密度——颜色越暖，单位面积上的点越多。</p>
@@ -5799,8 +5816,8 @@ body.drawer-open { overflow: hidden; }
                 <div class="ss-kde-eng">
                   <span class="ss-kde-eng-lbl">渲染方式</span>
                   <div class="ss-btns" id="ssKdeRender" role="group" aria-label="地图渲染方式">
-                    <button data-render="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
-                    <button data-render="ol" aria-pressed="false" title="真正的 OpenLayers 图层：热力栅格 ImageStatic + 点矢量层">OL 图层</button>
+                    <button data-render="canvas" aria-pressed="false" title="叠加 canvas 逐像素绘制">Canvas</button>
+                    <button data-render="ol" aria-pressed="true" title="真正的 OpenLayers 图层：热力栅格 ImageStatic + 点矢量层（默认）">OL 图层</button>
                   </div>
                 </div>
                 <label class="ss-row ss-row-chk ss-kde-delay">
@@ -5997,7 +6014,7 @@ body.drawer-open { overflow: hidden; }
           </div>
         </div>
 
-        <!-- ============ 空间分析 · 方向分布（标准差椭圆） ============ -->
+        <!-- ============ 空间分析 · 标准差椭圆（SDE） ============ -->
         <div class="view" data-demo="analysis" data-sub="ana-dir">
           <div class="map-stage ss-stage" id="ssDirStage">            <div class="ss-main">
               <div class="ss-mapwrap">
@@ -6040,6 +6057,8 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssDirNote" role="note">
                     <div class="ss-kde-principle">
+                      <p class="ss-kp-p">标准差椭圆回答的是“这些点主要朝哪个方向延伸、重心在哪里”：椭圆的中心是点的平均中心，长轴指向点群离散程度最大的方向，长轴与短轴之比越大，方向性越强。</p>
+                      <p class="ss-kp-p">适合研究疾病、污染、人口、GDP 等数据的方向性及重心/中心迁移。</p>
                       <p class="ss-kp-lead">标准差椭圆（SDE）的原理：</p>
                       <p class="ss-kp-p">把一个点集看成一团“加权分布”：椭圆中心 = 点集的<b>平均中心</b>，长轴 = 离散程度最大的方向（<b>主方向</b>），短轴 = 与主方向垂直的那个方向。</p>
                       <p class="ss-kp-p">方向角 θ 由坐标协方差矩阵的主特征向量给出：<b>长轴指向哪，点就沿着哪个方向“拉得最开”</b>。</p>
@@ -6049,7 +6068,7 @@ body.drawer-open { overflow: hidden; }
                   </aside>
                 </div>
               </div>
-              <aside class="ss-side" aria-label="方向分布参数">
+              <aside class="ss-side" aria-label="标准差椭圆参数">
                 <div class="ss-panel-title">数据 <small id="ssDirDataName">toronto_homicides</small></div>
                 <label class="ss-row">
                   <span>高亮年代段</span>
@@ -6072,8 +6091,8 @@ body.drawer-open { overflow: hidden; }
                 <label class="ss-row">
                   <span>渲染方式</span>
                   <div class="ss-btns" id="ssDirEng" role="group" aria-label="地图渲染方式">
-                    <button data-eng="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
-                    <button data-eng="ol" aria-pressed="false" title="真正的 OpenLayers 图层：点/椭圆/连线矢量层">OL 图层</button>
+                    <button data-eng="canvas" aria-pressed="false" title="叠加 canvas 逐像素绘制">Canvas</button>
+                    <button data-eng="ol" aria-pressed="true" title="真正的 OpenLayers 图层：点/椭圆/连线矢量层（默认）">OL 图层</button>
                   </div>
                 </label>
                 <div class="ss-panel-title">读数</div>
@@ -6126,11 +6145,14 @@ body.drawer-open { overflow: hidden; }
                     </svg>
                   </button>
                   <aside class="ss-note-panel" id="ssLisaNote" role="note">
+                    <div class="ss-kde-principle">
+                    <p class="ss-kp-p">根据自己的数值和周围邻居是不是“像”：如果自己高、邻居也高，叫 HH（高值聚集）；都低叫 LL（低值聚集）；自己高而邻居低叫 HL（高值孤岛）；自己低而邻居高叫 LH（低值洼地）。LISA 就是把这种“和邻居像不像”的关系算到每个单元上，用来发现空间聚集区和离群区域。</p>
                     <div class="ss-lisa-keys" id="ssLisaKeys">
                       <div class="ss-lisa-key"><i style="background:rgba(220,60,60,0.9)"></i><b>HH</b><span>邻居们也多，且自己也多 —— 成片的高值区</span></div>
                       <div class="ss-lisa-key"><i style="background:rgba(60,120,220,0.9)"></i><b>LL</b><span>邻居们也都少，自己也少 —— 成片的低值区</span></div>
                       <div class="ss-lisa-key"><i style="background:rgba(240,170,80,0.9)"></i><b>HL</b><span>自己多，周边却少 —— 高值孤岛</span></div>
                       <div class="ss-lisa-key"><i style="background:rgba(90,200,180,0.9)"></i><b>LH</b><span>自己少，周边却多 —— 被高值包围的洼地</span></div>
+                    </div>
                     </div>
                   </aside>
                 </div>
@@ -6147,8 +6169,8 @@ body.drawer-open { overflow: hidden; }
                 <label class="ss-row">
                   <span>渲染方式</span>
                   <div class="ss-btns" id="ssLisaEng" role="group" aria-label="地图渲染方式">
-                    <button data-eng="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
-                    <button data-eng="ol" aria-pressed="false" title="真正的 OpenLayers 图层：多边形矢量层">OL 图层</button>
+                    <button data-eng="canvas" aria-pressed="false" title="叠加 canvas 逐像素绘制">Canvas</button>
+                    <button data-eng="ol" aria-pressed="true" title="真正的 OpenLayers 图层：多边形矢量层（默认）">OL 图层</button>
                   </div>
                 </label>
                 <div class="ss-panel-title">参数</div>
@@ -6199,8 +6221,8 @@ body.drawer-open { overflow: hidden; }
                   <div class="ss-ly ss-eng" id="ssKrigEngStack" role="group" aria-label="渲染方式">
                     <button class="ss-ly-toggle" type="button" id="ssKrigEngToggle" aria-expanded="false" aria-label="渲染方式" title="渲染方式：Canvas 叠加 / OL 图层"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 3.6 16.6h16.8L12 3.2Z"/><circle cx="12" cy="19.6" r="1.6" fill="currentColor" stroke="none"/></svg></button>
                     <div class="ss-ly-panel">
-                      <label class="ss-ly-chk ss-ly-rad"><input type="radio" name="krigEngR" data-eng="canvas" checked><span>叠加 Canvas（默认）</span></label>
-                      <label class="ss-ly-chk ss-ly-rad"><input type="radio" name="krigEngR" data-eng="ol"><span>OL 图层（栅格 + 矢量）</span></label>
+                      <label class="ss-ly-chk ss-ly-rad"><input type="radio" name="krigEngR" data-eng="canvas"><span>叠加 Canvas</span></label>
+                      <label class="ss-ly-chk ss-ly-rad"><input type="radio" name="krigEngR" data-eng="ol" checked><span>OL 图层（栅格 + 矢量，默认）</span></label>
                     </div>
                   </div>
                   <!-- 图层按钮：向左展开的图层清单（同底图按钮的胶囊交互） -->
@@ -6238,6 +6260,7 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssKrigNote" role="note">
                     <div class="ss-kde-principle">
+                      <p class="ss-kp-p">根据已知点推测未知点，回答的是“没测过的地方大概是多少、有多可靠”。适合降雨、气温、地下水位、污染等空间连续分布的现象。</p>
                       <p class="ss-kp-lead">克里金（Kriging）的原理：</p>
                       <p class="ss-kp-p">和 IDW 一样用邻近样点估计未知点，但权重<b>不是随手定的距离平方</b>，而是由<b>半变异函数</b> γ(h) 推出来的——两个样点相距越远，它们的值就越“不像”，这种“不像”随距离变化的规律就是 γ(h)。</p>
                       <p class="ss-kp-formula">ẑ(x₀) = Σ λ<sub>i</sub> · z(x<sub>i</sub>)　　Σλ<sub>i</sub> = 1，λ<sub>i</sub> 由 γ(h) 求解</p>
@@ -6326,6 +6349,7 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssNetNote" role="note">
                     <div class="ss-kde-principle">
+                      <p class="ss-kp-p">最短路径回答“从 A 到 B 怎么走最近/最快”，服务区回答“从某点出发，在限定时间或距离内能覆盖哪些范围”。分别适合路径规划和服务区分析。</p>
                       <p class="ss-kp-lead">网络分析的原理：</p>
                       <p class="ss-kp-p">把道路抽象成<b>图</b>：交叉口是<b>节点</b>，路段是<b>边</b>。每条边有一个<b>阻抗</b>（距离 km、时间 min 或通行费 元），网络分析就是“在图上找代价最小的走法”。</p>
                       <p class="ss-kp-p"><b>最短路径</b>：在起点与终点之间找阻抗和最小的一条路径 —— 用 Dijkstra 算法逐节点松弛（优先队列）；<b>服务区</b>：从设施点出发，把阻抗 ≤ 阈值的所有节点找出来（等阻抗范围）。</p>
@@ -6377,8 +6401,8 @@ body.drawer-open { overflow: hidden; }
                 <label class="ss-row">
                   <span>渲染方式</span>
                   <div class="ss-btns" id="ssNetRender" role="group" aria-label="地图渲染方式">
-                    <button data-render="canvas" aria-pressed="true" title="叠加 canvas 逐像素绘制（默认）">Canvas</button>
-                    <button data-render="ol" aria-pressed="false" title="真正的 OpenLayers 图层：边/服务区/路径/节点矢量层">OL 图层</button>
+                    <button data-render="canvas" aria-pressed="false" title="叠加 canvas 逐像素绘制">Canvas</button>
+                    <button data-render="ol" aria-pressed="true" title="真正的 OpenLayers 图层：边/服务区/路径/节点矢量层（默认）">OL 图层</button>
                   </div>
                 </label>
                 <label class="ss-row">
@@ -6475,6 +6499,8 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssClsNote" role="note">
                     <div class="ss-kde-principle">
+                      <p class="ss-kp-p" id="ssClsIntroDem">按海拔区间分级。</p>
+                      <p class="ss-kp-p" id="ssClsIntroLu" hidden>用NDVI（植被指数）、MNDWI（修正的水体指数）、NDBI（建筑指数）作为区分特征，逐层逐级设定阈值，把每个像元归类为某种地物类别。</p>
                       <p class="ss-kp-lead">影像分类的原理：</p>
                       <p class="ss-kp-p">遥感影像分类按<b>光谱特征</b>把像元归入类别。本页用最直观的<b>决策树</b>：依次用三个归一化指数提问——NDVI（植被绿度）、MNDWI（水体指数）、NDBI（建筑度），每个阈值把像元一分为二。</p>
                       <p class="ss-kp-formula">NDVI = (NIR−Red)/(NIR+Red)　MNDWI = (Green−SWIR)/(Green+SWIR)　NDBI = (SWIR−NIR)/(SWIR+NIR)</p>
@@ -6716,7 +6742,7 @@ body.drawer-open { overflow: hidden; }
       icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="5.2"/><circle cx="15" cy="15" r="5.2"/></svg>',
       subs: [
         { id: "ana-kde",     label: "核密度分析", live: true },
-        { id: "ana-dir",     label: "方向分布",   live: true },
+        { id: "ana-dir",     label: "标准差椭圆", live: true },
         { id: "ana-lisa",    label: "LISA",      live: true },
         { id: "ana-krig",    label: "克里金插值", live: true },
         { id: "ana-net",     label: "网络分析",   live: true },
@@ -16277,7 +16303,7 @@ var KDEO = { inited: false, map: null, ov: null, data: null, ready: false,
              rIdx: 1, magMin: 3.0, weight: true, showPts: true,
              eqs: null,   /* [{lon,lat,mag}] 预处理后的地震点 */
              boundaries: null,   /* 加州县界 geojson（只画外框） */
-             render: 'canvas', olLayers: null };   /* render: 'canvas' 叠加 canvas | 'ol' OpenLayers 图层 */
+             render: 'ol', olLayers: null };   /* render: 'canvas' 叠加 canvas | 'ol' OpenLayers 图层（默认） */
 
 /* 搜索半径（km）：rIdx 0..3 → 10..100 km（对数步长：12/25/50/100） */
 var KDE_R_KM = [10, 25, 50, 100];
@@ -16815,7 +16841,7 @@ function kdeSetRender(mode) {
    ============================================================ */
 var DIRO = { inited: false, map: null, ov: null, data: null, ready: false,
              seg: 'all', sig: 1, sdes: null, pts: [], src: null,
-             eng: 'canvas', olLayers: null };
+             eng: 'ol', olLayers: null };
 /* 数据地址：优先 OSS（公共读 + CORS 已开，带 Cache-Control 缓存），失败回退仓库内本地文件
    （断网 / OSS 故障 / file:// 下也能用）。改数据时两处同步或只更新 OSS。 */
 var DIR_DATA_URLS = [
@@ -17494,7 +17520,7 @@ function dirArrow(ctx, x, y, ang, size, color) {
    ============================================================ */
 var LISAO = { inited: false, map: null, ov: null, nb: 'queen', onlySig: false,
               src: 'chi', varKey: 'total', geo: null, ready: false,
-              eng: 'canvas', olLayers: null, olFeatures: null };   /* eng: 'canvas' 叠加 canvas | 'ol' OpenLayers 矢量图层 */
+              eng: 'ol', olLayers: null, olFeatures: null };   /* eng: 'canvas' 叠加 canvas | 'ol' OpenLayers 矢量图层（默认） */
 
 /* 双数据源定义：芝加哥社区 2025 犯罪统计 / 英国 380 个地方政府区 2016 脱欧公投 */
 var LISA_SRC = {
@@ -18014,7 +18040,7 @@ function meta0(res, n) {
    ============================================================ */
 var KRIGO = { inited: false, map: null, ov: null, src: 'sfbay',
               show: { interp: true, bound: true, pts: true },   /* 右下「图层」开关：插值图层 / 研究区边界 / 站点 */
-              eng: 'canvas',        /* 渲染方式：'canvas' 叠加画布（默认）| 'ol' 真正的 OpenLayers 图层 */
+              eng: 'ol',            /* 渲染方式：'ol' 真正的 OpenLayers 图层（默认）| 'canvas' 叠加画布 */
               olLayers: null,       /* eng='ol' 时挂到 map 上的三个 OL 图层 {interp,bound,pts} */
               _olKey: '', _olPtsKey: '', _olBoundKey: '', _olIt: 0,
               model: 'sph', aKm: 25, c0: 0,   /* 默认参数（初始化时会被 def 覆盖） */
@@ -21309,6 +21335,9 @@ function clsInit() {
     b.addEventListener('click', function () {
       document.querySelectorAll('#ssClsMode button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
       CLSO.mode = b.getAttribute('data-cmode');
+      var itD = $id('ssClsIntroDem'), itL = $id('ssClsIntroLu');
+      if (itD) itD.hidden = CLSO.mode !== 'dem';
+      if (itL) itL.hidden = CLSO.mode !== 'lu';
       $id('ssClsDemPane').hidden = CLSO.mode !== 'dem';
       $id('ssClsLuPane').hidden = CLSO.mode !== 'lu';
       if (CLSO.mode === 'dem') {
@@ -21503,7 +21532,7 @@ var NETO = {
   blocked: {},                     /* edgeIdx -> true（手动阻断） */
   result: null, hoverEdge: -1,
   lastMs: 0,
-  render: 'canvas', olLayers: null   /* render: 'canvas' 叠加 canvas | 'ol' OpenLayers 图层 */
+  render: 'ol', olLayers: null   /* render: 'ol' OpenLayers 图层（默认）| 'canvas' 叠加 canvas */
 };
 
 /* 数据源配置：虚拟城市（内置 165 节点）/ 拉斐特真实路网（TIGER 道路，10k 节点 + 商店 POI） */
