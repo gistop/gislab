@@ -4560,7 +4560,7 @@ body.drawer-open { overflow: hidden; }
                 <label class="chk"><input id="cRay" type="checkbox" checked />光线</label>
                 <label class="chk"><input id="cGrat" type="checkbox" checked />经纬网</label>
                 <label class="chk"><input id="cBord" type="checkbox" checked />国界</label>
-                <label class="chk" title="开启后，点 P 自动吸附到最近的国界线（只取朝向投影平面那半球上的国界；10° 内才吸附）"><input id="cSnap" type="checkbox" />吸附国界</label>
+                <label class="chk" title="开启后，点 P 自动吸附到最近的国界线（只取朝向投影平面那半球上的国界；10° 内才吸附）"><input id="cSnap" type="checkbox" checked />吸附国界</label>
                 <label class="chk" title="开启后，被球体挡住的投影国界线会在球内透出（更亮的一层），方便看清完整投影；关闭则球体完全遮挡"><input id="cXray" type="checkbox" checked />透视遮挡区</label>
                 <label class="chk"><input id="cAni" type="checkbox" checked />缓动</label>
               </div>
@@ -6701,9 +6701,12 @@ body.drawer-open { overflow: hidden; }
   };
 
   var nav = document.getElementById("nav");
-  /* 默认选中第一个「已有演示」的子项 */
+  /* 默认选中：透视投影（投影章节的已上线演示）→ 没有则退回第一个「已有演示」的子项 */
+  var DEFAULT_SUB = { demo: "projection", sub: "proj-vp" };
   var current = (function () {
     var keys = Object.keys(META);
+    var d = META[DEFAULT_SUB.demo];
+    if (d && (d.subs || []).some(function (s) { return s.id === DEFAULT_SUB.sub && s.live; })) return DEFAULT_SUB;
     for (var i = 0; i < keys.length; i++) {
       var subs = META[keys[i]].subs;
       for (var j = 0; j < subs.length; j++) {
@@ -7779,7 +7782,7 @@ var dCur = 2.5, dTgt = 2.5, animOn = true;
 var H2 = 2.10;
 var showRay=true, showGrat=true, showBord=true;
 var xrayOn=true;                   /* 球体透视：半透明，可看见球内的投影关系 */
-var snapOn=false, snapHit=false;   /* 吸附国界开关 / 当前 P 是否处于吸附状态 */
+var snapOn=true, snapHit=false;    /* 吸附国界开关（默认开，与 #cSnap 的 checked 一致）/ 当前 P 是否处于吸附状态 */
 var SNAP_DEG=10;                   /* 距国界 10° 以内才吸附，更远时保持自由点 */
 
 /* ---------- 投影几何（Snyder 透视投影通式） ---------- */
