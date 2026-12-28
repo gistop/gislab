@@ -6701,12 +6701,9 @@ body.drawer-open { overflow: hidden; }
   };
 
   var nav = document.getElementById("nav");
-  /* 默认选中：透视投影（投影章节的已上线演示）→ 没有则退回第一个「已有演示」的子项 */
-  var DEFAULT_SUB = { demo: "projection", sub: "proj-vp" };
+  /* 默认选中第一个「已有演示」的子项 */
   var current = (function () {
     var keys = Object.keys(META);
-    var d = META[DEFAULT_SUB.demo];
-    if (d && (d.subs || []).some(function (s) { return s.id === DEFAULT_SUB.sub && s.live; })) return DEFAULT_SUB;
     for (var i = 0; i < keys.length; i++) {
       var subs = META[keys[i]].subs;
       for (var j = 0; j < subs.length; j++) {
@@ -8493,6 +8490,27 @@ function setPan(on){
 sZoom.addEventListener('input', function(){ setZoom(+sZoom.value); });
 btPan.addEventListener('click', function(){ setPan(!view.panning); });
 $('btReset').addEventListener('click', function(){ homeView(); setZoom(1); view.pan.x = 0; view.pan.y = 0; });
+
+/* 进入透视投影页时的初始状态（每次点进都恢复）：切点 30/105、P (10,120) 吸附国界、d=2.5 球外、缩放 1×、全部开关默认值 */
+function ppReset(){
+  syncGeom();
+  sLat.value = 30; sLon.value = 105; pLat.value = 10; pLon.value = 120;
+  sD.value = 2.5; dCur = 2.5; dTgt = 2.5; animT = 0;
+  $('cRay').checked = true; showRay = true;
+  $('cGrat').checked = true; showGrat = true;
+  $('cBord').checked = true; showBord = true;
+  $('cSnap').checked = true; snapOn = true;
+  $('cXray').checked = true; xrayOn = true;
+  $('cAni').checked = true; animOn = true;
+  document.querySelectorAll('.pbtn').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-p') === 'vp'); });
+  view.spin = false; view.panning = false; view.pan.x = 0; view.pan.y = 0;
+  var bs = $('btSpin'); if (bs) { bs.classList.remove('on'); bs.setAttribute('aria-pressed', 'false'); bs.setAttribute('data-tip', '自转'); }
+  var bp = $('btPan'); if (bp) { bp.classList.remove('on'); bp.setAttribute('aria-pressed', 'false'); bp.setAttribute('data-tip', '平移'); }
+  cv.classList.remove('panning');
+  syncGeom(); syncLabels();
+  homeView(); setZoom(1); syncGeom(); syncLabels();
+  updateReadout();
+}
 $('btFace').addEventListener('click', function(){
   view.az = +sLon.value; view.el = cl(+sLat.value,-84,84);
 });
@@ -8574,7 +8592,7 @@ window.addEventListener('resize', resize);
    等 window resize（如全屏/改窗口）才会重算变清晰。ResizeObserver 覆盖侧栏收拢等非 window resize 的尺寸变化 */
 window.addEventListener('gislab:view-projection', function () {
   requestAnimationFrame(function () {
-    if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) resize();
+    if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) { resize(); ppReset(); }
   });
 });
 if (typeof ResizeObserver !== 'undefined') {
