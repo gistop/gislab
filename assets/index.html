@@ -3881,8 +3881,10 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 
 /* 滑块行（沿用 edutest1 细线 + 圆点造型） */
 .sld { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 9px; margin: 8px 0; }
-.sld label { font-size: 11.5px; color: var(--op-fg); white-space: nowrap; font-family: var(--font-mono); }
-.sld label i { font-style: normal; font-size: 10px; color: var(--muted); margin-left: 3px; }
+.sld label { font-size: 12.5px; color: var(--text); white-space: nowrap; font-family: var(--font-mono); letter-spacing: 0.02em; }
+/* 滑杆标签旁的数学符号：亮色（mint）加粗衬线斜体，与面板上的 φ / λ 标注同色，一眼可辨 */
+.sld label i { font-style: italic; font-family: var(--font-display); font-size: 15px; font-weight: 700;
+  color: var(--mint); margin-left: 6px; letter-spacing: 0.01em; }
 .sld output {
   font-family: var(--font-mono); font-size: 11px; color: var(--brass);
   min-width: 48px; text-align: right; font-variant-numeric: tabular-nums;
@@ -4359,8 +4361,8 @@ body.drawer-open { overflow: hidden; }
     border-top: 1px solid rgb(255 255 255 / 8%);
   }
   .sld { margin: 3px 0; }
-  .sld label { font-size: 10px; }
-  .sld label i { display: none; }
+  .sld label { font-size: 10.5px; }
+  .sld label i { font-size: 12px; margin-left: 4px; }
   .sld output { min-width: 34px; font-size: 9.5px; }
   .presets { margin-top: 4px; gap: 4px; }
   .presets .pbtn { padding: 3px 1px 2px; font-size: 10px; }
