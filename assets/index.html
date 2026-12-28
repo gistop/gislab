@@ -3924,6 +3924,27 @@ input[type=range]::-moz-range-thumb {
 .pbtn:hover { border-color: rgb(226 185 121 / 42%); color: var(--text); }
 .pbtn.on { background: rgb(226 185 121 / 13%); border-color: rgb(226 185 121 / 60%); color: var(--brass); }
 
+/* 透视投影几何参数面板：滑杆标签配色与画布上对应对象同色（图例即标签）
+   切点 T 绿(#7af0a0) · 点 P 淡青白(#e6fbff) · 光源 暖金(#e2b979) */
+.stage-params .sld.t-tan label,   .stage-params .sld.t-tan label i   { color: #7af0a0; }
+.stage-params .sld.t-tan output   { color: #7af0a0; }
+.stage-params .sld.t-tan input[type=range]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #7af0a0 var(--p,50%), rgb(178 208 228 / 16%) var(--p,50%)); }
+.stage-params .sld.t-tan input[type=range]::-moz-range-track { background: rgb(178 208 228 / 16%); }
+.stage-params .sld.t-tan input[type=range]::-moz-range-progress { background: #7af0a0; }
+.stage-params .sld.t-tan input[type=range]::-webkit-slider-thumb { background: #7af0a0; box-shadow: 0 0 0 1px rgb(122 240 160 / 45%); }
+.stage-params .sld.t-tan input[type=range]::-moz-range-thumb { background: #7af0a0; }
+.stage-params .sld.t-p label,     .stage-params .sld.t-p label i     { color: #e6fbff; }
+.stage-params .sld.t-p output     { color: #e6fbff; }
+.stage-params .sld.t-p input[type=range]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, #e6fbff var(--p,50%), rgb(178 208 228 / 16%) var(--p,50%)); }
+.stage-params .sld.t-p input[type=range]::-moz-range-track { background: rgb(178 208 228 / 16%); }
+.stage-params .sld.t-p input[type=range]::-moz-range-progress { background: #e6fbff; }
+.stage-params .sld.t-p input[type=range]::-webkit-slider-thumb { background: #e6fbff; box-shadow: 0 0 0 1px rgb(230 251 255 / 45%); }
+.stage-params .sld.t-p input[type=range]::-moz-range-thumb { background: #e6fbff; }
+.stage-params .sld.t-src label,   .stage-params .sld.t-src label i   { color: var(--brass); }
+.stage-params .sld.t-src output   { color: var(--brass); }
+
 /* 显示开关 */
 .toggles { display: flex; flex-wrap: wrap; gap: 7px 14px; margin-top: 11px; padding-top: 10px; border-top: 1px solid rgb(255 255 255 / 8%); }
 .chk {
@@ -4542,15 +4563,15 @@ body.drawer-open { overflow: hidden; }
             <!-- 几何参数悬浮面板：横跨底部，多列排列 -->
             <section class="stage-panel stage-params" aria-label="几何参数">
               <div class="pcol">
-                <div class="sld"><label for="sLat">切点纬度<i>φ₀</i></label><input id="sLat" type="range" min="-80" max="80" step="1" value="30" /><output id="oLat">30°N</output></div>
-                <div class="sld"><label for="sLon">切点经度<i>λ₀</i></label><input id="sLon" type="range" min="-180" max="180" step="1" value="105" /><output id="oLon">105°E</output></div>
+                <div class="sld t-tan"><label for="sLat">切点纬度<i>φ₀</i></label><input id="sLat" type="range" min="-80" max="80" step="1" value="30" /><output id="oLat">30°N</output></div>
+                <div class="sld t-tan"><label for="sLon">切点经度<i>λ₀</i></label><input id="sLon" type="range" min="-180" max="180" step="1" value="105" /><output id="oLon">105°E</output></div>
               </div>
               <div class="pcol">
-                <div class="sld"><label for="pLat">点 P 纬度<i>φ</i></label><input id="pLat" type="range" min="-85" max="85" step="0.1" value="10" /><output id="opLat">10°N</output></div>
-                <div class="sld"><label for="pLon">点 P 经度<i>λ</i></label><input id="pLon" type="range" min="-180" max="180" step="0.1" value="120" /><output id="opLon">120°E</output></div>
+                <div class="sld t-p"><label for="pLat">点 P 纬度<i>φ</i></label><input id="pLat" type="range" min="-85" max="85" step="0.1" value="10" /><output id="opLat">10°N</output></div>
+                <div class="sld t-p"><label for="pLon">点 P 经度<i>λ</i></label><input id="pLon" type="range" min="-180" max="180" step="0.1" value="120" /><output id="opLon">120°E</output></div>
               </div>
               <div class="pcol pcol-d">
-                <div class="sld"><label for="sD">光源距离<i>d</i></label><input id="sD" type="range" min="0" max="8" step="0.02" value="2.5" /><output id="oD">2.50 R</output></div>
+                <div class="sld t-src"><label for="sD">光源距离<i>d</i></label><input id="sD" type="range" min="0" max="8" step="0.02" value="2.5" /><output id="oD">2.50 R</output></div>
                 <div class="presets">
                   <button class="pbtn" data-p="gn">球心</button>
                   <button class="pbtn" data-p="st">对跖点</button>
