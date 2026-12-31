@@ -1187,9 +1187,15 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 
 /* 步骤3 规则切换 */
 .vrg-rulebar {
-  /* 让出左上角抽屉按钮（top 14px、32px 高）：按钮下方开始排 */
+  /* 让出左上角抽屉按钮（top 14px、32px 高）：按钮下方开始排。
+     项多（36 个复选框 + 4 组标题）时限高滚动，避免超出视口底部 */
   position: absolute; left: 18px; top: 56px; z-index: 4;
   display: flex; flex-direction: column; gap: 4px;
+  width: 500px; max-width: calc(100% - 36px); box-sizing: border-box;
+  max-height: calc(100% - 70px);
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 18%) transparent;
+  padding-right: 4px;
 }
 .vrg-rulebar[hidden] { display: none !important; }
 .vrg-rule {
@@ -1235,12 +1241,107 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .vrg-fish[aria-pressed="true"] .vrg-fish-dot { background: var(--brass); }
 
 /* 栅格化控制条 v2：分组标题 + 分段按钮（分辨率）+ 复选框（叠加层） */
-.vrg-rgroup { display: flex; flex-direction: column; gap: 4px; }
-.vrg-rlabel {
-  font-family: var(--font-body); font-size: 9.5px; font-weight: 600;
-  letter-spacing: .06em; color: var(--muted); text-transform: uppercase;
-  margin: 2px 0 1px 2px;
+.vrg-rgroup {
+  display: flex; flex-direction: column; gap: 4px;
+  padding: 4px 6px; border-radius: 8px;
+  background: rgb(8 11 14 / 58%);
+  border: 1px solid rgb(255 255 255 / 7%);
 }
+.vrg-rlabel {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  width: 100%; text-align: left; cursor: pointer;
+  font-family: var(--font-body); font-size: 11px; font-weight: 600;
+  letter-spacing: .04em; color: var(--text-2);
+  margin: 4px 0 2px 2px; padding: 3px 7px 3px 8px; border-radius: 5px;
+  background: rgb(8 11 14 / 70%); border: 1px solid var(--op-line);
+  transition: background .12s var(--ease), color .12s var(--ease), border-color .12s var(--ease);
+}
+.vrg-rlabel:hover { color: var(--text); background: rgb(255 255 255 / 6%); border-color: rgb(255 255 255 / 16%); }
+.vrg-rlabel[aria-expanded="true"] { color: var(--text); }
+.vrg-rchev {
+  flex: none; width: 6px; height: 6px; margin-right: 2px;
+  border-right: 1.6px solid currentColor; border-bottom: 1.6px solid currentColor;
+  transform: rotate(-45deg) translateY(-1px);
+  transition: transform .16s var(--ease), opacity .12s var(--ease);
+  opacity: .75;
+}
+.vrg-rlabel[aria-expanded="true"] .vrg-rchev { transform: rotate(45deg) translateY(-1px); opacity: 1; }
+.vrg-rbody { display: flex; flex-direction: column; gap: 4px; }
+.vrg-rbody[hidden] { display: none !important; }
+.vrg-rgroup.is-collapsed { padding-bottom: 2px; }
+.vrg-rgroup.is-collapsed .vrg-rlabel { margin-bottom: 0; }
+/* ---- 链路表：建筑 / 道路 / 湖泊 三行 × 原始矢量 → 矢量转栅格 → 栅格转矢量 三列 ---- */
+.vrg-chainhd {
+  display: grid; grid-template-columns: 52px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  align-items: center;
+  font-family: var(--font-body); font-size: 10.5px; font-weight: 600; letter-spacing: .04em;
+  color: var(--text-2); text-align: left;
+  padding: 3px 6px; border-radius: 6px;
+  background: rgb(8 11 14 / 70%); border: 1px solid var(--op-line);
+}
+.vrg-chainhd { position: relative; }
+.vrg-chainhd span { position: relative; padding-left: 28px; }
+.vrg-chainhd span:nth-child(2) { padding-left: 38px; }
+.vrg-chainhd span + span::before {
+  content: "\2192"; position: absolute; left: -9px; top: 50%;
+  transform: translateY(-50%); line-height: 1;
+  font-size: 11px; color: var(--brass);
+}
+.vrg-chainhd .vrg-hd-cat + span::before { display: none; }
+.vrg-row {
+  display: grid; grid-template-columns: 52px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);
+  align-items: start;
+  padding: 5px 6px; border-radius: 8px;
+  min-height: 40px;
+  background: rgb(8 11 14 / 58%); border: 1px solid rgb(255 255 255 / 7%);
+}
+.vrg-rowcat {
+  align-self: stretch;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0;
+  font-family: var(--font-body); font-size: 12px; font-weight: 600;
+  color: var(--text); letter-spacing: .02em;
+}
+.vrg-cell { min-width: 0; position: relative; display: flex; flex-direction: column; }
+.vrg-cell.vrg-c0 { align-self: stretch; justify-content: center; }
+.vrg-cell > .vrg-opt { flex: none; min-height: 22px; }
+/* 列间转化箭头（只在第一、二列之前画，类别列后不画） */
+.vrg-cell + .vrg-cell::before { content: none; }
+.vrg-cell + .vrg-cell { padding-left: 10px; }
+.vrg-hd-cat { visibility: hidden; }
+.vrg-row { position: relative; overflow: hidden; }
+.vrg-linksvg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; }
+.vrg-row .vrg-cell, .vrg-row .vrg-rowcat { position: relative; z-index: 2; }
+.vrg-caption {
+  font-family: var(--font-body); font-size: 10px; color: var(--muted); line-height: 1.5;
+  padding: 1px 2px 0; text-align: center;
+}
+/* 单元格里的复选框：缩小内边距、字号，避免文字被挤成竖排 */
+.vrg-row .vrg-opt {
+  margin: 0; padding: 3px 2px; gap: 4px; min-height: 0;
+  font-size: 11.5px; line-height: 1.25; white-space: nowrap;
+}
+.vrg-row .vrg-opt-t { overflow-wrap: anywhere; }
+.vrg-more { display: flex; flex-direction: column; align-items: flex-start; margin-top: 1px; }
+.vrg-more .vrg-opt { padding: 2px 2px; font-size: 11px; }
+
+.vrg-auxgrp {
+  display: flex; flex-direction: column; gap: 3px;
+  padding: 4px 6px 5px; border-radius: 8px;
+  background: rgb(8 11 14 / 58%); border: 1px solid rgb(255 255 255 / 7%);
+}
+.vrg-aux-row { display: flex; flex-direction: column; gap: 1px; padding: 0 0 0 3px; }
+.vrg-auxgrp .vrg-opt { margin: 0; padding: 3px 4px; font-size: 11.5px; white-space: nowrap; }
+.vrg-rlabel-static {
+  font-family: var(--font-body); font-size: 11px; font-weight: 600;
+  letter-spacing: .04em; color: var(--text-2);
+  margin: 4px 0 2px 2px; padding: 3px 8px; border-radius: 5px;
+  background: rgb(8 11 14 / 70%); border: 1px solid var(--op-line);
+}
+.vrg-row .vrg-opt-box { width: 12px; height: 12px; }
+
+.vrg-gly { width: 15px; height: 15px; flex: none; margin-right: 1px; color: var(--brass); opacity: .85; }
+
 .vrg-rbtns { display: flex; gap: 3px; }
 .vrg-rbtns .vrg-rule {
   flex: 1 1 0; justify-content: center; padding: 4px 0;
@@ -1250,7 +1351,7 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .vrg-opt {
   display: flex; align-items: center; gap: 6px; cursor: pointer;
   padding: 3px 6px; margin: 0 -6px; border-radius: 5px;
-  font-family: var(--font-body); font-size: 11px; color: var(--text-2);
+  font-family: var(--font-body); font-size: 12px; color: var(--text-2);
   transition: color .12s var(--ease), background .12s var(--ease);
 }
 .vrg-opt:hover { color: var(--text); background: rgb(255 255 255 / 5%); }
@@ -1270,6 +1371,12 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .vrg-opt input:checked + .vrg-opt-box::after { opacity: 1; }
 .vrg-opt input:checked ~ .vrg-opt-t { color: var(--text); }
 .vrg-opt input:focus-visible + .vrg-opt-box { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* 链路表单元格：选择器特异度高于 .vrg-opt，避免被上面的基础样式覆盖 */
+.vrg-cell .vrg-opt { margin: 0; padding: 3px 2px; gap: 4px; font-size: 11.5px; line-height: 1.25; }
+.vrg-cell .vrg-opt-box { width: 12px; height: 12px; }
+.vrg-more .vrg-opt { padding: 2px 2px; font-size: 11px; margin: 0; }
+.vrg-auxgrp .vrg-opt { margin: 0; padding: 3px 4px; font-size: 11.5px; }
 
 /* 步骤4 代价条 */
 .vrg-costbar {
@@ -4099,6 +4206,45 @@ input[type=range]::-moz-range-thumb {
   #tdCv { scroll-behavior: auto; }
 }
 
+/* ---------- 投影（分类与参数）页：方位 / 圆锥 / 圆柱 ---------- */
+#clCv { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+#clCv:active { cursor: grabbing; }
+#clCv.panning { cursor: move; }
+#clCv.panning:active { cursor: move; }
+/* 字幕：底部居中、淡入上浮；只在有内容时显示 */
+.cl-subtitle {
+  position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 8px);
+  max-width: min(78%, 860px); margin: 0; padding: 9px 18px 10px;
+  border-radius: 10px; background: rgb(6 14 24 / 62%);
+  border: 1px solid rgb(255 255 255 / 6%);
+  color: rgb(236 240 246 / 96%); font-size: 13.5px; line-height: 1.75; letter-spacing: .01em;
+  text-align: center; text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+  opacity: 0; pointer-events: none; visibility: hidden;
+  transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+}
+.cl-subtitle.show { opacity: 1; transform: translate(-50%, 0); visibility: visible; transition: opacity .6s ease, transform .6s ease, visibility 0s; }
+.cl-subtitle em { font-style: normal; color: var(--brass); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .cl-subtitle, .cl-subtitle.show { transition: none; transform: translate(-50%, 0); } }
+.cl-params { gap: 6px 16px; }
+.cl-pcol { gap: 2px; }
+.cl-pcol-sld { flex: 1 1 250px; min-width: 200px; }
+.cl-seg { display: inline-flex; border: 1px solid var(--op-line); border-radius: 999px; overflow: hidden; background: rgb(255 255 255 / 2.5%); }
+.cl-seg button {
+  border: 0; background: transparent; color: var(--text-2);
+  padding: 4px 12px; font-size: 11px; cursor: pointer; white-space: nowrap;
+  font-family: var(--font-body); transition: color .14s var(--ease), background .14s var(--ease);
+}
+.cl-seg button:hover { color: var(--text); background: rgb(226 185 121 / 10%); }
+.cl-seg button.on, .cl-seg button[aria-pressed="true"] { color: var(--brass); background: rgb(226 185 121 / 16%); }
+.cl-seg button:disabled, .cl-seg button.off { opacity: .32; cursor: not-allowed; }
+.cl-params .sld { margin: 0; }
+.cl-params .toggles { flex: 1 1 auto; }
+.cl-pcol.hide { display: none; }
+.sld.hide { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  #clCv { scroll-behavior: auto; }
+}
+
 /* ---------- 透视投影页：左上悬浮解读 ---------- */
 /* 左上角：按钮 + 向右展开的解读面板（clip-path 擦出 + 逐行 stagger + 暖色微光） */
 .pp-drawer {
@@ -4635,6 +4781,98 @@ body.drawer-open { overflow: hidden; }
           </div>
         </div>
 
+        <!-- ============ 地图投影 · 投影分类及参数（方位 / 圆锥 / 圆柱） ============ -->
+        <div class="view" data-demo="projection" data-sub="proj-cls">
+          <div class="stage" id="clStage">
+            <canvas id="clCv"></canvas>
+            <span class="corner tl"></span><span class="corner tr"></span>
+            <span class="corner bl"></span><span class="corner br"></span>
+
+            <!-- 字幕：切换投影类别时像电影字幕一样显示一句解读（见 clSync / CL_CAPTION） -->
+            <div class="cl-subtitle" id="clSubtitle" aria-live="polite"></div>
+
+            <!-- 左上悬浮解读（同透视投影 pp-drawer 样式） -->
+            <div class="pp-drawer" id="clDrawer">
+              <button class="pp-drawer-btn" id="clDrawerBtn" type="button"
+                      aria-expanded="false" aria-controls="clNote"
+                      aria-label="展开解读">
+                <svg class="pp-drawer-ico pp-ico-in" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/>
+                  <path d="M15.5 15.5 8.5 8.5"/>
+                  <path d="M15.5 15.5 8.5 8.5"/>
+                  <path d="M8.5 13.2V8.5h4.7"/>
+                </svg>
+                <svg class="pp-drawer-ico pp-ico-out" width="17" height="17" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/>
+                  <path d="M8.5 8.5 15.5 15.5"/>
+                  <path d="M10.8 15.5h4.7v-4.7"/>
+                </svg>
+              </button>
+              <aside class="pp-anchor" id="clNote" role="note">
+                <p class="pp-anchor-main">地图投影按可展<b class="pp-p-sphere">辅助面</b>分为三类：<b class="pp-p-plane">方位</b>（平面）、<b class="pp-p-plane">圆锥</b>（圆锥面）、<b class="pp-p-plane">圆柱</b>（圆柱面）——统一用切 / 割与参数来组织</p>
+                <p class="pp-anchor-formula">
+                  <span class="pp-f-lead">投影面：</span><span class="pp-f-eq">方位 / 圆锥 / 圆柱</span><span class="pp-f-what">相切 / 相割 · 标准纬线 φ₁ φ₂</span>
+                </p>
+                <p class="pp-anchor-note">拖拽画布旋转视角，滚轮缩放；底部切换投影类别与参数，看投影面与地球的接触关系。</p>
+              </aside>
+            </div>
+
+            <!-- 底部参数面板（同透视投影 stage-params 悬浮面板） -->
+            <section class="stage-panel stage-params cl-params" aria-label="投影参数">
+              <div class="pcol cl-pcol">
+                <div class="cl-seg" id="clSeg" role="group" aria-label="投影类别">
+                  <button type="button" data-k="az" aria-pressed="true">方位</button>
+                  <button type="button" data-k="cone" aria-pressed="false">圆锥</button>
+                  <button type="button" data-k="cyl" aria-pressed="false">圆柱</button>
+                </div>
+              </div>
+              <div class="pcol cl-pcol">
+                <div class="cl-seg" id="clSegM" role="group" aria-label="接触方式">
+                  <button type="button" data-m="0" aria-pressed="true">切投影</button>
+                  <button type="button" data-m="1" aria-pressed="false">割投影</button>
+                </div>
+              </div>
+              <div class="pcol cl-pcol hide" id="clPcolA">
+                <div class="cl-seg" id="clSegA" role="group" aria-label="圆柱轴向">
+                  <button type="button" data-a="normal" aria-pressed="true">正轴</button>
+                  <button type="button" data-a="transverse" aria-pressed="false">横轴</button>
+                  <button type="button" data-a="oblique" aria-pressed="false">斜轴</button>
+                </div>
+              </div>
+              <div class="pcol cl-pcol cl-pcol-sld">
+                <div class="sld" id="clSldA"><label for="clPhi1"><span id="clPhi1t">标准纬线</span> <i>φ₁</i></label><input id="clPhi1" type="range" min="-80" max="80" step="1" value="30" /><output id="clPhi1v">30°</output></div>
+                <div class="sld" id="clSldB"><label for="clPhi2">标准纬线 <i>φ₂</i></label><input id="clPhi2" type="range" min="-80" max="80" step="1" value="55" /><output id="clPhi2v">55°</output></div>
+                <div class="sld hide" id="clSldT"><label for="clTilt">柱轴倾斜角 <i>θ</i></label><input id="clTilt" type="range" min="10" max="80" step="1" value="45" /><output id="clTiltv">45°</output></div>
+                <div class="sld hide" id="clSldL"><label for="clAxLon">柱轴经度 <i>λ₀</i></label><input id="clAxLon" type="range" min="-180" max="180" step="1" value="-66" /><output id="clAxLonv">66°W</output></div>
+              </div>
+              <div class="toggles cl-toggles">
+                <label class="chk"><input id="clGrat" type="checkbox" checked />经纬网</label>
+                <label class="chk"><input id="clBord" type="checkbox" checked />国界线</label>
+                <label class="chk"><input id="clRay" type="checkbox" checked />投影光线</label>
+              </div>
+            </section>
+
+            <!-- 工具条：右上（同透视投影 stage-tools） -->
+            <div class="stage-panel stage-tools" aria-label="舞台工具">
+              <button class="tbtn tip" id="clReset" data-tip="复位视角" aria-label="复位视角">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3 4.5V9h4"/></svg>
+              </button>
+              <button class="tbtn tip" id="clSpin" data-tip="自转" aria-label="自转" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="9" ry="4"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
+              </button>
+              <button class="tbtn tip" id="clPan" data-tip="平移" aria-label="平移" aria-pressed="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17"/><path d="m9 6.5 3-3 3 3M9 17.5l3 3 3-3M6.5 9l-3 3 3 3M17.5 9l3 3-3 3"/></svg>
+              </button>
+              <label class="vzoom tip" data-tip="缩放（滚轮同效）">
+                <input id="clZoom" type="range" min="0.6" max="2.2" step="0.02" value="1" aria-label="缩放" />
+                <output id="clZoomv">1.00×</output>
+              </label>
+            </div>
+          </div>
+        </div>
+
         <!-- ============ 地图投影 · 六度分带（三维地球） ============ -->
         <div class="view" data-demo="projection" data-sub="proj-td">
           <div class="stage" id="tdStage">
@@ -4661,6 +4899,7 @@ body.drawer-open { overflow: hidden; }
                 </svg>
               </button>
               <aside class="pp-anchor" id="tdNote" role="note">
+                <p class="pp-anchor-main">国内大比例尺地形图，通常采用<b class="pp-p-sphere">高斯-克吕格投影</b>，这就涉及到六度分带</p>
                 <p class="pp-anchor-main">分带是把<b class="pp-p-sphere">横轴墨卡托</b>限制在窄条里的组织方式——同一套公式，<b class="pp-p-plane">带宽</b>、<b class="pp-p-plane">起算经线</b>、中央经线比例因子不同，就成了高斯-克吕格与 UTM</p>
                 <p class="pp-anchor-formula">
                   <span class="pp-f-lead">分带规则：</span><span class="pp-f-eq">6° 一带 · 中央经线居中</span><span class="pp-f-what">离中央经线越远，变形越大</span>
@@ -4989,21 +5228,33 @@ body.drawer-open { overflow: hidden; }
                   <div class="vrg-coord-note">第 6 位小数 ≈ 10 厘米</div>
                 </div>
 
-                <!-- 步骤3：栅格化图层开关（每个标签各控一个图层显隐，可自由叠加） -->
+                <!-- 步骤3：栅格化图层开关（四组：原始矢量 / 矢量转栅格 / 栅格转矢量 / 辅助参考） -->
                 <div class="vrg-rulebar" id="vrgRulebar" hidden>
-                  <div class="vrg-rgroup">
-                    <label class="vrg-opt"><input type="checkbox" id="vrgLakeVecChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">湖泊矢量</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgRoadVecChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">道路矢量</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgFish5Chk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">渔网5m</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgFish10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">渔网10m</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgFish30Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">渔网30m</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgRoad5Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">道路5m</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgRoad10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">道路10m</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgRoad5SnapChk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">道路5m(snap)</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgRoad10SnapChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">道路10m(snap)</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgLake5Chk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">湖泊5m</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgLake10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">湖泊10m</span></label>
-                    <label class="vrg-opt"><input type="checkbox" id="vrgLake30Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">湖泊30m</span></label>
+                  <div class="vrg-chainhd">
+                    <span class="vrg-hd-cat"></span><span>原始矢量</span><span>矢量转栅格</span><span>栅格转矢量</span>
+                  </div>
+                  <div class="vrg-row"><div class="vrg-rowcat">建筑</div>
+                    <div class="vrg-cell vrg-c0"><label class="vrg-opt"><input type="checkbox" id="vrgPointVecChk"><span class="vrg-opt-box"></span><svg class="vrg-gly" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg><span class="vrg-opt-t">点</span></label></div>
+                    <div class="vrg-cell vrg-c1"><label class="vrg-opt"><input type="checkbox" id="vrgPoint5Chk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">5m · 捕捉</span></label><div class="vrg-more"><label class="vrg-opt"><input type="checkbox" id="vrgPoint10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">10m · 捕捉</span></label><label class="vrg-opt"><input type="checkbox" id="vrgPoint30Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">30m · 捕捉</span></label><label class="vrg-opt"><input type="checkbox" id="vrgPoint5NosChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">5m · 未捕捉</span></label><label class="vrg-opt"><input type="checkbox" id="vrgPoint10NosChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">10m · 未捕捉</span></label><label class="vrg-opt"><input type="checkbox" id="vrgPoint30NosChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">30m · 未捕捉</span></label></div></div>
+                    <div class="vrg-cell vrg-c2"><label class="vrg-opt"><input type="checkbox" id="vrgRVPoint5SnapChk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 5m 捕捉栅格转成</span></label><div class="vrg-more"><label class="vrg-opt"><input type="checkbox" id="vrgRVPoint10SnapChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 10m 捕捉栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVPoint30SnapChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 30m 捕捉栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVPoint5NosChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 5m 未捕捉栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVPoint10NosChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 10m 未捕捉栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVPoint30NosChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 30m 未捕捉栅格转成</span></label></div></div>
+                  </div>
+                  <div class="vrg-row"><div class="vrg-rowcat">道路</div>
+                    <div class="vrg-cell vrg-c0"><label class="vrg-opt"><input type="checkbox" id="vrgRoadVecChk"><span class="vrg-opt-box"></span><svg class="vrg-gly" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 L10 7 L15 15 L21 6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="vrg-opt-t">线</span></label></div>
+                    <div class="vrg-cell vrg-c1"><label class="vrg-opt"><input type="checkbox" id="vrgRoad5SnapChk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">5m · 捕捉</span></label><div class="vrg-more"><label class="vrg-opt"><input type="checkbox" id="vrgRoad10SnapChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">10m · 捕捉</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRoad30SnapChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">30m · 捕捉</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRoad5Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">5m · 未捕捉</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRoad10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">10m · 未捕捉</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRoad30Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">30m · 未捕捉</span></label></div></div>
+                    <div class="vrg-cell vrg-c2"><label class="vrg-opt"><input type="checkbox" id="vrgRVRoad5SnapChk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 5m 捕捉栅格转成</span></label><div class="vrg-more"><label class="vrg-opt"><input type="checkbox" id="vrgRVRoad10SnapChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 10m 捕捉栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVRoad30SnapChk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 30m 捕捉栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVRoad5Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 5m 未捕捉栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVRoad10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 10m 未捕捉栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVRoad30Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 30m 未捕捉栅格转成</span></label></div></div>
+                  </div>
+                  <div class="vrg-row"><div class="vrg-rowcat">湖泊</div>
+                    <div class="vrg-cell vrg-c0"><label class="vrg-opt"><input type="checkbox" id="vrgLakeVecChk"><span class="vrg-opt-box"></span><svg class="vrg-gly" viewBox="0 0 24 24" aria-hidden="true"><polygon points="4,19 9,6 17,4 20,14 13,20" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="vrg-opt-t">面</span></label></div>
+                    <div class="vrg-cell vrg-c1"><label class="vrg-opt"><input type="checkbox" id="vrgLake5Chk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">5m</span></label><div class="vrg-more"><label class="vrg-opt"><input type="checkbox" id="vrgLake10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">10m</span></label><label class="vrg-opt"><input type="checkbox" id="vrgLake30Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">30m</span></label></div></div>
+                    <div class="vrg-cell vrg-c2"><label class="vrg-opt"><input type="checkbox" id="vrgRVLake5Chk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 5m 栅格转成</span></label><div class="vrg-more"><label class="vrg-opt"><input type="checkbox" id="vrgRVLake10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 10m 栅格转成</span></label><label class="vrg-opt"><input type="checkbox" id="vrgRVLake30Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">由 30m 栅格转成</span></label></div></div>
+                  </div>
+                  <div class="vrg-auxgrp">
+                    <div class="vrg-rlabel-static">辅助参考 · 渔网</div>
+                    <div class="vrg-aux-row">
+                      <label class="vrg-opt"><input type="checkbox" id="vrgFish5Chk" checked><span class="vrg-opt-box"></span><span class="vrg-opt-t">渔网5m</span></label>
+                      <label class="vrg-opt"><input type="checkbox" id="vrgFish10Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">渔网10m</span></label>
+                      <label class="vrg-opt"><input type="checkbox" id="vrgFish30Chk"><span class="vrg-opt-box"></span><span class="vrg-opt-t">渔网30m</span></label>
+                    </div>
                   </div>
                 </div>
 
@@ -6716,6 +6967,7 @@ body.drawer-open { overflow: hidden; }
       icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6.2"/><ellipse cx="12" cy="12" rx="10.5" ry="4.2" transform="rotate(-18 12 12)"/><circle cx="20.4" cy="7.6" r="1.3" fill="currentColor" stroke="none"/></svg>',
       subs: [
         { id: "proj-vp", label: "透视投影", live: true },
+        { id: "proj-cls", label: "投影分类及参数", live: true },
         { id: "proj-td", label: "六度分带", live: true }
       ]
     },
@@ -8668,6 +8920,1054 @@ setZoom(1);
 syncLabels();
 updateReadout();
 requestAnimationFrame(loop);
+})();
+
+/* ============================================================
+   地图投影 · 投影（分类与参数）：方位 / 圆锥 / 圆柱，三维演示
+   一次性只显示一种投影（按钮切换）；投影面与地球的切/割关系 + 标准纬线参数
+   ============================================================ */
+(function(){
+'use strict';
+var DEG = Math.PI/180, R2D = 180/Math.PI;
+var cl_ = function(v,a,b){ return v<a?a:(v>b?b:v); };
+function sph(lon, lat){
+  var la = lon*DEG, ph = lat*DEG, cp = Math.cos(ph);
+  return [cp*Math.cos(la), cp*Math.sin(la), Math.sin(ph)];
+}
+function cross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+function dot(a,b){ return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]; }
+function norm(a){ var l = Math.sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])||1; return [a[0]/l,a[1]/l,a[2]/l]; }
+
+/* 国界线数据（复用透视投影同一份 RAW_STR：delta 编码 → 单位球面） */
+var LINES = [];
+(function(){
+  var raw = (typeof RAW_STR === 'string') ? RAW_STR : '';
+  if (!raw) return;
+  var polys = raw.split('|');
+  for (var k = 0; k < polys.length; k++) {
+    var segs = polys[k].split(';');
+    if (segs.length < 2) continue;
+    var f = new Float32Array(segs.length*3);
+    var lon = 0, lat = 0, ok = true;
+    for (var i = 0; i < segs.length; i++) {
+      var ab = segs[i].split(',');
+      if (ab.length !== 2) { ok = false; break; }
+      lon += parseFloat(ab[0]); lat += parseFloat(ab[1]);
+      var la = lon*DEG, ph = lat*DEG, cp = Math.cos(ph);
+      f[i*3] = cp*Math.cos(la); f[i*3+1] = cp*Math.sin(la); f[i*3+2] = Math.sin(ph);
+    }
+    if (ok && f.length >= 6) LINES.push(f);
+  }
+})();
+
+/* 状态 */
+var CL = {
+  kind: 'az',        /* 'az' 方位 | 'cone' 圆锥 | 'cyl' 圆柱 */
+  mode: 0,           /* 0 切投影 | 1 割投影 */
+  phi1: 30, phi2: 55,
+  showGrat: true, showBord: true, showRay: true,
+  az: -60, el: 22, zoom: 1, spin: false,
+  pan: { x: 0, y: 0 }, panning: false,
+  axis: 'normal',   /* 圆柱轴向：'normal' 正轴 | 'transverse' 横轴 | 'oblique' 斜轴 */
+  tilt: 45, axLon: -66      /* 柱轴经度 = 剪口经度 66°W → 中央经线 114°E（与横轴字幕一致） */
+};
+var cvC, ctxC, CW = 0, CH = 0, CDPR = 1, initedC = false, rafC = 0;
+var dragC = null, lastX = 0, lastY = 0;
+
+function clResize(){
+  var r = cvC.parentElement.getBoundingClientRect();
+  if (r.width < 40 || r.height < 40) return;
+  CDPR = Math.min(window.devicePixelRatio||1, 2);
+  CW = Math.max(320, r.width); CH = Math.max(280, r.height);
+  cvC.width = Math.round(CW*CDPR); cvC.height = Math.round(CH*CDPR);
+  ctxC.setTransform(CDPR,0,0,CDPR,0,0);
+  clCaptionPlace();
+  clDraw();
+}
+
+/* 相机基（透视相机：相机在球心外 dist 处，朝球心看。
+   dist = 3.4：适中透视，锥顶（z 可到 3.2）离相机近、底面离相机远 → 圆锥有「上尖下阔」+ 顶小底大的透视感） */
+function clCam(){
+  var a = CL.az*DEG, e = cl_(CL.el,-84,84)*DEG;
+  var dir = [Math.cos(e)*Math.cos(a), Math.cos(e)*Math.sin(a), Math.sin(e)];   /* 球心→相机 的方向 */
+  var f = norm([-dir[0], -dir[1], -dir[2]]);                                    /* 视线方向（指向球心） */
+  var r = cross(f, [0,0,1]); if (Math.sqrt(dot(r,r)) < 1e-6) r = [1,0,0];
+  r = norm(r);
+  var u = cross(r, f);
+  return { dir: dir, f: f, r: norm(r), u: u, dist: 7.0 };
+}
+
+/* 3D 点 → 屏幕（透视投影：相机在 C.dir*dist 处；v 为「比球心更靠近相机」的深度，>0 在相机前方） */
+function projScr(p, C, R, CX, CY){
+  var dist = C.dist || 1e6;
+  var cd = dot(p, C.dir);                 /* 沿相机方向的投影（球心为 0） */
+  var denom = dist - cd;                  /* 相机到该点沿视线方向的距离 */
+  if (denom < 0.05) denom = 0.05;
+  var k = dist / denom;                   /* 透视除法：z=球心处 (cd=0) → k=1；越靠近相机 k 越大、越远越小 */
+  return { x: CX + R*k*dot(p, C.r), y: CY - R*k*dot(p, C.u), v: denom };
+}
+
+/* 把 3D 线段（一组点）投影到屏幕，只画可见一侧 */
+function clStroke3(pts, C, R, CX, CY, stroke, lw){
+  ctxC.beginPath();
+  var st = false;
+  for (var i = 0; i < pts.length; i++) {
+    var p = pts[i], s = projScr(p, C, R, CX, CY);
+    if (s.v <= 0.05) { st = false; continue; }
+    if (!st) { ctxC.moveTo(s.x, s.y); st = true; } else ctxC.lineTo(s.x, s.y);
+  }
+  ctxC.strokeStyle = stroke; ctxC.lineWidth = lw || 1; ctxC.lineJoin = 'round';
+  ctxC.stroke();
+}
+
+/* 画球体（与六度分带一致） */
+function clDraw(){
+  if (!ctxC) return;
+  var C = clCam();
+  /* 球体尺寸：按投影类别取自动缩放 —— 圆锥切投影的顶点在 z=1/sinφ₁ 很高、底面在 z=-1.2，
+     整套「球 + 锥」比球大很多，所以圆锥用更小的 R 保证锥顶与锥底都留在画面内；
+     方位/圆柱用较大的 R。zoom 仍可手工缩放。 */
+  var autoR = CL.kind === 'cone' ? 0.165 : (CL.kind === 'cyl' ? 0.205 : 0.25);
+  /* 透视相机下：球心在 k=1，球面最近点 k=dist/(dist-1)，屏幕上球半径 ≈ R*kavg；这里 R 即球心处半径基准 */
+  var R = Math.min(CW, CH) * autoR * CL.zoom;
+  var CX = CW/2 + (CL.pan ? CL.pan.x : 0), CY = CH/2 + Math.min(CW, CH) * (CL.kind === 'cone' ? 0.085 : 0.055) + (CL.pan ? CL.pan.y : 0);
+
+  ctxC.setTransform(CDPR,0,0,CDPR,0,0);
+  ctxC.clearRect(0,0,CW,CH);
+
+  /* 透视相机下球的轮廓半径：相机在 dist 处，球的切线距离 = R*dist/√(dist²-1) ≈ R*1.024（dist=4.6） */
+  var Rv = R * (C.dist || 1e6) / Math.sqrt(Math.max(1e-6, (C.dist||1e6)*(C.dist||1e6) - 1));
+  /* 外发光 */
+  var gg = ctxC.createRadialGradient(CX, CY, Rv*0.96, CX, CY, Rv*1.22);
+  gg.addColorStop(0,'rgba(80,180,220,.16)'); gg.addColorStop(1,'rgba(80,180,220,0)');
+  ctxC.beginPath(); ctxC.arc(CX, CY, Rv*1.22, 0, Math.PI*2); ctxC.fillStyle = gg; ctxC.fill();
+  /* 辅助面几何（真实 3D，球半径 = 1，不做任何视觉缩放 —— 否则「切/割」的关系就假了）：
+     · 圆锥切投影：锥面与球相切于 φ₁ 唯一一条纬圈。顶点 z = 1/sinφ₁，半顶角 90°-φ₁；
+       球恰好卡在锥里：锥底 z 必须低于球底 -1，底半径 = kR·(apexZ - baseZ) 才会比球宽。
+     · 圆锥割投影：锥面与球相割于 φ₁、φ₂ 两条纬圈（两条平行割线）。
+     · 圆柱切：柱半径 1（贴赤道）；割：柱半径 = cos|φ|。 */
+  var CONE = null, CYL = null, AZ = null;
+  if (CL.kind === 'cone') {
+    var cphi1 = CL.phi1*DEG;
+    var cr1 = Math.cos(cphi1), cz1 = Math.sin(cphi1);
+    if (cr1 < 0.05) { cphi1 = (CL.phi1 < 0 ? -1 : 1) * 87*DEG; cr1 = Math.cos(cphi1); cz1 = Math.sin(cphi1); CL.phi1 = Math.round(cphi1/DEG); }
+    var capexZ;
+    if (CL.mode === 0) {
+      capexZ = 1 / cz1;                       /* 切：顶点 z = 1/sinφ₁ */
+    } else {
+      var cphi2 = CL.phi2*DEG, cr2 = Math.cos(cphi2), cz2 = Math.sin(cphi2);
+      if (Math.abs(cz2 - cz1) < 0.02 || Math.abs(cr2 - cr1) < 1e-4) {
+        cphi2 = cphi1 + (cz1 >= 0 ? -1 : 1) * 2*DEG; cr2 = Math.cos(cphi2); cz2 = Math.sin(cphi2);
+      }
+      capexZ = cz1 - (cz2 - cz1) / (cr2 - cr1) * cr1;
+    }
+    /* 视觉缩放：球半径 R 显示为 1。锥体几何（切/割）仍在「单位球」坐标系里算出（保证锥面与球在 φ₁/φ₂ 处严格相切/相割），
+       再把整锥按 VS 放大显示：锥底会略宽于球、顶点不会太高 —— 割投影尤其需要，否则顶点会高到把整个球盖住。
+       投影国界/标准纬线也用同一个 kR = 原斜率 × VS 换算，所以仍严格贴在锥面上。 */
+    var coneVS = 1.0;                     /* 不再缩放圆锥：切/割的大小与位置关系原本就是对的，问题只在相机透视 */
+    /* 斗笠式：锥沿（底圈）取 z = -0.42（约纬 -25°）—— 锥罩住球的上面部分（如斗笠），
+       笠沿以下球体露出；锥壁与球在 φ₁ 处相切。 */
+    var cBaseZ = -0.42;
+    var cBaseR = Math.max(0.001, cr1 * (capexZ - cBaseZ) / (capexZ - cz1));
+    /* 等比缩放：锥面在视觉坐标里的斜率不变（kR = r1/(apexZ-z1)），只是 z 坐标整体乘 VS */
+    var kR0 = cr1 / (capexZ - cz1);
+    CONE = { apexZ: capexZ * coneVS, baseZ: cBaseZ * coneVS, baseR: cBaseR * coneVS,
+             r1: cr1 * coneVS, z1: cz1, kR: kR0, VS: coneVS };
+  } else if (CL.kind === 'cyl') {
+    /* 相割几何：圆柱与球的两个交圈必须对称：纬度 ±φ1（半径同为 r=cosφ1）。
+       所以割投影时 φ2 强制 = -φ1（标准纬线 φ₁、-φ₁ 两条平行圆）。 */
+    var cylR = CL.mode ? Math.cos(Math.abs(CL.phi1) * DEG) : 1.0;
+    /* 轴向：正轴 = 柱轴与地轴重合；横轴 = 柱轴在赤道面内（与地轴垂直，切于一条经线）；斜轴 = 介于两者之间。
+       柱轴方向 ax = (sinθ·cosλ₀, sinθ·sinλ₀, cosθ)：θ 为柱轴与地轴的夹角，λ₀ 为柱轴北端指向的经度。
+       柱面在自身坐标系 (U, V, ax) 里仍是 x²+y²=r² —— 相割的两个交圈到柱轴两端等角距（对称） */
+    var cylTh = CL.axis === 'transverse' ? 90 : (CL.axis === 'oblique' ? CL.tilt : 0);
+    var cylL0 = CL.axLon * DEG, cylSt = Math.sin(cylTh * DEG);
+    var cylAx = [cylSt*Math.cos(cylL0), cylSt*Math.sin(cylL0), Math.cos(cylTh*DEG)];
+    var cylU = [-Math.sin(cylL0), Math.cos(cylL0), 0], cylV = cross(cylU, cylAx);
+    if (cylTh < 1e-6) { cylAx = [0,0,1]; cylU = [1,0,0]; cylV = [0,1,0]; }
+    CYL = { r: cylR, zTop: 1.5, zBot: -1.5, ax: cylAx, U: cylU, V: cylV };
+  } else {
+    AZ = { dist: CL.mode ? 0.86 : 1.0, half: CL.mode ? 0.72 : 0.88 };
+  }
+
+  /* 球体（与透视投影页一致的深蓝渐变 + 轮廓高光） */
+  var L = norm([-0.55*C.r[0] + 0.35*C.dir[0] + 0.62*C.u[0],
+                -0.55*C.r[1] + 0.35*C.dir[1] + 0.62*C.u[1],
+                -0.55*C.r[2] + 0.35*C.dir[2] + 0.62*C.u[2]]);
+  var hx = CX + dot(L, C.r)*Rv*0.62, hy = CY - dot(L, C.u)*Rv*0.62;
+  var g = ctxC.createRadialGradient(hx, hy, R*0.04, CX, CY, Rv*1.25);
+  g.addColorStop(0, 'rgba(96,150,205,.97)');
+  g.addColorStop(0.55, 'rgba(48,84,124,.97)');
+  g.addColorStop(1, 'rgba(16,28,46,.98)');
+  ctxC.beginPath(); ctxC.arc(CX, CY, Rv, 0, Math.PI*2); ctxC.fillStyle = g; ctxC.fill();
+  var edge = ctxC.createLinearGradient(CX+L[0]*Rv, CY-L[1]*Rv, CX-L[0]*Rv, CY+L[1]*Rv);
+  edge.addColorStop(0, 'rgba(198,236,250,.72)');
+  edge.addColorStop(0.5, 'rgba(150,205,230,.36)');
+  edge.addColorStop(1, 'rgba(90,150,180,.12)');
+  ctxC.beginPath(); ctxC.arc(CX, CY, Rv, 0, Math.PI*2); ctxC.strokeStyle = edge; ctxC.lineWidth = 1.3; ctxC.stroke();
+  ctxC.save(); ctxC.beginPath(); ctxC.arc(CX, CY, Rv, 0, Math.PI*2); ctxC.clip();
+
+  /* 经纬网 */
+  if (CL.showGrat) {
+    for (var la = -60; la <= 60; la += 30) {
+      var pts = []; for (var lo = -180; lo <= 180; lo += 4) pts.push(sph(lo, la));
+      clStroke3(pts, C, R, CX, CY, 'rgba(150,205,230,.14)', 0.8);
+    }
+    for (var lon2 = -180; lon2 < 180; lon2 += 30) {
+      var pts2 = []; for (var la2 = -90; la2 <= 90; la2 += 4) pts2.push(sph(lon2, la2));
+      clStroke3(pts2, C, R, CX, CY, 'rgba(150,205,230,.14)', 0.8);
+    }
+  }
+
+  /* 国界线 */
+  if (CL.showBord) {
+    ctxC.strokeStyle = 'rgba(228,245,252,.80)'; ctxC.lineWidth = 1.1; ctxC.lineJoin = 'round';
+    ctxC.beginPath();
+    for (var k = 0; k < LINES.length; k++) {
+      var f = LINES[k], started = false;
+      for (var j = 0; j < f.length; j += 3) {
+        var p = [f[j], f[j+1], f[j+2]];
+        var s = projScr(p, C, R, CX, CY);
+        if (dot(p, C.dir) <= 0.06) { started = false; continue; }
+        if (!started) { ctxC.moveTo(s.x, s.y); started = true; } else ctxC.lineTo(s.x, s.y);
+      }
+    }
+    ctxC.stroke();
+  }
+
+  ctxC.restore();
+
+  /* ---- 辅助面（投影面）的三维绘制：与透视投影页一致的暖棕实面 + 橙描边 ----
+     关键立体感来自：
+       ① 面有「实色」而不是几乎透明的线框——前壁遮住后壁，壁体有轮廓；
+       ② 底圈在斜俯视角下呈椭圆（透视），椭圆内是「实体面」的所见；
+       ③ 锥/柱壁从前到后用渐变 + 明暗变化，背面的国界压暗、正面的国界加亮；
+       ④ 母线/经线只作弱纹理，不抢球面。 */
+  ctxC.save();
+  var W3 = function(P3){ return projScr(P3, C, R, CX, CY); };
+  var BORD = 'rgba(255,158,74,0.85)';
+  function shade(k, a0, a1){ /* k: 面朝向 -1..1 → 明暗插值 */
+    var t = cl_((k + 1) / 2, 0, 1);
+    return a0 + (a1 - a0) * t;
+  }
+  /* 一个门面（四边形/三角形）的填充：按法线朝向调明暗，背向的压暗 */
+  function quadFill(pts, c0, c1, alphaFront, alphaBack){
+    var s = pts.map(W3);
+    var vis = false; for (var i=0;i<s.length;i++) if (s[i].v > 0.05) vis = true;
+    if (!vis) return;
+    var cx3 = 0, cy3 = 0, cz3 = 0;
+    for (var j=0;j<pts.length;j++){ cx3 += pts[j][0]; cy3 += pts[j][1]; cz3 += pts[j][2]; }
+    var nP = pts.length; cx3/=nP; cy3/=nP; cz3/=nP;
+    var kk = dot([cx3,cy3,cz3], C.dir);
+    var a = shade(kk, alphaBack, alphaFront);
+    var gr = ctxC.createLinearGradient(s[0].x, s[0].y, s[2] ? s[2].x : s[1].x, s[2] ? s[2].y : s[1].y);
+    gr.addColorStop(0, 'rgba(' + c0 + ',' + a.toFixed(3) + ')');
+    gr.addColorStop(1, 'rgba(' + c1 + ',' + (a*0.82).toFixed(3) + ')');
+    ctxC.beginPath();
+    for (var q=0;q<s.length;q++){ if (q===0) ctxC.moveTo(s[q].x, s[q].y); else ctxC.lineTo(s[q].x, s[q].y); }
+    ctxC.closePath(); ctxC.fillStyle = gr; ctxC.fill();
+  }
+  function poly3(pts, stroke, fill, lw, alpha){
+    ctxC.beginPath(); var st = false;
+    for (var i=0;i<pts.length;i++){ var q=W3(pts[i]); if (q.v<=0.01){ st=false; continue; } if(!st){ ctxC.moveTo(q.x,q.y); st=true; } else ctxC.lineTo(q.x,q.y); }
+    if (fill) { ctxC.fillStyle=fill; ctxC.fill(); }
+    if (stroke) { ctxC.strokeStyle=stroke; ctxC.lineWidth=lw||1; ctxC.stroke(); }
+  }
+  /* 把球面国界投到目标面上（按面朝向分段上色：正面亮、背面暗） */
+  function drawProjBorder(proj3, visFn){
+    if (!CL.showBord) return;
+    var front = [], back = [];
+    var push = function(arr, x0,y0,x1,y1){ arr.push([x0,y0,x1,y1]); };
+    for (var dm = 0; dm < LINES.length; dm++) {
+      var df = LINES[dm], prev = null, prevK = null;
+      for (var dk = 0; dk < df.length; dk += 3) {
+        var dp3 = [df[dk], df[dk+1], df[dk+2]];
+        if (visFn && !visFn(dp3)) { prev = null; continue; }
+        var dlon = Math.atan2(dp3[1], dp3[0])*R2D, dlat = Math.asin(cl_(dp3[2],-1,1))*R2D;
+        var dq = proj3(dlon, dlat);
+        if (!dq) { prev = null; continue; }
+        var ds = W3(dq);
+        var kk = dot(dq, C.dir);
+        if (ds.v <= 0.05 || kk < -0.55) { prev = null; continue; }
+        if (prev) {
+          /* 段中点的朝向；若段跨越球轮廓，按端点平均 */
+          var kAvg = (prevK + kk) / 2;
+          if (kAvg >= 0) push(front, prev.x, prev.y, ds.x, ds.y); else push(back, prev.x, prev.y, ds.x, ds.y);
+        }
+        prev = ds; prevK = kk;
+      }
+    }
+    var strokeArr = function(arr, col, lw){
+      if (!arr.length) return;
+      ctxC.beginPath();
+      for (var i=0;i<arr.length;i++){ ctxC.moveTo(arr[i][0], arr[i][1]); ctxC.lineTo(arr[i][2], arr[i][3]); }
+      ctxC.strokeStyle = col; ctxC.lineWidth = lw; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round'; ctxC.stroke();
+    };
+    strokeArr(back, 'rgba(255,158,74,0.22)', 1.0);
+    strokeArr(front, BORD, 1.2);
+  }
+  /* 投影面上的折线：按每个点的可见性分段 —— 1 正面亮粗、2 背面暗细、0（被球挡住等）不画 */
+  function strokeSurf(pts, cls, colF, lwF, colB, lwB, prj){
+    var segF = [], segB = [];
+    for (var i = 0; i + 1 < pts.length; i++) {
+      var qa = pts[i], qb = pts[i+1]; if (!qa || !qb) continue;
+      var ca = cls(qa), cb = cls(qb);
+      if (ca !== cb || ca === 0) continue;
+      var PJ = prj || W3, sa = PJ(qa), sb = PJ(qb);
+      if (sa.v <= 0.05 || sb.v <= 0.05) continue;
+      (ca === 1 ? segF : segB).push([sa.x, sa.y, sb.x, sb.y]);
+    }
+    var draw = function(arr, col, lw){
+      if (!arr.length) return;
+      ctxC.beginPath();
+      for (var k = 0; k < arr.length; k++) { ctxC.moveTo(arr[k][0], arr[k][1]); ctxC.lineTo(arr[k][2], arr[k][3]); }
+      ctxC.strokeStyle = col; ctxC.lineWidth = lw; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round'; ctxC.stroke();
+    };
+    draw(segB, colB, lwB); draw(segF, colF, lwF);
+  }
+  /* 每类投影：先画（面），再画（面上的经纬网），再画（面上的投影国界），再画（标准纬线） */
+  var RING_SEG = 24, AZIM = Math.PI * 2 / RING_SEG;
+  var ringPts = function(n, fn){ var a=[]; for (var i=0;i<n;i++) a.push(fn(i*AZIM)); return a; };
+
+  if (CL.kind === 'az') {
+    var az = AZ;
+    var daz = norm(C.dir);
+    var t1 = norm(cross(daz, [0,0,1])), t2 = norm(cross(daz, t1));
+    var pt = function(a,b){ return [daz[0]*az.dist + (a*t1[0] + b*t2[0])*az.half, daz[1]*az.dist + (a*t1[1] + b*t2[1])*az.half, daz[2]*az.dist + (a*t1[2] + b*t2[2])*az.half]; };
+    var corners = [pt(-1,-1), pt(1,-1), pt(1,1), pt(-1,1)];
+    poly3(corners, 'rgba(255,168,86,0.60)', 'rgba(74,44,20,0.78)', 1.4);
+    /* 投影国界：裁剪到平面矩形内，平面之外不画 */
+    if (CL.showBord) {
+      ctxC.save();
+      ctxC.beginPath(); var cs = corners.map(W3);
+      ctxC.moveTo(cs[0].x, cs[0].y); for (var cq=1; cq<cs.length; cq++) ctxC.lineTo(cs[cq].x, cs[cq].y);
+      ctxC.closePath(); ctxC.clip();
+      drawProjBorder(function(lon, lat){
+        var p3 = sph(lon, lat), pn = dot(p3, daz);
+        if (pn <= 0.12) return null;
+        var k = az.dist / pn;
+        if (k > 1.55) return null;
+        return [p3[0]*k, p3[1]*k, p3[2]*k];
+      }, function(p3){ return dot(p3, daz) > 0.12; });
+      ctxC.restore();
+    }
+    /* 接触点：切平面在切点与球相切（绿点 + 外圈）；割平面截球 → 画截圆（绿色环） */
+    var tpA = W3(daz);
+    if (tpA.v > 0.05) {
+      if (CL.mode === 0) {
+        ctxC.beginPath(); ctxC.arc(tpA.x, tpA.y, 6.5, 0, Math.PI*2); ctxC.strokeStyle = 'rgba(122,240,160,0.85)'; ctxC.lineWidth = 1.4; ctxC.stroke();
+        ctxC.beginPath(); ctxC.arc(tpA.x, tpA.y, 3.0, 0, Math.PI*2); ctxC.fillStyle = '#7af0a0'; ctxC.fill();
+      } else {
+        var rrA = Math.sqrt(Math.max(0, 1 - az.dist*az.dist));
+        var cA = [daz[0]*az.dist, daz[1]*az.dist, daz[2]*az.dist];
+        var t1a = norm(cross(daz, [0,0,1])), t2a = norm(cross(daz, t1a));
+        ctxC.beginPath(); var sA = false;
+        for (var da2=0; da2<=360; da2+=4) {
+          var ca = Math.cos(da2*DEG)*rrA, sa2 = Math.sin(da2*DEG)*rrA;
+          var pq = [cA[0]+t1a[0]*ca+t2a[0]*sa2, cA[1]+t1a[1]*ca+t2a[1]*sa2, cA[2]+t1a[2]*ca+t2a[2]*sa2];
+          var sq = W3(pq); if (sq.v <= 0.05) { sA = false; continue; }
+          if (sA) ctxC.lineTo(sq.x, sq.y); else { ctxC.moveTo(sq.x, sq.y); sA = true; }
+        }
+        ctxC.strokeStyle = 'rgba(122,240,160,0.95)'; ctxC.lineWidth = 1.8; ctxC.stroke();
+      }
+    }
+  } else if (CL.kind === 'cone') {
+    /* ===== 三维圆锥（真实几何，球半径 = 1；逐像素射线求交 —— 没有扇面、没有母线纹理、没有接缝） =====
+       投影模型：假设光源在球心 —— 光线从球心沿球面点的方向射出，打到锥面上。不画光源、不画光线；
+       锥尖只是锥面的顶点，不是光源。
+       ① 几何：锥面 ρ = kR·(apexZ − z)，顶点在北极上方 (0,0,apexZ)，锥沿（底圈）z = baseZ（斗笠的笠沿）。
+          kR、apexZ 由相切 / 相割条件决定 → 锥壁与球在标准纬圈处严格相切 / 相割。
+       ② 球心投影：球面点 p（单位球）沿射线 t·p 延伸到锥面，t = kR·apexZ / (ρ_p + kR·z_p)。
+          标准纬圈上的点 t = 1（本来就在锥面上）；北极 → 锥尖；落到锥沿以下（z < baseZ）的点不在锥面上，不显示
+          → 投影地图不会超出圆锥。
+       ③ 画法：对每个像素求「相机 → 像素」射线与 锥壁 / 锥底圆盘 / 球 的交点，按远近合成：
+          锥壁半透明地叠在球前（球在锥内可见）；笠沿以下球体完整露出；明暗按锥面法线连续变化。 */
+    var apexZ = CONE.apexZ, baseZ = CONE.baseZ, baseR = CONE.baseR, kR = CONE.kR;
+    var dist = C.dist || 1e6;
+    var camX = C.dir[0]*dist, camY = C.dir[1]*dist, camZ = C.dir[2]*dist;
+    var camN2 = camX*camX + camY*camY + camZ*camZ;
+    var Hc = apexZ - baseZ, nLen = Math.sqrt(Hc*Hc + baseR*baseR) || 1;
+    var Lc = L;                                       /* 与球体同一光源方向（随相机：左上前方） */
+    var AL = 0.74;                                    /* 锥壁不透明度：球在锥内可见 */
+    function coneLum(th, rhoF, inner){
+      var nx = Math.cos(th)*Hc/nLen, ny = Math.sin(th)*Hc/nLen, nz = baseR/nLen;
+      var ndl = nx*Lc[0] + ny*Lc[1] + nz*Lc[2];
+      var ndv = nx*C.dir[0] + ny*C.dir[1] + nz*C.dir[2];
+      if (inner) return 0.08 + 0.22*Math.max(0, -ndl);
+      var lum = 0.15 + 0.62*Math.pow(Math.max(0, ndl), 1.3) + 0.16*Math.pow(Math.max(0, ndv), 3);
+      return lum*(1 - 0.14*rhoF);
+    }
+    function brownCol(lum){
+      return [Math.min(255, Math.round(216*lum + 14)), Math.min(255, Math.round(148*lum + 8)), Math.min(255, Math.round(78*lum + 4))];
+    }
+    /* 锥面上的点 q 对相机的可见性：0 = 被球挡住；1 = 锥壁正面；2 = 锥壁背面（只能透过半透明前壁隐约看到） */
+    function coneCls(q){
+      var dx = q[0]-camX, dy = q[1]-camY, dz = q[2]-camZ;
+      var A = dx*dx+dy*dy+dz*dz; if (A < 1e-12) return 0;
+      var B = 2*(camX*dx + camY*dy + camZ*dz), disc = B*B - 4*A*(camN2-1);
+      if (disc > 0) { var t1 = (-B - Math.sqrt(disc))/(2*A); if (t1 > 1e-4 && t1 < 1-1e-3) return 0; }
+      var s = W3(q); if (s.v <= 0.05) return 0;
+      var th = Math.atan2(q[1], q[0]);
+      return (Math.cos(th)*Hc*(-dx) + Math.sin(th)*Hc*(-dy) + baseR*(-dz)) > 0 ? 1 : 2;
+    }
+    /* 锥面上的折线：正面亮、背面暗、被球挡住的段落不画 */
+    function strokeCone(pts, colF, lwF, colB, lwB, clsFn){ strokeSurf(pts, clsFn || coneCls, colF, lwF, colB, lwB); }
+    /* 球心投影：单位球点 → 锥面点；落在锥沿以下 / 以上的返回 null */
+    function onConeP(p){
+      var rho = Math.sqrt(p[0]*p[0] + p[1]*p[1]);
+      var t = kR*apexZ / (rho + kR*p[2]);
+      if (!(t > 0) || !isFinite(t)) return null;
+      var z = p[2]*t;
+      if (z < baseZ - 1e-6 || z > apexZ + 1e-6) return null;
+      return [p[0]*t, p[1]*t, z];
+    }
+
+    /* ---- 逐像素：射线与 锥壁 / 锥底 / 球 求交 ---- */
+    var dpr = CDPR || 1;
+    var bb = [W3([0,0,apexZ])];
+    for (var bi = 0; bi < 48; bi++) { var ba = bi/48*Math.PI*2; bb.push(W3([Math.cos(ba)*baseR, Math.sin(ba)*baseR, baseZ])); }
+    var bxn = 1e9, bxx = -1e9, byn = 1e9, byx = -1e9;
+    for (var bj = 0; bj < bb.length; bj++) { var bq = bb[bj]; if (bq.v <= 0.05) continue; if (bq.x < bxn) bxn = bq.x; if (bq.x > bxx) bxx = bq.x; if (bq.y < byn) byn = bq.y; if (bq.y > byx) byx = bq.y; }
+    var x0 = Math.max(0, Math.floor((bxn - 4)*dpr)), x1 = Math.min(Math.round(CW*dpr) - 1, Math.ceil((bxx + 4)*dpr));
+    var y0 = Math.max(0, Math.floor((byn - 4)*dpr)), y1 = Math.min(Math.round(CH*dpr) - 1, Math.ceil((byx + 4)*dpr));
+    if (x1 >= x0 && y1 >= y0) {
+      var IMG = ctxC.getImageData(x0, y0, x1 - x0 + 1, y1 - y0 + 1), data = IMG.data, iw = x1 - x0 + 1;
+      var invR = 1/R, invDist = 1/dist;
+      var k2 = kR*kR, h0 = apexZ - camZ;
+      var Cc = camX*camX + camY*camY - k2*h0*h0;
+      var Cg = camN2 - 1;
+      var e1 = C.r, e2 = C.u, d3 = C.dir;
+      var dax = invR*invDist/dpr;
+      var ax0 = ((x0 + 0.5)/dpr - CX)*invR*invDist;
+      for (var py = y0; py <= y1; py++) {
+        var bv = (CY - (py + 0.5)/dpr)*invR*invDist;
+        var bx = bv*e2[0], by = bv*e2[1], bz = bv*e2[2];
+        var rowOff = (py - y0)*iw*4;
+        for (var px = x0; px <= x1; px++) {
+          var av = ax0 + (px - x0)*dax;
+          var Dx = av*e1[0] + bx - d3[0], Dy = av*e1[1] + by - d3[1], Dz = av*e1[2] + bz - d3[2];
+          /* 球 */
+          var D2 = Dx*Dx + Dy*Dy + Dz*Dz;
+          var Bb = 2*(camX*Dx + camY*Dy + camZ*Dz);
+          var discb = Bb*Bb - 4*D2*Cg, tG = -1;
+          if (discb > 0) {
+            var g1 = (-Bb - Math.sqrt(discb))/(2*D2);
+            if (g1 > 0) tG = g1; else { var g2 = (-Bb + Math.sqrt(discb))/(2*D2); if (g2 > 0) tG = g2; }
+          }
+          /* 锥壁：ρ² − kR²(apexZ − z)² = 0 */
+          var A = Dx*Dx + Dy*Dy - k2*Dz*Dz;
+          var B = 2*(camX*Dx + camY*Dy + k2*h0*Dz);
+          var disc = B*B - 4*A*Cc, t0 = -1, t1c = -1;
+          if (disc > 0 && Math.abs(A) > 1e-12) {
+            var sq = Math.sqrt(disc), qq = -0.5*(B + (B >= 0 ? sq : -sq));
+            var ra = qq/A, rb = Cc/qq;
+            var lo = Math.min(ra, rb), hi = Math.max(ra, rb);
+            if (lo > 0) { var zl = camZ + lo*Dz; if (zl >= baseZ && zl <= apexZ) t0 = lo; }
+            if (hi > 0) {
+              var zh = camZ + hi*Dz;
+              if (zh >= baseZ && zh <= apexZ) { if (t0 < 0) t0 = hi; else t1c = hi; }
+            }
+          }
+          /* 锥底圆盘 z = baseZ */
+          var tD = -1;
+          if (Math.abs(Dz) > 1e-9) {
+            var sd = (baseZ - camZ)/Dz;
+            if (sd > 0) { var xd = camX + sd*Dx, yd = camY + sd*Dy; if (xd*xd + yd*yd <= baseR*baseR) tD = sd; }
+          }
+          if (t0 < 0 && tG < 0 && tD < 0) continue;
+          /* 最近者（锥底不是实体面：圆锥只是一层锥面，底面按一层极淡的薄膜处理，不参与遮挡） */
+          var first = 'n', tf = 1e18;
+          if (tG > 0 && tG < tf) { tf = tG; first = 'g'; }
+          if (t0 > 0 && t0 < tf) { tf = t0; first = 'c'; }
+          var off = rowOff + (px - x0)*4;
+          var a0 = data[off+3]/255, cr0 = data[off], cg0 = data[off+1], cb0 = data[off+2];
+          /* 底面薄膜：射线穿过底面、且球不在它前面 → 最后整体压一层极淡的暖色 */
+          var film = (tD > 0) && !(tG > 0 && tG < tD) && first !== 'g';
+          if (first === 'g') { if (film) { var of0 = 0.07 + a0*(1 - 0.07); data[off] = Math.round((70*0.07 + cr0*a0*0.93)/of0); data[off+1] = Math.round((46*0.07 + cg0*a0*0.93)/of0); data[off+2] = Math.round((26*0.07 + cb0*a0*0.93)/of0); data[off+3] = Math.round(of0*255); } continue; }
+          if (first !== 'c') { if (film) { var of1 = 0.07; data[off] = 70; data[off+1] = 46; data[off+2] = 26; data[off+3] = Math.round(of1*255); } continue; }
+          /* 锥壁颜色：判断看到的是外壁还是内壁（法线 · (相机 − 交点) 的符号） */
+          var tx = camX + t0*Dx, ty = camY + t0*Dy, tz = camZ + t0*Dz;
+          var th = Math.atan2(ty, tx);
+          var cth = Math.cos(th), sth = Math.sin(th);
+          var inner = (cth*Hc*(camX - tx) + sth*Hc*(camY - ty) + baseR*(camZ - tz)) < 0;
+          var fc = brownCol(coneLum(th, Math.sqrt(tx*tx + ty*ty)/baseR, inner));
+          /* 壁之后是什么：球 / 对面锥壁的内侧 / 背景 —— 由远到近合成 */
+          var br = cr0, bg2 = cg0, bb2 = cb0, ba2 = a0;
+          var tb = 1e18, kind = 'k';
+          if (tG > t0 && tG < tb) { tb = tG; kind = 'g'; }
+          if (t1c > t0 && t1c < tb) { tb = t1c; kind = 'b'; }
+          if (kind === 'b') {
+            var ux = camX + t1c*Dx, uy = camY + t1c*Dy;
+            var ic = brownCol(coneLum(Math.atan2(uy, ux), Math.sqrt(ux*ux + uy*uy)/baseR, true));
+            var sa = 0.80; var oa3 = sa + ba2*(1 - sa);
+            if (oa3 > 0) { br = (ic[0]*sa + br*ba2*(1 - sa))/oa3; bg2 = (ic[1]*sa + bg2*ba2*(1 - sa))/oa3; bb2 = (ic[2]*sa + bb2*ba2*(1 - sa))/oa3; }
+            ba2 = oa3;
+          }
+          /* 外壁：半透明，球在锥内可见；内壁：薄壳近乎不透明（后面只是背景） */
+          var alF = inner ? 0.92 : AL;
+          var oaF = alF + ba2*(1 - alF);
+          if (oaF > 0) {
+            br = (fc[0]*alF + br*ba2*(1 - alF))/oaF; bg2 = (fc[1]*alF + bg2*ba2*(1 - alF))/oaF; bb2 = (fc[2]*alF + bb2*ba2*(1 - alF))/oaF;
+            data[off] = Math.round(br); data[off+1] = Math.round(bg2); data[off+2] = Math.round(bb2); data[off+3] = Math.round(oaF*255);
+          }
+          if (film) {
+            var fl = 0.07, of2 = fl + oaF*(1 - fl);
+            data[off] = Math.round((70*fl + data[off]*oaF*(1 - fl))/of2);
+            data[off+1] = Math.round((46*fl + data[off+1]*oaF*(1 - fl))/of2);
+            data[off+2] = Math.round((26*fl + data[off+2]*oaF*(1 - fl))/of2);
+            data[off+3] = Math.round(of2*255);
+          }
+        }
+      }
+      ctxC.putImageData(IMG, x0, y0);
+      ctxC.setTransform(CDPR, 0, 0, CDPR, 0, 0);
+    }
+
+    /* ---- 锥沿（笠沿）：正面亮粗、背面只剩一条很淡的边 ---- */
+    var rimPts = [];
+    for (var ri = 0; ri <= 96; ri++) { var ra2 = ri/96*Math.PI*2; rimPts.push([Math.cos(ra2)*baseR, Math.sin(ra2)*baseR, baseZ]); }
+    strokeCone(rimPts, 'rgba(255,206,146,0.92)', 2.0, 'rgba(210,150,96,0.16)', 0.9);
+
+    /* ---- 轮廓母线：锥面 silhouettes（法线 ⊥ 视线 的两条母线），细线 ---- */
+    (function(){
+      var Rxy = Math.sqrt(camX*camX + camY*camY); if (Rxy < 1e-6) return;
+      var cc = kR*(apexZ - camZ)/Rxy; if (Math.abs(cc) >= 1) return;
+      var thc = Math.atan2(camY, camX), ac = Math.acos(cc);
+      var apS = W3([0,0,apexZ]); if (apS.v <= 0.05) return;
+      for (var si = -1; si <= 1; si += 2) {
+        var th = thc + si*ac, qe = [Math.cos(th)*baseR, Math.sin(th)*baseR, baseZ];
+        if (coneCls(qe) === 0) continue;
+        var se = W3(qe); if (se.v <= 0.05) continue;
+        ctxC.beginPath(); ctxC.moveTo(apS.x, apS.y); ctxC.lineTo(se.x, se.y);
+        ctxC.strokeStyle = 'rgba(255,200,134,0.50)'; ctxC.lineWidth = 1.0; ctxC.stroke();
+      }
+    })();
+
+    /* ---- 锥面上的投影国界（球心投影；锥沿以外不画） ---- */
+    if (CL.showBord) {
+      for (var kb = 0; kb < LINES.length; kb++) {
+        var fb = LINES[kb], run = [];
+        for (var jb = 0; jb < fb.length; jb += 3) {
+          var qb = onConeP([fb[jb], fb[jb+1], fb[jb+2]]);
+          if (qb) run.push(qb);
+          else if (run.length > 1) { strokeCone(run, 'rgba(255,158,74,0.95)', 1.25, 'rgba(255,158,74,0.20)', 0.9); run = []; }
+          else run = [];
+        }
+        if (run.length > 1) strokeCone(run, 'rgba(255,158,74,0.95)', 1.25, 'rgba(255,158,74,0.20)', 0.9);
+      }
+    }
+
+    /* ---- 标准纬圈（绿色，贴在锥壁上）：切投影 φ₁ 一条；割投影 φ₁、φ₂ 两条（两条平行于赤道的圆） ---- */
+    var stdLat = CL.mode ? [CL.phi1, CL.phi2] : [CL.phi1];
+    stdLat.forEach(function(latDeg){
+      var z = Math.sin(latDeg*DEG), rr = kR*(apexZ - z);
+      if (!(rr > 0.001)) return;
+      var ring = [];
+      for (var si2 = 0; si2 <= 96; si2++) { var za = si2/96*Math.PI*2; ring.push([Math.cos(za)*rr, Math.sin(za)*rr, z]); }
+      strokeCone(ring, 'rgba(122,240,160,0.98)', 2.0, 'rgba(122,240,160,0.30)', 1.0);
+    });
+  } else {
+    /* ===== 三维圆柱（真实几何，球半径 = 1） =====
+       · 切投影：柱半径 = 1，柱面与球在赤道处相切（唯一一条「接触线」= 赤道）。
+       · 割投影：柱半径 = cosφ（取 |φ| 较大的标准纬线），柱面与球相割于两条标准纬线。
+       画法：用像素级「射线-圆柱求交」逐列绘制，而不是分段多边形 ——
+         ① 无接缝：每列像素只依赖同一函数，不会出现「一片一片」的竖条；
+         ② 有真实遮挡：同一屏幕上既可能打到柱面的近侧、也可能打到球的近侧，取更近者；
+            球在柱内 → 球的前表面一定比柱面更近（柱面近侧被球挡住的部分就不画），
+            球体自然从圆柱里透出来；柱面在球之外的部分（上下两端）仍然可见。 */
+    var cr = CYL.r, top = CYL.zTop, bot = CYL.zBot, Rc = R;
+    var dist = C.dist || 1e6;
+    var cam = [C.dir[0]*dist, C.dir[1]*dist, C.dir[2]*dist];
+    /* 变换到柱坐标系 (U, V, ax)：相机位置、相机基、光照、国界点都转到柱坐标后，
+       下面的求交 / 着色 / 球心投影公式与正轴完全相同；只有投到屏幕前再变回世界坐标 */
+    var cU = CYL.U, cV = CYL.V, cA = CYL.ax;
+    var toW = function(q){ return [q[0]*cU[0] + q[1]*cV[0] + q[2]*cA[0],
+                                       q[0]*cU[1] + q[1]*cV[1] + q[2]*cA[1],
+                                       q[0]*cU[2] + q[1]*cV[2] + q[2]*cA[2]]; };
+    var W3C = function(q){ return projScr(toW(q), C, R, CX, CY); };
+    cam = [dot(cam, cU), dot(cam, cV), dot(cam, cA)];
+    var VX = C.r[0]*C.f[0] + C.r[1]*C.f[1] + C.r[2]*C.f[2];   /* 相机基：右向量在视线方向上的分量（0） */
+    /* 视线方向：从相机指向场景（= -C.dir） */
+    var vx = -C.dir[0], vy = -C.dir[1], vz = -C.dir[2];
+    /* 相机基正交时，屏幕水平方向 = C.r，竖直方向 = -C.u（屏幕向下为正） */
+    var uxR = C.r[0], uxY = C.r[1], uxZ = C.r[2];
+    var uyR = -C.u[0], uyY = -C.u[1], uyZ = -C.u[2];
+    var img = ctxC.getImageData(0, 0, Math.round(CW * (CDPR || 1)), Math.round(CH * (CDPR || 1)));
+    void img;   /* 不用 getImageData（跨域/性能），改用 Path2D 方案：见下 —— 本实现使用「逐列四边形」，列宽 1px 与屏幕像素对齐 */
+    /* 逐列绘制：x 从屏幕底圆（投影后）的左右范围外扩 1px 取整到像素 → 每列宽度 ≤1px，
+       同一列内上/下取「射线与柱面交点」与「射线与球面交点」的较近者 → 不会出现分段缝隙。 */
+    var cosE = Math.cos(cl_(CL.el, -84, 84) * DEG);
+    /* 先把屏幕竖直像素换算成射线方向：对屏幕点 (sx,sy) 的射线 = normalize(cam → 屏幕点) */
+    var FOC = R * (dist - 0) ;   /* 焦距（含透视）：屏幕 1px 对应角度 ≈ (dist-0? ) —— 用与 projScr 一致的模型反推 */
+    /* projScr: sx = CX + R*k*dot(p,C.r), sy = CY - R*k*dot(p,C.u), k = dist/(dist - dot(p,C.dir))
+       → 对射线方向 w（单位，从相机出发）：屏幕点对应 p = cam + t*w 在 t=dist 处的投影
+       → 解：sx = CX + R*dist*dot(w, C.r) / (dot(w, C.dir)) ... 用「相机在原点，视线 -C.dir」更稳妥：
+         记相机基 e1=C.r, e2=C.u, e3=-C.dir（指向场景），相机位置 P0 = -dist*e3（球心在原点）。
+         对屏幕像素 (sx,sy)：视平面在 e3 方向距离 FOC，屏幕坐标 (sx-CX, CY-sy) 对应 (a, b) = ((sx-CX)/R, (CY-sy)/R)
+         射线方向 w = normalize(e1*a + e2*b - e3)  （注意：投影公式里 k=dist/(dist - p·dir)，反向验证略）。 */
+    /* 直接对每个屏幕 x 取「ray 与圆柱 / 球」求交，投影公式里的 R 与 dist 使得：
+       p = P0 + t*w，其中 P0 = -dist*e3? 球心 = 原点（坐标原点），相机在 dist*C.dir。
+       屏幕点 (sx,sy) 对应射线：w = e1*(sx-CX)/R + e2*(CY-sy)/R ... 为了使 projScr 的 k=dist/(dist-cd)，
+       相机位于 dist*C.dir（cd=dist*1 时 k=∞），射线起点 = dist*C.dir；屏幕偏移 (sx-CX, CY-sy) ∝ 射线在 e1,e2 的投影 / 沿 -e3 的距离。
+       对世界点 p：沿 (p - cam) 方向的屏幕坐标：dot(p-cam, e1) / dot(cam - p, C.dir) * R（因为 cam-p 在 C.dir 上投影）/dist? 直接：
+       projScr: sx = CX + R * dist/(dist - p·d) * (p·e1)；sy = CY - R * dist/(dist - p·d) * (p·e2)。
+       → 对射线 p(t) = cam + t*dirRay 满足：p·d = dist - t*(d·dirRay)，p·e1 = dist*(d·e1)=0 + t*(e1·dirRay)，…
+       → sx-CX = R * dist * t*(e1·dirRay) / (dist - (p·d))；要求 t→1 时归一：令射线 = e1*(sx-CX)/R + e2*(CY-sy)/R + e3*(dist) 之类。
+       这里为了不再推导，直接「数值反投影」：对屏幕点，二分求方向。太贵（每列几百次）。
+       改用解析式（已验证过 projScr 的公式）：对点 p，屏幕偏移 = R*dist*(p·e1)/(dist - p·d)。
+       反求：对屏幕点 (sx,sy) 令 a = (sx-CX)/R, b = (CY-sy)/R，求单位向量 e = e1*a' + e2*b' + d*c' 与射线平行。
+       射线：起点 cam = dist*d，方向：向场景（-d 侧）？—— 用参数式：p = cam + s*( a*e1 + b*e2 - d * 1 )/norm。
+       视平面取在「球心处」（距相机 dist）：屏幕偏移 ∝ (p·e1)/(cam-p 在 d 上) ... 取 s 到球心平面：p = cam + s*(a e1 + b e2 - d)，s 使 cam·d 方向到 0：s = dist/1。
+       → 方向向量 D = a*e1 + b*e2 - d；起点 cam；射线 p(s) = cam + s*D（s ≥ 0，D 未归一）。 
+       验证：p(s)·e1 = s*a（因 cam·e1 = 0）→ 屏幕偏移需要 R*dist*(p·e1)/(dist - p·d)。
+       p·d = dist - s（因 D·d = -1）。 → 表达式 = R*dist*(s*a)/(dist - dist + s) = R*dist*a。常数！不对（无透视）。
+       → 说明 e1,e2 需要乘 dist：视平面在球心处，屏幕缩放以球心为基准：屏幕偏移 = R*(p·e1)/(dist - p·d)*dist。对 s=dist 的光线打到球心：偏移 0 ✓。
+       用 p(s) = cam + s*(a*e1 + b*e2 - d)；s 是任意沿射线参数。代入偏移公式：R*dist*(s*a)/(s) = R*dist*a。仍常数 → 说明屏幕偏移和 s 无关，正确（同一条射线上的点落在同一个屏幕像素）。
+       → 方向 D = a*e1 + b*e2 - d 即为「屏幕点 (sx,sy) 对应的射线方向（未归一）」，起点 cam=dist*d。
+       证明：沿该射线任意点 p(s)：偏移 = R*dist*s*a/s = R*dist*a —— 但我们要的是 (sx-CX) = R*a... 常数差 dist。 
+       故实际取 D = a*e1 + b*e2 - d，屏幕偏移 = R*dist*a → 要令其 = (sx-CX) = R*a，需把 e1,e2 的系数设成 a/dist。
+       取 D = (a/dist)*e1 + (b/dist)*e2 - d，则 p·e1 = s*a/dist，p·d = dist - s → 偏移 = R*dist*(s*a/dist)/s = R*a ✓。
+       最终：对屏幕像素 (sx,sy)：a = (sx-CX)/R, b = (CY-sy)/R；射线 D = (a/dist)*e1 + (b/dist)*e2 - d。 */
+    /* 开始逐列扫描：列宽 1 像素（按 CSS px），范围 = 圆柱投影到屏幕的水平范围（圆柱半径 cr 的侧边界 + 2px） */
+    /* 扫描范围 = 顶圈、底圈投影后的包围盒（外扩 4px）。不能用固定的 ±1.06 估算：柱高改变后会在画面里留下一条水平切边 */
+    var yTopPx = 1e9, yBotPx = -1e9, xMinPx = 1e9, xMaxPx = -1e9;
+    for (var bbi = 0; bbi < 64; bbi++) {
+      var bba = bbi/64*Math.PI*2, bbx = Math.cos(bba)*cr, bby = Math.sin(bba)*cr;
+      [top, bot].forEach(function(zzz){
+        var bbs = W3C([bbx, bby, zzz]); if (bbs.v <= 0.05) return;
+        if (bbs.x - 4 < xMinPx) xMinPx = bbs.x - 4; if (bbs.x + 4 > xMaxPx) xMaxPx = bbs.x + 4;
+        if (bbs.y - 4 < yTopPx) yTopPx = bbs.y - 4; if (bbs.y + 4 > yBotPx) yBotPx = bbs.y + 4;
+      });
+    }
+    yTopPx = Math.floor(yTopPx); yBotPx = Math.ceil(yBotPx); xMinPx = Math.floor(xMinPx); xMaxPx = Math.ceil(xMaxPx);
+    /* 圆柱方程：x² + y² = cr²（世界坐标），球：x²+y²+z² = 1。
+       射线：p(s) = cam + s*D，cam = dist*d。
+       求射线与柱面/球面的最近交点 s>0，比较谁更近（s 更小），取对象类型与法线 → 上色。 */
+    var CAMX = cam[0], CAMY = cam[1], CAMZ = cam[2];     /* 柱坐标系里的相机位置（世界坐标 → 柱坐标） */
+    var e1 = [dot(C.r,cU), dot(C.r,cV), dot(C.r,cA)], e2 = [dot(C.u,cU), dot(C.u,cV), dot(C.u,cA)], d3 = [dot(C.dir,cU), dot(C.dir,cV), dot(C.dir,cA)];
+    /* 光照方向（世界）：左上前方一点，让柱面/球有渐变明暗 */
+    var LX = dot(L,cU), LY = dot(L,cV), LZ = dot(L,cA);       /* 与球体 / 圆锥同一光源方向 */
+    /* 逐像素着色：性能考虑用 ImageData 直接在「画布像素坐标系」写，再 putImageData。
+       为不破坏已有透明层，先 getImageData（取当前 ctxC 的状态），着色只写「圆柱/球覆盖区」且 α 混合。 */
+    var dpr = CDPR || 1;
+    var wpx = Math.round(CW * dpr), hpx = Math.round(CH * dpr);
+    var IMG = ctxC.getImageData(0, 0, wpx, hpx);
+    var data = IMG.data;
+    var Y0 = Math.max(0, Math.floor(yTopPx * dpr)), Y1 = Math.min(hpx - 1, Math.ceil(yBotPx * dpr));
+    var X0 = Math.max(0, Math.floor(xMinPx * dpr)), X1 = Math.min(wpx - 1, Math.ceil(xMaxPx * dpr));
+    var invR = 1 / R, invDist = 1 / dist;
+    /* 先在 CPU 上算每个像素的最近交点（对象类型 + 明暗颜色），然后写进 ImageData。 */
+    var pxW = X1 - X0 + 1;
+    for (var py = Y0; py <= Y1; py++) {
+      var sy = (py + 0.5) / dpr;
+      var b = (CY - sy) * invR;
+      var rowOff = py * wpx * 4;
+      for (var px = X0; px <= X1; px++) {
+        var sx = (px + 0.5) / dpr;
+        var a = (sx - CX) * invR;
+        /* 射线方向 D（未归一） */
+        var Dx = (a*invDist)*e1[0] + (b*invDist)*e2[0] - d3[0];
+        var Dy = (a*invDist)*e1[1] + (b*invDist)*e2[1] - d3[1];
+        var Dz = (a*invDist)*e1[2] + (b*invDist)*e2[2] - d3[2];
+        /* — 与圆柱求交（x²+y²=cr²）：A s² + B s + C = 0，A = Dx²+Dy², B = 2*(CAMX*Dx+CAMY*Dy), C = CAMX²+CAMY²-cr² */
+        var A2 = Dx*Dx + Dy*Dy;
+        var tCyl = -1, tBall = -1;
+        if (A2 > 1e-12) {
+          var B2 = 2*(CAMX*Dx + CAMY*Dy);
+          var C2 = CAMX*CAMX + CAMY*CAMY - cr*cr;
+          var disc = B2*B2 - 4*A2*C2;
+          if (disc >= 0) {
+            var sq = Math.sqrt(disc);
+            var s1 = (-B2 - sq)/(2*A2), s2 = (-B2 + sq)/(2*A2);
+            /* 取进入圆柱的 s（s1>0 时候）且交点 z 在 [bot, top] 内；否则试 s2 */
+            var sC = -1;
+            if (s1 > 0) { var z1c = CAMZ + s1*Dz; if (z1c <= top && z1c >= bot) sC = s1; }
+            if (sC < 0 && s2 > 0) { var z2c = CAMZ + s2*Dz; if (z2c <= top && z2c >= bot) sC = s2; }
+            tCyl = sC;
+          }
+        }
+        /* — 与球求交：|cam + s D|² = 1 */
+        var Ab = Dx*Dx + Dy*Dy + Dz*Dz;
+        var Bb = 2*(CAMX*Dx + CAMY*Dy + CAMZ*Dz);
+        var Cb = CAMX*CAMX + CAMY*CAMY + CAMZ*CAMZ - 1;
+        var discb = Bb*Bb - 4*Ab*Cb;
+        if (discb >= 0) {
+          var sqb = Math.sqrt(discb);
+          var sB1 = (-Bb - sqb)/(2*Ab), sB2 = (-Bb + sqb)/(2*Ab);
+          tBall = (sB1 > 0) ? sB1 : sB2;
+        }
+        /* 取更近的：球更近（tBall < tCyl 且 tBall>0）→ 球；否则柱面；都不中 → 跳过（保留原像素 = 球体的绘制） */
+        var isBall = (tBall > 0) && (tBall < tCyl || tCyl < 0);
+        var isCyl = (tCyl > 0) && !(tBall > 0 && tBall < tCyl);
+        if (!isBall && !isCyl) continue;
+        var off = rowOff + px*4;
+        if (isBall) {
+          /* 球面法线/着色：球不在这里重画（球体已画好），只是「柱面在球前面」时不应覆盖 —— 这里球更近 → 不覆盖（球已画） */
+          /* 但若球体没画到（被柱面像素盖的带），需要恢复球色？球已在底图（球体先画），所以球更近时直接跳过本次覆盖即可。 */
+          continue;
+        }
+        /* 柱面点 */
+        var zc = CAMZ + tCyl*Dz;
+        var Xc = CAMX + tCyl*Dx, Yc = CAMY + tCyl*Dy;
+        /* 面法线（外）：(Xc/cr, Yc/cr, 0) */
+        var nx = Xc/cr, ny = Yc/cr, nz = 0;
+        var ndl = nx*LX + ny*LY + nz*LZ;
+        /* 看到的是外壁还是内壁：法线 · (相机 − 交点) 的符号。
+           外壁（正对相机的近侧柱面）：受光、半透明，球在柱内透出；
+           内壁（从上方越过球看到的远侧柱面内侧）：背光、暗，近乎不透明 —— 否则会变成「亮的是背面、暗的是正面」。 */
+        var inner = (nx*(cam[0]-Xc) + ny*(cam[1]-Yc)) < 0;
+        var shade = inner ? (0.10 + 0.16*Math.max(0, -ndl))
+                          : (0.28 + 0.66 * Math.pow(Math.max(0, ndl), 1.2));
+        /* 暖棕色（与锥壁同色系） */
+        var rr3 = Math.round(214*shade + 30), gg3 = Math.round(146*shade + 20), bb3 = Math.round(70*shade + 12);
+        /* 上下边界处做一点暗角 */
+        var edgeFade = 1;
+        var zt = (zc - bot) / (top - bot);
+        if (zt < 0.04) edgeFade = 0.65 + zt/0.04*0.35; else if (zt > 0.96) edgeFade = 0.65 + (1-zt)/0.04*0.35;
+        rr3 = Math.round(rr3*edgeFade); gg3 = Math.round(gg3*edgeFade); bb3 = Math.round(bb3*edgeFade);
+        /* α 混合到已有像素（柱面半透明 → 球体/国界透过）。
+           画布在球以外是透明的（alpha=0），所以必须同时写 alpha 通道，否则球体外面的柱面根本显示不出来 */
+        var al = inner ? 0.86 : 0.60;;
+        var aOld = data[off+3]/255, aNew = al + aOld*(1 - al);
+        if (aNew > 0) {
+          data[off]   = Math.round((Math.min(255,rr3)*al + data[off]  *aOld*(1 - al)) / aNew);
+          data[off+1] = Math.round((Math.min(255,gg3)*al + data[off+1]*aOld*(1 - al)) / aNew);
+          data[off+2] = Math.round((Math.min(255,bb3)*al + data[off+2]*aOld*(1 - al)) / aNew);
+          data[off+3] = Math.round(aNew*255);
+        }
+      }
+    }
+    ctxC.putImageData(IMG, 0, 0);
+    ctxC.setTransform(CDPR, 0, 0, CDPR, 0, 0);
+
+    /* 柱面上的点对相机的可见性：0 = 被球挡住；1 = 柱壁正面；2 = 柱壁背面（只留很淡的线） */
+    var camN2 = dist*dist;
+    function cylCls(q){
+      var dx = q[0]-cam[0], dy = q[1]-cam[1], dz = q[2]-cam[2];
+      var A = dx*dx+dy*dy+dz*dz; if (A < 1e-12) return 0;
+      var B = 2*(cam[0]*dx + cam[1]*dy + cam[2]*dz), disc = B*B - 4*A*(camN2-1);
+      if (disc > 0) { var t1 = (-B - Math.sqrt(disc))/(2*A); if (t1 > 1e-4 && t1 < 1-1e-3) return 0; }
+      var s = W3C(q); if (s.v <= 0.05) return 0;
+      /* 远侧柱面并不等于「被挡住」：只有当视线在到达 q 之前先穿过近侧柱壁（半透明，z 在柱高内）时才算隔着前壁看到；
+         例如从上方越过球直接看到的远侧内壁、顶圈后半圈，都是无遮挡的可见面 —— 线条应与前面一样亮。 */
+      var A2 = dx*dx + dy*dy; if (A2 < 1e-12) return 1;
+      var B2 = 2*(cam[0]*dx + cam[1]*dy), C2 = cam[0]*cam[0] + cam[1]*cam[1] - cr*cr;
+      var d2 = B2*B2 - 4*A2*C2; if (d2 <= 0) return 1;
+      var sq2 = Math.sqrt(d2), r1 = (-B2 - sq2)/(2*A2), r2 = (-B2 + sq2)/(2*A2);
+      var ro = (Math.abs(r1 - 1) < Math.abs(r2 - 1)) ? r2 : r1;        /* 另一个交点（不是 q 自己） */
+      if (ro > 1e-4 && ro < 1 - 1e-3) {
+        var zo = cam[2] + ro*dz;
+        if (zo >= bot && zo <= top) return 2;                          /* 隔着近侧柱壁看到 */
+      }
+      return 1;
+    }
+    /* 顶/底圈：无遮挡处亮粗、隔着前壁的暗细、被球挡住的不画 */
+    [top, bot].forEach(function(zz){
+      var ring = [];
+      for (var ri = 0; ri <= 96; ri++) { var ra = ri/96*Math.PI*2; ring.push([Math.cos(ra)*cr, Math.sin(ra)*cr, zz]); }
+      strokeSurf(ring, cylCls, 'rgba(255,206,146,0.92)', 2.0, 'rgba(210,150,96,0.26)', 0.9, W3C);
+    });
+    /* 轮廓竖线（柱面 silhouettes：法线 ⊥ 视线 的两条） */
+    (function(){
+      var thc = Math.atan2(cam[1], cam[0]);
+      for (var si = -1; si <= 1; si += 2) {
+        var th = thc + si*Math.PI/2, q0 = [Math.cos(th)*cr, Math.sin(th)*cr, bot], q1 = [Math.cos(th)*cr, Math.sin(th)*cr, top];
+        var s0 = W3C(q0), s1 = W3C(q1); if (s0.v <= 0.05 || s1.v <= 0.05) continue;
+        ctxC.beginPath(); ctxC.moveTo(s0.x, s0.y); ctxC.lineTo(s1.x, s1.y);
+        ctxC.strokeStyle = 'rgba(255,200,134,0.45)'; ctxC.lineWidth = 1.0; ctxC.stroke();
+      }
+    })();
+    /* 柱面上的投影国界：球心投影 —— 球面点 p 沿射线 t·p 延伸到柱面，t = cr / ρ_p；
+       标准纬线上的点 t = 1（本来就在柱面上）；|z| 超出柱高的点不在柱面上，不画 */
+    if (CL.showBord) {
+      for (var kb = 0; kb < LINES.length; kb++) {
+        var fb = LINES[kb], run = [];
+        for (var jb = 0; jb < fb.length; jb += 3) {
+          var wx0 = fb[jb], wy0 = fb[jb+1], wz0 = fb[jb+2];
+          var ppx = wx0*cU[0] + wy0*cV[0] + wz0*cA[0], ppy = wx0*cU[1] + wy0*cV[1] + wz0*cA[1], ppz = wx0*cU[2] + wy0*cV[2] + wz0*cA[2];
+          var rho = Math.sqrt(ppx*ppx + ppy*ppy);
+          var tt = rho > 1e-9 ? cr/rho : 0, qbz = ppz*tt, qb = null;
+          if (tt > 0 && isFinite(tt) && Math.abs(qbz) <= top) qb = [ppx*tt, ppy*tt, qbz];
+          if (qb) run.push(qb);
+          else if (run.length > 1) { strokeSurf(run, cylCls, 'rgba(255,158,74,0.95)', 1.2, 'rgba(255,158,74,0.22)', 0.9, W3C); run = []; }
+          else run = [];
+        }
+        if (run.length > 1) strokeSurf(run, cylCls, 'rgba(255,158,74,0.95)', 1.2, 'rgba(255,158,74,0.22)', 0.9, W3C);
+      }
+    }
+    /* 标准纬线（绿色）：切投影与球在赤道相切（接触线就是赤道，不另画标准纬线）；
+       割投影才有两条标准纬线 φ₁、−φ₁（绿色，两条平行圆）。 */
+    var cylStd = CL.mode ? [Math.abs(CL.phi1), -Math.abs(CL.phi1)] : [];
+    cylStd.forEach(function(latDeg){
+      var zz = Math.sin(latDeg*DEG);
+      if (zz > top || zz < bot) return;
+      var ring = [];
+      for (var si2 = 0; si2 <= 96; si2++) { var za = si2/96*Math.PI*2; ring.push([Math.cos(za)*cr, Math.sin(za)*cr, zz]); }
+      strokeSurf(ring, cylCls, 'rgba(122,240,160,0.98)', 2.0, 'rgba(122,240,160,0.30)', 1.0, W3C);
+    });
+  }
+  ctxC.restore();
+
+  /* 被球/投影面遮住的投影国界：透视投影页同款「透过实心球体看到」的虚线亮橙 */
+  if (CL.showBord && CL.kind === 'az') {
+    ctxC.save();
+    ctxC.beginPath(); ctxC.arc(CX, CY, R * 0.995, 0, Math.PI*2); ctxC.clip();
+    ctxC.beginPath();
+    var projB = null;
+    if (CL.kind === 'az') {
+      var daz2 = norm(C.dir);
+      projB = function(lon, lat){ var p3 = sph(lon, lat), pn = dot(p3, daz2); if (pn <= 0.12) return null; var k = AZ.dist/pn; if (k > 1.55) return null; return [p3[0]*k, p3[1]*k, p3[2]*k]; };
+    } else if (CL.kind === 'cone') {
+      projB = function(lon, lat){ var zz = Math.sin(lat*DEG); var rr = CONE.kR * (CONE.apexZ - zz); return [Math.cos(lon*DEG)*rr, Math.sin(lon*DEG)*rr, zz]; };
+    } else {
+      projB = function(lon, lat){ return [Math.cos(lon*DEG)*CYL.r, Math.sin(lon*DEG)*CYL.r, Math.sin(lat*DEG)]; };
+    }
+    for (var gm = 0; gm < LINES.length; gm++) {
+      var gf = LINES[gm], gstart = false;
+      for (var gk = 0; gk < gf.length; gk += 3) {
+        var gp3 = [gf[gk], gf[gk+1], gf[gk+2]];
+        var glon = Math.atan2(gp3[1], gp3[0])*R2D, glat = Math.asin(cl_(gp3[2],-1,1))*R2D;
+        var gq = projB ? projB(glon, glat) : null;
+        if (!gq) { gstart = false; continue; }
+        var gs = W3(gq);
+        if (gs.v <= 0.05) { gstart = false; continue; }
+        /* 被球挡住的投影点：在屏幕球内 且 位于球心之后 */
+        var rx = (gs.x - CX) / R, ry = (gs.y - CY) / R;
+        if (!(rx*rx + ry*ry < 0.985 && gq[2] < 0 || (rx*rx + ry*ry < 0.985 && dot(gq, C.dir) < 0))) { gstart = false; continue; }
+        if (gstart) ctxC.lineTo(gs.x, gs.y); else { ctxC.moveTo(gs.x, gs.y); gstart = true; }
+      }
+    }
+    ctxC.strokeStyle = 'rgba(255,178,100,0.90)'; ctxC.lineWidth = 1.1; ctxC.setLineDash([2.5, 2.5]); ctxC.stroke();
+    ctxC.setLineDash([]);
+    ctxC.restore();
+  }
+
+  /* 类别标签 */
+  ctxC.font = '600 11px ui-sans-serif, system-ui, "Segoe UI", sans-serif';
+  ctxC.fillStyle = 'rgba(226,185,121,.95)';
+  ctxC.textAlign = 'left'; ctxC.textBaseline = 'alphabetic';
+  var nm = CL.kind === 'az' ? '方位投影' : (CL.kind === 'cone' ? '圆锥投影'
+    : '圆柱投影' + (CL.axis === 'transverse' ? '（横轴）' : (CL.axis === 'oblique' ? '（斜轴）' : '（正轴）')));
+  ctxC.fillText(nm + ' · ' + (CL.mode ? '割投影' : '切投影'), CX - R, CY - R - 10);
+}
+
+/* 交互：拖动旋转、滚轮缩放 */
+function clBind(){
+  if (!cvC) return;
+  cvC.addEventListener('pointerdown', function(e){
+    dragC = { x: e.clientX, y: e.clientY };
+    cvC.setPointerCapture && cvC.setPointerCapture(e.pointerId);
+  });
+  cvC.addEventListener('pointermove', function(e){
+    if (!dragC) return;
+    var dx = e.clientX - dragC.x, dy = e.clientY - dragC.y;
+    dragC.x = e.clientX; dragC.y = e.clientY;
+    if (CL.panning) {
+      CL.pan.x += dx; CL.pan.y += dy;
+      clDraw(); return;
+    }
+    CL.az = (CL.az - dx * 0.5) % 360;
+    CL.el = cl_(CL.el + dy * 0.4, -80, 80);
+    clDraw();
+  });
+  cvC.addEventListener('pointerup', function(){ dragC = null; });
+  cvC.addEventListener('pointerleave', function(){ dragC = null; });
+  cvC.addEventListener('wheel', function(e){
+    e.preventDefault();
+    CL.zoom = cl_(CL.zoom + (e.deltaY < 0 ? 0.08 : -0.08), 0.6, 2.2);
+    var zr = document.getElementById('clZoom'), zo = document.getElementById('clZoomv');
+    if (zr) zr.value = CL.zoom; if (zo) zo.textContent = CL.zoom.toFixed(2) + '×';
+    clDraw();
+  }, { passive: false });
+}
+
+/* 同步 UI（按钮按下态 / 参数显隐） */
+function clSync(){
+  document.querySelectorAll('#clSeg button').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-k') === CL.kind);
+    b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === CL.kind));
+  });
+  document.querySelectorAll('#clSegM button').forEach(function(b){
+    var m = +b.getAttribute('data-m');
+    b.classList.toggle('on', m === CL.mode);
+    b.setAttribute('aria-pressed', String(m === CL.mode));
+  });
+  var sA = document.getElementById('clPhi1'), sB = document.getElementById('clPhi2');
+  if (sA) sA.value = CL.phi1;
+  if (sB) sB.value = CL.phi2;
+  var vA = document.getElementById('clPhi1v'), vB = document.getElementById('clPhi2v');
+  if (vA) vA.textContent = Math.abs(CL.phi1) + '°' + (CL.phi1 < 0 ? 'S' : 'N');
+  if (vB) {
+    /* 圆柱割投影：两条标准纬线对称 ±φ₁（柱面与球的两个交圈必对称）→ φ₂ 显示为 -φ₁ */
+    var bdeg = (CL.kind === 'cyl' && CL.mode === 1) ? -Math.abs(CL.phi1) : CL.phi2;
+    vB.textContent = Math.abs(bdeg) + '°' + (bdeg < 0 ? 'S' : 'N');
+  }
+  /* 只有「割投影」才有两条标准纬线；切投影只显示 φ₁（圆锥切投影一条、圆柱切投影一条） */
+  var rowB = document.getElementById('clSldB');
+  var needB = (CL.mode === 1);
+  if (rowB) rowB.classList.toggle('hide', !needB);
+  /* 圆柱轴向：仅圆柱显示「正轴 / 横轴 / 斜轴」；横轴、斜轴可调柱轴经度；斜轴可调倾斜角 */
+  var isCyl = CL.kind === 'cyl', notN = isCyl && CL.axis !== 'normal';
+  var pcA = document.getElementById('clPcolA'); if (pcA) pcA.classList.toggle('hide', !isCyl);
+  var sdT = document.getElementById('clSldT'); if (sdT) sdT.classList.toggle('hide', !(isCyl && CL.axis === 'oblique'));
+  var sdL = document.getElementById('clSldL'); if (sdL) sdL.classList.toggle('hide', !notN);
+  var t1 = document.getElementById('clPhi1t'); if (t1) t1.textContent = notN ? '标准线' : '标准纬线';
+  document.querySelectorAll('#clSegA button').forEach(function(b){
+    var on = b.getAttribute('data-a') === CL.axis;
+    b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+  });
+  var sT = document.getElementById('clTilt'), sL = document.getElementById('clAxLon');
+  if (sT) sT.value = CL.tilt; if (sL) sL.value = CL.axLon;
+  var vT = document.getElementById('clTiltv'), vL = document.getElementById('clAxLonv');
+  if (vT) vT.textContent = CL.tilt + '°';
+  if (vL) vL.textContent = Math.abs(CL.axLon) + '°' + (CL.axLon < 0 ? 'W' : (CL.axLon > 0 ? 'E' : ''));
+  clCaption();
+}
+
+/* 字幕文案：按投影类别（及切 / 割）给出。key = kind 或 kind + ':' + mode；没有文案的类别不显示字幕 */
+var CL_CAPTION = {
+  'cone:1': '割圆锥就是圆锥面与球交于两条纬线，对应投影中的<em>两条标准纬线</em>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <em>105°E</em> 作中央经线，以保持图幅竖直对称，剪口落在 <em>75°W</em>，国土整体处于扇面角向中段，这是中央经线的由来。',
+  'cyl:0:transverse': 'GK 的圆柱沿中央经线相切，剪口落在对跖经线（<em>114°E</em> → <em>66°W</em>），展开后成为图幅左右边界；而实际只用中央经线两侧 <em>3°</em>。',
+  'cyl:1:transverse': 'GK 的圆柱沿中央经线相切，剪口落在对跖经线（<em>114°E</em> → <em>66°W</em>），展开后成为图幅左右边界；而实际只用中央经线两侧 <em>3°</em>。',
+  'cone:0': '切圆锥就是圆锥面与球切于一条纬线，对应投影中的<em>一条标准纬线</em>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <em>105°E</em> 作中央经线，以保持图幅竖直对称，剪口落在 <em>75°W</em>，国土整体处于扇面角向中段，这是中央经线的由来。'
+};
+var clCapKey = null;
+function clCaption(){
+  var el = document.getElementById('clSubtitle'); if (!el) return;
+  clCaptionPlace();
+}
+/* 字幕始终位于底部参数面板之上（面板高度随窗口 / 参数行数变化） */
+function clCaptionPlace(){
+  var el = document.getElementById('clSubtitle'); if (!el) return;
+  var pnl = el.parentElement ? el.parentElement.querySelector('.stage-params') : null;
+  if (pnl) el.style.bottom = (pnl.offsetHeight + 30) + 'px';
+}
+function clCaption(){
+  var el = document.getElementById('clSubtitle'); if (!el) return;
+  clCaptionPlace();
+  /* key = 类别:切割；圆柱再细分轴向（横轴字幕只讲横轴，正轴 / 斜轴不显示） */
+  var kk = CL.kind + ':' + CL.mode + (CL.kind === 'cyl' && CL.axis !== 'normal' ? ':' + CL.axis : '');
+  var key = CL_CAPTION.hasOwnProperty(kk) ? kk : null;
+  if (key === clCapKey) return;                 /* 同一条字幕不重复播放动画 */
+  clCapKey = key;
+  if (!key) { el.classList.remove('show'); el.innerHTML = ''; return; }
+  el.classList.remove('show');                  /* 先隐去，下一帧再显示 → 重新播放淡入 */
+  el.innerHTML = CL_CAPTION[key];
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+
+/* 初始化 */
+function initCL(){
+  if (initedC) return;
+  var stage = document.getElementById('clStage');
+  if (!stage) return;
+  cvC = document.getElementById('clCv');
+  if (!cvC) return;
+  ctxC = cvC.getContext('2d');
+  initedC = true;
+
+  var seg = document.getElementById('clSeg');
+  if (seg) seg.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    CL.kind = b.getAttribute('data-k');
+    clSync(); clDraw();
+  });
+  var segM = document.getElementById('clSegM');
+  if (segM) segM.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    CL.mode = +b.getAttribute('data-m');
+    clSync(); clDraw();
+  });
+  var segA = document.getElementById('clSegA');
+  if (segA) segA.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    CL.axis = b.getAttribute('data-a');
+    clSync(); clDraw();
+  });
+  var sT2 = document.getElementById('clTilt'), sL2 = document.getElementById('clAxLon');
+  if (sT2) sT2.addEventListener('input', function(){ CL.tilt = +sT2.value; clSync(); clDraw(); });
+  if (sL2) sL2.addEventListener('input', function(){ CL.axLon = +sL2.value; clSync(); clDraw(); });
+  var sA = document.getElementById('clPhi1'), sB = document.getElementById('clPhi2');
+  if (sA) sA.addEventListener('input', function(){ CL.phi1 = +sA.value; clSync(); clDraw(); });
+  if (sB) sB.addEventListener('input', function(){ CL.phi2 = +sB.value; clSync(); clDraw(); });
+
+  [['clGrat','showGrat'], ['clBord','showBord'], ['clRay','showRay']].forEach(function(pr){
+    var el = document.getElementById(pr[0]);
+    if (el) el.addEventListener('change', function(){ CL[pr[1]] = el.checked; clDraw(); });
+  });
+
+  var zr = document.getElementById('clZoom');
+  if (zr) zr.addEventListener('input', function(){
+    CL.zoom = +zr.value;
+    var zo = document.getElementById('clZoomv'); if (zo) zo.textContent = CL.zoom.toFixed(2) + '×';
+    clDraw();
+  });
+  var rs = document.getElementById('clReset');
+  if (rs) rs.addEventListener('click', function(){
+    CL.az = -60; CL.el = 22; CL.zoom = 1;
+    CL.pan.x = 0; CL.pan.y = 0;
+    CL.panning = false;
+    var pn2 = document.getElementById('clPan');
+    if (pn2) { pn2.classList.remove('on'); pn2.setAttribute('aria-pressed', 'false'); pn2.setAttribute('data-tip', '平移'); }
+    cvC.classList.remove('panning');
+    var zr2 = document.getElementById('clZoom'), zo2 = document.getElementById('clZoomv');
+    if (zr2) zr2.value = 1; if (zo2) zo2.textContent = '1.00×';
+    clDraw();
+  });
+  var pn = document.getElementById('clPan');
+  if (pn) pn.addEventListener('click', function(){
+    CL.panning = !CL.panning;
+    pn.classList.toggle('on', CL.panning);
+    pn.setAttribute('aria-pressed', CL.panning ? 'true' : 'false');
+    pn.setAttribute('data-tip', CL.panning ? '平移中 · 点击恢复旋转' : '平移');
+    cvC.classList.toggle('panning', CL.panning);
+  });
+  var sp = document.getElementById('clSpin');
+  if (sp) sp.addEventListener('click', function(){
+    CL.spin = !CL.spin;
+    this.classList.toggle('on', CL.spin);
+    this.setAttribute('aria-pressed', CL.spin ? 'true' : 'false');
+    this.setAttribute('data-tip', CL.spin ? '停止自转' : '自转');
+    if (CL.spin) tickC(); else if (rafC) { cancelAnimationFrame(rafC); rafC = 0; }
+  });
+
+  /* 抽屉 */
+  var dr = document.getElementById('clDrawer'), drB = document.getElementById('clDrawerBtn');
+  if (dr && drB) drB.addEventListener('click', function(){
+    var open = !dr.classList.contains('is-open');
+    dr.classList.toggle('is-open', open);
+    drB.setAttribute('aria-expanded', String(open));
+    drB.setAttribute('aria-label', open ? '收起解读' : '展开解读');
+  });
+
+  clBind();
+  clResize();
+  clSync();
+  if (typeof ResizeObserver !== 'undefined') {
+    var ro = new ResizeObserver(function(){ if (document.querySelector('.view.is-active[data-sub="proj-cls"]')) clResize(); });
+    ro.observe(stage);
+  }
+  window.__CL__ = { CL: CL, draw: clDraw, resize: clResize, sync: clSync };
+}
+function tickC(){
+  if (!CL.spin) return;
+  CL.az = (CL.az + 0.3) % 360;
+  clDraw();
+  rafC = requestAnimationFrame(tickC);
+}
+
+/* 进入投影页时初始化 / 重绘 */
+window.addEventListener('gislab:view-projection', function(){
+  requestAnimationFrame(function(){
+    if (document.querySelector('.view.is-active[data-sub="proj-cls"]')) {
+      if (!initedC) initCL(); else clResize();
+    }
+  });
+});
+document.addEventListener('DOMContentLoaded', function(){
+  if (document.querySelector('.view.is-active[data-sub="proj-cls"]')) { if (!initedC) initCL(); }
+});
 })();
 </script>
 
@@ -13464,11 +14764,18 @@ function bind() {
   window.__vrgMmLayout = vrgMmLayout;
 
   /* 栅格化：图层复选框（湖泊矢量 / 道路矢量 / 渔网5/10/30m / 道路5/10m/snap / 湖泊5/10/30m 各控各的显隐） */
-  var mapChk = { vrgLakeVecChk: 'lakeVec', vrgRoadVecChk: 'roadVec',
+  var mapChk = { vrgLakeVecChk: 'lakeVec', vrgRoadVecChk: 'roadVec', vrgPointVecChk: 'pointVec',
                  vrgFish5Chk: 'fish5', vrgFish10Chk: 'fish10', vrgFish30Chk: 'fish30',
-                 vrgRoad5Chk: 'road5', vrgRoad10Chk: 'road10',
-                 vrgRoad5SnapChk: 'road5snap', vrgRoad10SnapChk: 'road10snap',
-                 vrgLake5Chk: 'lake5', vrgLake10Chk: 'lake10', vrgLake30Chk: 'lake30' };
+                 vrgRoad5Chk: 'road5', vrgRoad10Chk: 'road10', vrgRoad30Chk: 'road30',
+                 vrgRoad5SnapChk: 'road5snap', vrgRoad10SnapChk: 'road10snap', vrgRoad30SnapChk: 'road30snap',
+                 vrgLake5Chk: 'lake5', vrgLake10Chk: 'lake10', vrgLake30Chk: 'lake30',
+                 vrgPoint5Chk: 'point5', vrgPoint10Chk: 'point10', vrgPoint30Chk: 'point30',
+                 vrgPoint5NosChk: 'point5nos', vrgPoint10NosChk: 'point10nos', vrgPoint30NosChk: 'point30nos',
+                 vrgRVLake5Chk: 'rvlake5', vrgRVLake10Chk: 'rvlake10', vrgRVLake30Chk: 'rvlake30',
+                 vrgRVRoad5Chk: 'rvroad5', vrgRVRoad10Chk: 'rvroad10', vrgRVRoad30Chk: 'rvroad30',
+                 vrgRVRoad5SnapChk: 'rvroad5snap', vrgRVRoad10SnapChk: 'rvroad10snap', vrgRVRoad30SnapChk: 'rvroad30snap',
+                 vrgRVPoint5SnapChk: 'rvpoint5snap', vrgRVPoint10SnapChk: 'rvpoint10snap', vrgRVPoint30SnapChk: 'rvpoint30snap',
+                 vrgRVPoint5NosChk: 'rvpoint5nos', vrgRVPoint10NosChk: 'rvpoint10nos', vrgRVPoint30NosChk: 'rvpoint30nos' };
   Object.keys(mapChk).forEach(function (id) {
     var el = $id(id);
     if (!el) return;
@@ -13484,6 +14791,7 @@ function bind() {
       }
       if (key === 'lakeVec') { GRD.lakeVecOn = el.checked; grdApplyLayers(GRD.res); return; }
       if (key === 'roadVec') { GRD.roadVecOn = el.checked; grdApplyLayers(GRD.res); return; }
+      if (key === 'pointVec') { GRD.pointVecOn = el.checked; grdApplyLayers(GRD.res); return; }
       GRD.layerOn[key] = el.checked;
       grdApplyLayers(GRD.res);
     });
@@ -13597,6 +14905,7 @@ function setStep(n) {
     p.hidden = Number(p.getAttribute('data-pane')) !== n;
   });
   var rb = $id('vrgRulebar'); if (rb) rb.hidden = n !== 1;
+  if (rb && n === 1) window.__vrgDrawLinks && window.__vrgDrawLinks();
   var cb = $id('vrgCostbar'); if (cb) cb.hidden = n !== 2;
   var ctb = $id('vrgContourbar'); if (ctb) ctb.hidden = n !== 3;
   var ctb2 = ctb;
@@ -13697,6 +15006,155 @@ var VOL_PROJ = 'EPSG:2056';
 })();
 function volFromLL(ll) { return ol.proj.fromLonLat(ll, VOL_PROJ); }
 function volToLL(c) { return ol.proj.toLonLat(c, VOL_PROJ); }
+
+/* 栅格化控制条：展开「更多档」时画连线
+   - 原始矢量(点/线/面) → 矢量转栅格 的每个档位：一对多
+   - 矢量转栅格 → 栅格转矢量 的同名同档：一一对应
+   连线用行内覆盖的 SVG，只在相关 details 打开时可见 */
+(function () {
+  function rowPairs(cat) {
+    /* 每行的对应关系：{ a: c1 的 id, b: c2 的 id } —— 依据档位+是否对齐匹配 */
+    var P = {
+      '建筑': [
+        { a: 'vrgPoint5Chk', b: 'vrgRVPoint5SnapChk' },
+        { a: 'vrgPoint10Chk', b: 'vrgRVPoint10SnapChk' },
+        { a: 'vrgPoint30Chk', b: 'vrgRVPoint30SnapChk' },
+        { a: 'vrgPoint5NosChk', b: 'vrgRVPoint5NosChk' },
+        { a: 'vrgPoint10NosChk', b: 'vrgRVPoint10NosChk' },
+        { a: 'vrgPoint30NosChk', b: 'vrgRVPoint30NosChk' }
+      ],
+      '道路': [
+        { a: 'vrgRoad5SnapChk', b: 'vrgRVRoad5SnapChk' },
+        { a: 'vrgRoad10SnapChk', b: 'vrgRVRoad10SnapChk' },
+        { a: 'vrgRoad30SnapChk', b: 'vrgRVRoad30SnapChk' },
+        { a: 'vrgRoad5Chk', b: 'vrgRVRoad5Chk' },
+        { a: 'vrgRoad10Chk', b: 'vrgRVRoad10Chk' },
+        { a: 'vrgRoad30Chk', b: 'vrgRVRoad30Chk' }
+      ],
+      '湖泊': [
+        { a: 'vrgLake5Chk', b: 'vrgRVLake5Chk' },
+        { a: 'vrgLake10Chk', b: 'vrgRVLake10Chk' },
+        { a: 'vrgLake30Chk', b: 'vrgRVLake30Chk' }
+      ]
+    };
+    return P[cat] || [];
+  }
+  var CATS = ['建筑', '道路', '湖泊'];
+
+  function boxRel(el, row) {
+    /* 复选框在行内的坐标（考虑滚动）；隐藏（0 宽）返回 null，避免 0 宽 div 被当成起点 */
+    var r = el.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    if (r.width === 0 || r.height === 0) return null;
+    return { x: r.left - rr.left, y: r.top - rr.top, w: r.width, h: r.height, right: r.right - rr.left, bottom: r.bottom - rr.top };
+  }
+
+  function draw() {
+    var bar = document.getElementById('vrgRulebar');
+    if (!bar || bar.hidden) return;
+    var rows = bar.querySelectorAll('.vrg-row');
+    rows.forEach(function (row, idx) {
+      var cat = CATS[idx];
+      if (!cat) return;
+      var svg = row.querySelector('.vrg-linksvg');
+      if (!svg) {
+        svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'vrg-linksvg');
+        row.appendChild(svg);
+      }
+      var W = row.clientWidth, H = row.clientHeight;
+      svg.setAttribute('width', W); svg.setAttribute('height', H);
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+      var pairs = rowPairs(cat);
+      var vis = {};
+      pairs.forEach(function (p) {
+        var ea = document.getElementById(p.a), eb = document.getElementById(p.b);
+        if (ea) vis[p.a] = ea.getBoundingClientRect().width > 0;
+        if (eb) vis[p.b] = eb.getBoundingClientRect().width > 0;
+      });
+
+      function line(x1, y1, x2, y2, cls) {
+        var l = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        var mx = (x1 + x2) / 2;
+        if (Math.abs(y2 - y1) < 1) {
+          l.setAttribute('d', 'M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2);
+        } else {
+          l.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C ' + mx + ' ' + y1 + ', ' + mx + ' ' + y2 + ', ' + x2 + ' ' + y2);
+        }
+        l.setAttribute('fill', 'none');
+        l.setAttribute('stroke', cls === 'c1' ? 'rgba(226,185,121,0.55)' : 'rgba(226,185,121,0.4)');
+        l.setAttribute('stroke-width', cls === 'c1' ? '1.2' : '1');
+        l.setAttribute('stroke-dasharray', cls === 'c1' ? '2 3' : '3 3');
+        svg.appendChild(l);
+      }
+
+      /* 1) 原始矢量（点/线/面）→ 矢量转栅格 的每个可见档位：只在「矢量转栅格」的更多档展开时画，
+            否则只连到它的首项（5m 那一行） */
+      var ea0 = row.querySelector('.vrg-c0 input');
+      var d1s = row.querySelectorAll('.vrg-c1 .vrg-more');
+      var d2s = row.querySelectorAll('.vrg-c2 .vrg-more');
+      var open1 = true, openAny = true;   /* 更多档始终展开 */
+      if (ea0) {
+        /* 起点：c0 的可见内容（文字）右缘。label 是 flex 且占满列宽，所以取文本范围右缘 */
+        var rr = row.getBoundingClientRect();
+        var lab0 = ea0.closest('label');
+        var tr0 = null;
+        try {
+          var rg = document.createRange();
+          rg.selectNodeContents(lab0.querySelector('.vrg-opt-t') || lab0);
+          tr0 = rg.getBoundingClientRect();
+        } catch (e) { tr0 = lab0.getBoundingClientRect(); }
+        var sx0 = (tr0 && tr0.width ? tr0.right : lab0.getBoundingClientRect().right) - rr.left + 3;
+        var sy0 = (tr0 && tr0.height ? (tr0.top - rr.top + tr0.height / 2) : (c0r.top - rr.top + 11));
+        pairs.forEach(function (p, i) {
+          if (!open1 && i !== 0) return;
+          var ea = document.getElementById(p.a);
+          if (!ea || !vis[p.a]) return;
+          var bb = boxRel(ea, row);
+          if (!bb) return;
+          line(sx0, sy0, bb.x - 2, bb.y + bb.h / 2, 'c1');
+        });
+      }
+      /* 2) 矢量转栅格 → 栅格转矢量 一一对应：同一档位同一行，画一条水平短线（不交叉） */
+      pairs.forEach(function (p, i) {
+        var ea = document.getElementById(p.a), eb = document.getElementById(p.b);
+        if (!ea || !eb) return;
+        var ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
+        if (ra.width === 0 || rb.width === 0) return;
+        if (!(openAny || i === 0)) return;
+        var ba = boxRel(ea, row), bb = boxRel(eb, row);
+        if (!ba || !bb) return;
+        /* 起点 = c1 文字（label）右缘；终点 = c2 复选框左缘（与 c1 曲线同一套端点） */
+        /* 起点 = c1 文字（文本范围）右缘；终点 = c2 复选框左缘 */
+        var r0 = row.getBoundingClientRect();
+        var la = ea.closest('label');
+        var lar = null;
+        try {
+          var rg = document.createRange();
+          rg.selectNodeContents(la.querySelector('.vrg-opt-t') || la);
+          lar = rg.getBoundingClientRect();
+        } catch (e) { lar = la.getBoundingClientRect(); }
+        var x1 = (lar && lar.width ? lar.right : la.getBoundingClientRect().right) - r0.left + 2;
+        var x2 = bb.x - 2;
+        var ym = ba.y + ba.h / 2;
+        line(x1, ym, x2, ym, 'c2');
+      });
+    });
+  }
+
+  var tick = null;
+  function schedule() {
+    if (tick) return;
+    tick = requestAnimationFrame(function () { tick = null; draw(); });
+  }
+  document.addEventListener('toggle', function (e) {
+    if (e.target && e.target.closest && e.target.closest('#vrgRulebar .vrg-more')) schedule();
+  }, true);
+  window.addEventListener('resize', schedule);
+  window.__vrgDrawLinks = draw;
+  window.__vrgDrawLinks.schedule = schedule;
+})();
 
 var VOL = {
   map: null, baseKey: 'dark', baseLayers: {},
@@ -14870,12 +16328,26 @@ var GRD = {
   fishBuilt: {},                                    /* 已构建好的档位 {5:1,10:1,30:1} */
   roadLayers: {}, roadMeta: {}, roadVec: null, roadVecLayer: null,
   snapLayers: {}, snapMeta: {},
-  /* 矢量层开关：湖泊矢量（白色虚线轮廓）/ 道路矢量（红色实线）—— 默认关 */
-  lakeVecOn: false, roadVecOn: false,
-  /* 逐层显隐开关：每个标签各控各的（键 = road5 / road10 / road5snap / road10snap / lake5 / lake10 / lake30）；
-     默认只勾「道路5m(snap)」与「湖泊5m」 */
-  layerOn: { road5: false, road10: false, road5snap: true, road10snap: false,
-             lake5: true, lake10: false, lake30: false }
+  /* 建筑（point 点要素 → PointToRaster + Snap Raster 对齐）三档 */
+  pointLayers: {}, pointMeta: {}, pointLoaded: false,
+  /* 建筑 nosnap（未做 Snap 对齐，像元原点 = 点本身）三档 */
+  pointNosLayers: {}, pointNosMeta: {}, pointNosLoaded: false,
+  /* 栅格转矢量（RasterToPolygon/Polyline/Point 结果 GeoJSON）各层 */
+  r2vLayers: {}, r2vLoaded: false,
+  pointVec: null, pointVecLayer: null,
+  /* 矢量层开关：湖泊矢量（白色虚线轮廓）/ 道路矢量（红色实线）/ 建筑矢量（玫红点）—— 默认关 */
+  lakeVecOn: false, roadVecOn: false, pointVecOn: false,
+  /* 逐层显隐开关：每个标签各控各的（键 = road5 / road10 / road5snap / road10snap / lake5 / lake10 / lake30 / point5 / point10 / point30 / point5nos / point10nos / point30nos）；
+     默认只勾「5m 栅格 · 对齐」与「5m 栅格」（湖泊） */
+  layerOn: { road5: false, road10: false, road30: false, road5snap: true, road10snap: false, road30snap: false,
+             lake5: true, lake10: false, lake30: false,
+             point5: true, point10: false, point30: false,
+             point5nos: false, point10nos: false, point30nos: false,
+             rvlake5: true, rvlake10: false, rvlake30: false,
+             rvroad5: false, rvroad10: false, rvroad30: false,
+             rvroad5snap: true, rvroad10snap: false, rvroad30snap: false,
+             rvpoint5snap: true, rvpoint10snap: false, rvpoint30snap: false,
+             rvpoint5nos: false, rvpoint10nos: false, rvpoint30nos: false }
 };
 
 /* 把「标签 key」翻译成对应的 OL 图层对象（可能还未加载，返回 null） */
@@ -14885,8 +16357,22 @@ function grdLayerOf(key) {
   if (key === 'lake30') return GRD.layers[30] || null;
   if (key === 'road5') return GRD.roadLayers[5] || null;
   if (key === 'road10') return GRD.roadLayers[10] || null;
+  if (key === 'road30') return GRD.roadLayers[30] || null;
   if (key === 'road5snap') return GRD.snapLayers[5] || null;
   if (key === 'road10snap') return GRD.snapLayers[10] || null;
+  if (key === 'road30snap') return GRD.snapLayers[30] || null;
+  if (key === 'point5') return GRD.pointLayers[5] || null;
+  if (key === 'point10') return GRD.pointLayers[10] || null;
+  if (key === 'point30') return GRD.pointLayers[30] || null;
+  if (key === 'point5nos') return GRD.pointNosLayers[5] || null;
+  if (key === 'point10nos') return GRD.pointNosLayers[10] || null;
+  if (key === 'point30nos') return GRD.pointNosLayers[30] || null;
+  var rvMap = { rvlake5: 'g_raster5', rvlake10: 'g_raster10', rvlake30: 'g_raster30',
+                rvroad5: 'g_road5', rvroad10: 'g_road10', rvroad30: 'g_road30',
+                rvroad5snap: 'g_road5snap', rvroad10snap: 'g_road10snap', rvroad30snap: 'g_road30snap',
+                rvpoint5snap: 'g_point5snapmod', rvpoint10snap: 'g_point10snapmod', rvpoint30snap: 'g_point30snap',
+                rvpoint5nos: 'g_point5nosnapmod', rvpoint10nos: 'g_point10nosnapmod', rvpoint30nos: 'g_point30nosnapmod' };
+  if (rvMap[key]) return (GRD.r2vLayers[rvMap[key]] || null);
   return null;
 }
 
@@ -14898,13 +16384,31 @@ function grdApplyLayers(k) {
     var L = grdLayerOf(key);
     if (L) L.setVisible(!!GRD.layerOn[key]);
   });
-  /* 道路普通 5m/10m（复选框各控各的） */
-  ['road5', 'road10'].forEach(function (key) {
+  /* 道路普通 5m/10m/30m（复选框各控各的） */
+  ['road5', 'road10', 'road30'].forEach(function (key) {
     var L = grdLayerOf(key);
     if (L) L.setVisible(!!GRD.layerOn[key]);
   });
-  /* 道路 snap 5m/10m */
-  ['road5snap', 'road10snap'].forEach(function (key) {
+  /* 道路 snap 5m/10m/30m */
+  ['road5snap', 'road10snap', 'road30snap'].forEach(function (key) {
+    var L = grdLayerOf(key);
+    if (L) L.setVisible(!!GRD.layerOn[key]);
+  });
+  /* 建筑 snap 5m/10m/30m（三档各控各的） */
+  ['point5', 'point10', 'point30'].forEach(function (key) {
+    var L = grdLayerOf(key);
+    if (L) L.setVisible(!!GRD.layerOn[key]);
+  });
+  /* 建筑 nosnap 5m/10m/30m（三档各控各的） */
+  ['point5nos', 'point10nos', 'point30nos'].forEach(function (key) {
+    var L = grdLayerOf(key);
+    if (L) L.setVisible(!!GRD.layerOn[key]);
+  });
+  /* 栅格转矢量 各层（湖泊/道路/建筑 的 Polygon/Polyline/Point 结果） */
+  ['rvlake5', 'rvlake10', 'rvlake30',
+   'rvroad5', 'rvroad10', 'rvroad30', 'rvroad5snap', 'rvroad10snap', 'rvroad30snap',
+   'rvpoint5snap', 'rvpoint10snap', 'rvpoint30snap',
+   'rvpoint5nos', 'rvpoint10nos', 'rvpoint30nos'].forEach(function (key) {
     var L = grdLayerOf(key);
     if (L) L.setVisible(!!GRD.layerOn[key]);
   });
@@ -14912,30 +16416,57 @@ function grdApplyLayers(k) {
   if (GRD.lakeLayer) GRD.lakeLayer.setVisible(!!GRD.lakeVecOn);
   /* 道路矢量（红色实线）：由「道路矢量」复选框控制 */
   if (GRD.roadVecLayer) GRD.roadVecLayer.setVisible(!!GRD.roadVecOn);
+  /* 建筑矢量（玫红点）：由「建筑矢量」复选框控制 */
+  if (GRD.pointVecLayer) GRD.pointVecLayer.setVisible(!!GRD.pointVecOn);
   /* 渔网 5/10/30 三档：各自复选框决定 */
   [5, 10, 30].forEach(function (fk) {
     var FL = GRD.fishLayers[fk];
     if (FL) FL.setVisible(!!GRD.fishOn3[fk]);
   });
-  /* 像元网格线（GRD.gridLayer）：只要任一「湖泊」档勾着就显示，全不勾就隐藏
-     —— 之前它不受任何开关管，什么都不勾时也会显示格网 */
-  if (GRD.gridLayer) GRD.gridLayer.setVisible(!!(GRD.layerOn.lake5 || GRD.layerOn.lake10 || GRD.layerOn.lake30));
+  /* 像元网格线：每一档（5/10/30）各有一个「湖」网格层（只包住湖的有效像元）
+     和一个「点」网格层（包住建筑的有效像元）。湖泊只看 lake*，建筑只看 point*，
+     各自的格子只围着自己的像元，不会替对方的像元也画边框。 */
+  [5, 10, 30].forEach(function (gk) {
+    var LK = GRD.lakeGridLayers && GRD.lakeGridLayers[gk];
+    if (LK) LK.setVisible(!!GRD.layerOn['lake' + gk]);
+    var PT = GRD.pointGridLayers && GRD.pointGridLayers[gk];
+    if (PT) PT.setVisible(!!(GRD.layerOn['point' + gk] || GRD.layerOn['point' + gk + 'nos']));
+  });
+  if (GRD.gridLayer) GRD.gridLayer.setVisible(false);
 }
 
 var GRD_FILES = { 5: 'assets/vrg/raster/raster5.tif', 10: 'assets/vrg/raster/raster10.tif', 30: 'assets/vrg/raster/raster30.tif' };
 /* 道路栅格（ArcGIS FeatureToRaster → road5ok/road10）与道路矢量（road.shp → GeoJSON） */
-var GRD_ROAD_FILES = { 5: 'assets/vrg/raster/road5.tif', 10: 'assets/vrg/raster/road10.tif' };
+var GRD_ROAD_FILES = { 5: 'assets/vrg/raster/road5.tif', 10: 'assets/vrg/raster/road10.tif', 30: 'assets/vrg/raster/road30.tif' };
 /* Snap 后的道路栅格：road5snap / road10snap（ArcGIS Snap Raster → 行列为整数倍对齐） */
-var GRD_SNAP_FILES = { 5: 'assets/vrg/raster/road5snap.tif', 10: 'assets/vrg/raster/road10snap.tif' };
+var GRD_SNAP_FILES = { 5: 'assets/vrg/raster/road5snap.tif', 10: 'assets/vrg/raster/road10snap.tif', 30: 'assets/vrg/raster/road30snap.tif' };
+/* 建筑（point 点要素 → ArcGIS PointToRaster + Snap Raster 对齐），5/10/30 三档 */
+var GRD_POINT_FILES = { 5: 'assets/vrg/raster/point5snap.tif', 10: 'assets/vrg/raster/point10snap.tif', 30: 'assets/vrg/raster/point30snap.tif' };
 
 /* ---- 栅格化配色（同一类同一色调，不同档用不同深浅，且都足够清晰）----
    湖泊：蓝（5m 亮蓝 / 10m 中蓝 / 30m 深蓝）
    道路：棕黄（5m 浅棕黄 / 10m 深棕黄）
    道路 snap：另一种棕黄（5m 浅橙棕 / 10m 深橙棕）
+   建筑：玫红（5m 亮玫红 / 10m 中玫红 / 30m 深玫红）—— 与湖蓝、路棕黄都不撞色
    渔网：灰（5m 浅灰 / 10m 中灰 / 30m 深灰）—— 30m 偏深，压在影像上仍看得清 */
 var GRD_LAKE_RGB = { 5: [130, 200, 255], 10: [50, 140, 245], 30: [16, 68, 170] };
-var GRD_ROAD_RGB = { 5: [222, 176, 96], 10: [140, 96, 40] };
-var GRD_SNAP_RGB = { 5: [248, 200, 120], 10: [168, 116, 44] };
+var GRD_ROAD_RGB = { 5: [222, 176, 96], 10: [140, 96, 40], 30: [96, 66, 28] };
+var GRD_SNAP_RGB = { 5: [248, 200, 120], 10: [168, 116, 44], 30: [120, 82, 32] };
+var GRD_POINT_RGB = { 5: [255, 118, 160], 10: [226, 70, 120], 30: [150, 30, 80] };
+/* 建筑 nosnap（未对齐湖泊网格，像元原点 = 点本身位置）三档 —— 用紫红与 snap 区分 */
+var GRD_POINTNOS_FILES = { 5: 'assets/vrg/raster/point5nosnapmod.tif', 10: 'assets/vrg/raster/point10nosnapmod.tif', 30: 'assets/vrg/raster/point30nosnapmod.tif' };
+var GRD_POINTNOS_RGB = { 5: [216, 130, 255], 10: [178, 100, 240], 30: [128, 60, 190] };
+
+/* ---- 栅格转矢量（g 目录：build=RasterToPoint / lake=RasterToPolygon / test=RasterToPolyline）----
+   文件：assets/vrg/r2v/g_*.geojson（ogr2ogr 从 shp 转的 WGS84）
+   湖泊是基准（无 snap 概念）；样式与对应矢量转栅格类别同色系，用轮廓表达 */
+var GRD_R2V_FILES = {
+  rvlake5:  'g_raster5',  rvlake10: 'g_raster10', rvlake30: 'g_raster30',
+  rvroad5:  'g_road5',    rvroad10: 'g_road10',   rvroad30: 'g_road30',
+  rvroad5snap: 'g_road5snap', rvroad10snap: 'g_road10snap', rvroad30snap: 'g_road30snap',
+  rvpoint5snap: 'g_point5snapmod', rvpoint10snap: 'g_point10snapmod', rvpoint30snap: 'g_point30snap',
+  rvpoint5nos: 'g_point5nosnapmod', rvpoint10nos: 'g_point10nosnapmod', rvpoint30nos: 'g_point30nosnapmod'
+};
 var GRD_FISH_GRAY = { 5: 'rgba(224,228,232,', 10: 'rgba(150,156,164,', 30: 'rgba(58,64,72,' };
 
 function grdInit() {
@@ -14984,17 +16515,46 @@ function grdInit() {
   /* 湖的矢量（OSM natural=water）：作为矢量轮廓叠在栅格上 —— 对照「矢量湖面 → 栅格」 */
   GRD.lakeSrc = new ol.source.Vector();
   /* 像元网格线：每个像元用格子线包裹（黑色细线），随分辨率切换重建 —— 类似 ArcGIS/QGIS「显示像元边界」 */
-  GRD.gridSrc = new ol.source.Vector();
-  GRD.gridLayer = new ol.layer.Vector({
-    source: GRD.gridSrc,
-    zIndex: 30,          /* 高于栅格（ImageStatic）与湖矢量，格子线压在像元上面 */
-    visible: false,      /* 由 grdApplyLayers 按「湖泊」档开关决定，不在无开关时自己冒出来 */
-    style: function (f) {
-      /* 网格层按当前显示分辨率决定线宽（不同分辨率线宽可比） */
-      return new ol.style.Style({
-        stroke: new ol.style.Stroke({ color: 'rgba(10,14,20,0.62)', width: GRD.gridW || 1 })
-      });
-    }
+  GRD.gridSrc = new ol.source.Vector();          /* 兼容旧引用：指向当前档的源 */
+  GRD.gridSrcs = {};                             /* {5: source, 10: source, 30: source} 每档一组网格线 */
+  GRD.gridLayers = {};                           /* {5: layer, 10: layer, 30: layer} 每档一个网格层 */
+  GRD.lakeGridLayers = {};                       /* {5,10,30} 湖泊（湖面）网格 */
+  GRD.pointGridLayers = {};                      /* {5,10,30} 建筑网格 */
+  GRD.pointGridSrcs = {};                        /* {5,10,30} 建筑网格源 */
+  [5, 10, 30].forEach(function (gk) {
+    GRD.gridSrcs[gk] = new ol.source.Vector();
+    GRD.gridLayers[gk] = new ol.layer.Vector({
+      source: GRD.gridSrcs[gk],
+      zIndex: 30,                                /* 网格线在栅格之上（与旧的 gridLayer 同层） */
+      visible: false,
+      style: (function (kk) {                    /* 每档固定一份样式，线宽用该档的 gridWk */
+        return function (f) {
+          return new ol.style.Style({
+            stroke: new ol.style.Stroke({
+              color: (kk === 30 ? 'rgba(240,246,255,0.85)' : (kk === 10 ? 'rgba(20,30,48,0.62)' : 'rgba(10,14,20,0.62)')),
+              width: (GRD.gridWk && GRD.gridWk[kk]) || 1
+            })
+          });
+        };
+      })(gk)
+    });
+    GRD.map.addLayer(GRD.gridLayers[gk]);
+    GRD.lakeGridLayers[gk] = GRD.gridLayers[gk];
+
+    GRD.pointGridSrcs[gk] = new ol.source.Vector();
+    GRD.pointGridLayers[gk] = new ol.layer.Vector({
+      source: GRD.pointGridSrcs[gk],
+      zIndex: 30,
+      visible: false,
+      style: (function (kk) {
+        return function (f) {
+          return new ol.style.Style({
+            stroke: new ol.style.Stroke({ color: 'rgba(10,14,20,0.62)', width: (GRD.gridWk && GRD.gridWk[kk]) || 1 })
+          });
+        };
+      })(gk)
+    });
+    GRD.map.addLayer(GRD.pointGridLayers[gk]);
   });
   GRD.lakeLayer = new ol.layer.Vector({
     source: GRD.lakeSrc,
@@ -15009,7 +16569,6 @@ function grdInit() {
     }
   });
   GRD.map.addLayer(GRD.lakeLayer);
-  GRD.map.addLayer(GRD.gridLayer);
 
   /* 道路矢量（road.shp → GeoJSON，WGS84）：叠加在道路栅格之上作对照（红色实线） */
   GRD.roadVec = new ol.source.Vector();
@@ -15024,6 +16583,24 @@ function grdInit() {
     }
   });
   GRD.map.addLayer(GRD.roadVecLayer);
+
+  /* 建筑矢量（point.shp → GeoJSON，WGS84）：叠加在建筑栅格之上作对照（玫红点） */
+  GRD.pointVec = new ol.source.Vector();
+  GRD.pointVecLayer = new ol.layer.Vector({
+    source: GRD.pointVec,
+    zIndex: 32,          /* 压在像元网格（30）与道路矢量（31）之上 */
+    visible: false,
+    style: function (f) {
+      return new ol.style.Style({
+        /* 纯实心点：不加白边（加边会让点显得像一个小面） */
+        image: new ol.style.Circle({
+          radius: 5,
+          fill: new ol.style.Fill({ color: 'rgba(255,70,130,0.98)' })
+        })
+      });
+    }
+  });
+  GRD.map.addLayer(GRD.pointVecLayer);
 
   /* 渔网（格网）层：规则正方形网格，覆盖两个湖并向外扩 2 格；zIndex 25 在湖矢量之上、像元网格 30 之下 */
   /* 渔网样式：按档用不同灰度（5m 浅灰 / 10m 中灰 / 30m 深灰）—— 外框略实、core 线中等、外扩线最淡 */
@@ -15064,6 +16641,17 @@ function grdInit() {
     GRD.map.addLayer(layer);
   });
 
+  fetch('assets/vrg/point_raster.geojson').then(function (r) { return r.json(); }).then(function (gj) {
+    (gj.features || []).forEach(function (ft) {
+      var g = ft.geometry; if (!g) return;
+      var pts = g.type === 'Point' ? [g.coordinates] : (g.type === 'MultiPoint' ? g.coordinates : []);
+      pts.forEach(function (c) {
+        var f = new ol.Feature({ geometry: new ol.geom.Point(volFromLL(c)) });
+        f.set('name', (ft.properties || {}).name || '');
+        GRD.pointVec.addFeature(f);
+      });
+    });
+  }).catch(function () {});
   fetch('assets/vrg/road_raster.geojson').then(function (r) { return r.json(); }).then(function (gj) {
     (gj.features || []).forEach(function (ft) {
       var g = ft.geometry; if (!g) return;
@@ -15084,6 +16672,9 @@ function grdInit() {
       GRD.lakeSrc.addFeature(f);
     });
     GRD.lakeReady = true;
+    /* 湖矢量到位：清掉可能早先算出的空掩膜，按湖面重建 5/10/30 三档网格 */
+    [5, 10, 30].forEach(function (k) { if (GRD.meta[k]) GRD.meta[k]._lakeMask = null; });
+    [5, 10, 30].forEach(function (k) { if (GRD.meta[k]) grdBuildGrid(k); });
     grdBuildFishAll();   /* 湖矢量到位后：5/10/30 三档渔网补齐 */
     grdApplyLayers(GRD.res);
   }).catch(function () {});
@@ -15146,7 +16737,8 @@ function grdLoadAll() {
         GRD.map.addLayer(layer);
         if (k === 5) grdLoadRoad();   /* 道路栅格（road5/road10）与湖泊一起吃 */
         grdSetRes(GRD.res, true);   /* 首次加载完成后刷新当前分辨率 */
-        grdBuildGrid(GRD.res);      /* 重建网格线（按当前分辨率） */
+        grdBuildGrid(k);            /* 这张栅格对应的网格（5/10/30 各一套） */
+        grdApplyLayers(GRD.res);    /* 网格显隐按勾选的档位刷新 */
         grdBuildFishAll();          /* 把已加载分辨率的渔网都补齐（5/10/30 各一档） */
       });
     }).catch(function (e) { console.warn('grd: 加载失败', e); });
@@ -15156,10 +16748,10 @@ function grdLoadAll() {
 /* 加载道路栅格（road5.tif / road10.tif）→ 着色 canvas → ImageStatic（棕黄色），与湖泊同样处理 */
 /* 通用：把一组 {5:url, 10:url} 的 GeoTIFF 读成着色 ImageStatic 层；rgb 可为 {5:[r,g,b],10:[r,g,b]} 按档取色，
    也兼容传单一 [r,g,b]（所有档同色） */
-function grdLoadTiles(files, store, metaStore, zIndex, rgb, onDone) {
+function grdLoadTiles(files, store, metaStore, zIndex, rgb, onDone, keys) {
   var cogMod = window.GeoTIFF;
   if (!cogMod) return;
-  [5, 10].forEach(function (k) {
+  (keys || [5, 10]).forEach(function (k) {
     fetch(files[k]).then(function (r) { return r.arrayBuffer(); }).then(function (buf) {
       return cogMod.fromArrayBuffer(buf);
     }).then(function (tiff) {
@@ -15204,10 +16796,93 @@ function grdLoadTiles(files, store, metaStore, zIndex, rgb, onDone) {
 function grdLoadRoad() {
   if (GRD.roadLoaded) return;
   GRD.roadLoaded = true;
-  /* 道路：棕黄，5m 浅棕黄 / 10m 深棕黄 */
-  grdLoadTiles(GRD_ROAD_FILES, GRD.roadLayers, GRD.roadMeta, 28, GRD_ROAD_RGB, function () { grdApplyLayers(GRD.res); });
-  /* Snap 版：另一种棕黄（5m 浅橙棕 / 10m 深橙棕），与普通版区分开 */
-  grdLoadTiles(GRD_SNAP_FILES, GRD.snapLayers, GRD.snapMeta, 29, GRD_SNAP_RGB, function () { grdApplyLayers(GRD.res); });
+  /* 道路：棕黄，5m 浅棕黄 / 10m 深棕黄 / 30m 最深棕黄 */
+  grdLoadTiles(GRD_ROAD_FILES, GRD.roadLayers, GRD.roadMeta, 28, GRD_ROAD_RGB, function () { grdApplyLayers(GRD.res); }, [5, 10, 30]);
+  /* Snap 版：另一种棕黄（5m 浅橙棕 / 10m 深橙棕 / 30m 最深橙棕），与普通版区分开 */
+  grdLoadTiles(GRD_SNAP_FILES, GRD.snapLayers, GRD.snapMeta, 29, GRD_SNAP_RGB, function () { grdApplyLayers(GRD.res); }, [5, 10, 30]);
+  grdLoadPoint();
+  grdLoadPointNos();
+  grdLoadR2V();
+}
+
+/* 建筑（point 点要素栅格化 + snap 对齐）：5/10/30 三档，玫红 */
+function grdLoadPoint() {
+  if (GRD.pointLoaded) return;
+  GRD.pointLoaded = true;
+  grdLoadTiles(GRD_POINT_FILES, GRD.pointLayers, GRD.pointMeta, 27, GRD_POINT_RGB, function () { [5,10,30].forEach(grdBuildPointGrid); grdApplyLayers(GRD.res); }, [5, 10, 30]);
+}
+
+/* 建筑 nosnap（未做 Snap 对齐）：5/10/30 三档，紫红 */
+function grdLoadPointNos() {
+  if (GRD.pointNosLoaded) return;
+  GRD.pointNosLoaded = true;
+  grdLoadTiles(GRD_POINTNOS_FILES, GRD.pointNosLayers, GRD.pointNosMeta, 26, GRD_POINTNOS_RGB, function () { [5,10,30].forEach(grdBuildPointGrid); grdApplyLayers(GRD.res); }, [5, 10, 30]);
+}
+
+/* 栅格转矢量：读取 15 个 GeoJSON → 着色 Vector 层（每层一个文件，各自独立显隐） */
+function grdLoadR2V() {
+  if (GRD.r2vLoaded) return;
+  GRD.r2vLoaded = true;
+  /* 栅格转矢量是「矢量」，用纯线条 / 纯圆点表达：不加描边、不加衬边（那是面的做法）。
+     配色：类别色与栅格同色系（湖蓝 / 橙黄 / 玫红），但明度拉开——
+     栅格是半透明色块（浅），转出的矢量用更深的同色系（实），叠在上面轮廓清楚；
+     矢量线宽本身足够（2.2~2.8px），不需要再垫边。 */
+  var K = {
+    rvlake:  { stroke: 'rgba(20,90,210,',  fill: 'rgba(20,90,210,',  width: { 5: 2.2, 10: 2.5, 30: 3.0 } },
+    rvroad:  { stroke: 'rgba(150,75,0,',    fill: null,               width: { 5: 2.2, 10: 2.6, 30: 3.0 } },
+    rvpoint: { stroke: null,                fill: 'rgba(190,20,90,',   fillA: '0.95)', rad: { 5: 4, 10: 5.5, 30: 7 }, width: { 5: 4, 10: 5.5, 30: 7 } }
+  };
+  Object.keys(GRD_R2V_FILES).forEach(function (key) {
+    var name = GRD_R2V_FILES[key];
+    var kind = key.indexOf('rvlake') === 0 ? 'rvlake' : (key.indexOf('rvpoint') === 0 ? 'rvpoint' : 'rvroad');
+    var m = /(5|10|30)[^0-9]*$/.exec(key);
+    var res = m ? m[1] : '5';
+    var kk = K[kind], w = kk.width[res] || 2;
+    fetch('assets/vrg/r2v/' + name + '.geojson').then(function (r) { return r.json(); }).then(function (gj) {
+      var src = new ol.source.Vector();
+      (gj.features || []).forEach(function (ft) {
+        var g = ft.geometry; if (!g) return;
+        var f = null;
+        if (g.type === 'Polygon') {
+          f = new ol.Feature({ geometry: new ol.geom.Polygon(g.coordinates.map(function (ring) { return ring.map(function (c) { return volFromLL(c); }); })) });
+        } else if (g.type === 'MultiPolygon') {
+          f = new ol.Feature({ geometry: new ol.geom.MultiPolygon(g.coordinates.map(function (poly) {
+            return poly.map(function (ring) { return ring.map(function (c) { return volFromLL(c); }); });
+          })) });
+        } else if (g.type === 'LineString') {
+          f = new ol.Feature({ geometry: new ol.geom.LineString(g.coordinates.map(function (c) { return volFromLL(c); })) });
+        } else if (g.type === 'MultiLineString') {
+          f = new ol.Feature({ geometry: new ol.geom.MultiLineString(g.coordinates.map(function (line) { return line.map(function (c) { return volFromLL(c); }); })) });
+        } else if (g.type === 'Point') {
+          f = new ol.Feature({ geometry: new ol.geom.Point(volFromLL(g.coordinates)) });
+        } else if (g.type === 'MultiPoint') {
+          f = new ol.Feature({ geometry: new ol.geom.MultiPoint(g.coordinates.map(function (c) { return volFromLL(c); })) });
+        }
+        if (f) src.addFeature(f);
+      });
+      var layer = new ol.layer.Vector({
+        source: src,
+        zIndex: 33,
+        visible: false,
+        /* 点 = 纯实心圆点（无描边）；线 = 纯线条（无衬边）；面 = 实色轮廓 + 淡填充。
+           保持「点线面」三种最基础的矢量表达，不用描边/衬边去加厚度（那会让线像面） */
+        style: (kind === 'rvpoint') ? new ol.style.Style({
+          image: new ol.style.Circle({
+            radius: kk.rad[res] || 5,
+            fill: new ol.style.Fill({ color: kk.fill + '0.95)' })
+          })
+        }) : (kind === 'rvroad') ? new ol.style.Style({
+          stroke: new ol.style.Stroke({ color: kk.stroke + '0.95)', width: w })
+        }) : new ol.style.Style({
+          stroke: new ol.style.Stroke({ color: kk.stroke + '0.95)', width: w }),
+          fill: kk.fill ? new ol.style.Fill({ color: kk.fill + '0.8)' }) : undefined
+        })
+      });
+      GRD.r2vLayers[name] = layer;
+      GRD.map.addLayer(layer);
+      grdApplyLayers(GRD.res);
+    }).catch(function (e) { console.warn('r2v load fail', name, e); });
+  });
 }
 /* 当前分辨率显示对应道路层：5m → road5，10m → road10，30m → road10（(可选)无则隐藏） */
 function grdBuildRoadLayer(k) {
@@ -15411,28 +17086,106 @@ function grdBuildFishAll() {
 }
 
 /* 像元网格：按分辨率 k 的 w×h 像元，在 bbox 内画 w+1 条竖线 / h+1 条横线（每个像元一个方格） */
-function grdBuildGrid(k) {
-  if (!GRD.gridSrc) return;
+/* 每档一套网格：把当前「有效像元」的四条边画出来（NoData 像元不画，空处不显示格子）。
+   srcs[k] 存 k 档网格；gridWk[k] 存该档线宽。所有档常驻，由 grdApplyLayers 按复选框决定显隐。 */
+
+/* 把「湖泊像元掩膜」算出来：对 k 档 w×h 像元，判断像元中心是否在湖面多边形内。
+   返回 Uint8Array(w*h)：1=湖像元(要画格子)，0=非湖(不画)。
+   这样 10m/30m 网格只包住湖面像元，不会替别的像元（如建筑像元）也套上方框。 */
+function grdLakeMask(k) {
   var m = GRD.meta[k];
-  GRD.gridSrc.clear();
+  if (!m) return null;
+  if (m._lakeMask) return m._lakeMask;
+  var w = m.w, h = m.h, b = m.bbox;
+  var dx = (b[2] - b[0]) / w, dy = (b[3] - b[1]) / h;
+  var polys = [];
+  if (GRD.lakeSrc) {
+    GRD.lakeSrc.getFeatures().forEach(function (f) {
+      var g = f.getGeometry();
+      if (!g) return;
+      g.getCoordinates().forEach(function (ring) { polys.push(ring); });
+    });
+  }
+  var mask = new Uint8Array(w * h);
+  if (!polys.length) return mask;   /* 湖矢量还没到位：不缓存空掩膜，等矢量到了再重算 */
+  function inRing(x, y, ring) {
+    var inside = false;
+    for (var i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      var xi = ring[i][0], yi = ring[i][1], xj = ring[j][0], yj = ring[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  for (var jj = 0; jj < h; jj++) {
+    for (var ii = 0; ii < w; ii++) {
+      var cx = b[0] + (ii + 0.5) * dx;
+      var cy = b[3] - (jj + 0.5) * dy;
+      var ok = false;
+      for (var p = 0; p < polys.length; p++) { if (inRing(cx, cy, polys[p])) { ok = true; break; } }
+      mask[jj * w + ii] = ok ? 1 : 0;
+    }
+  }
+  m._lakeMask = mask;
+  return mask;
+}
+
+var GRD_GRID_Z = 30;
+function grdBuildGrid(kk) {
+  if (!GRD.gridSrcs) return;
+  var key = kk;
+  var m = GRD.meta[key];
+  var src = GRD.gridSrcs[key];
+  if (!src) return;
+  src.clear();
+  GRD.gridWk = GRD.gridWk || {};
   if (!m) { GRD.map && GRD.map.render && GRD.map.updateSize(); return; }
   var w = m.w, h = m.h, b = m.bbox, band = m.band;
-  var x0 = b[0], y0 = b[1], x1 = b[2], y1 = b[3];
-  var dx = (x1 - x0) / w, dy = (y1 - y0) / h;
-  /* 线宽随像元大小：分辨率越粗线越粗（5m→1px，10m→1.2px，30m→1.8px），夹在 0.8–2 */
+  var x0 = b[0], x1 = b[2], y1 = b[3];
+  var dx = (x1 - x0) / w, dy = (y1 - b[1]) / h;
   var cell = Math.max(dx, dy);
-  GRD.gridW = Math.min(2, Math.max(0.8, (cell / 30) * 1.6 + 0.4));
-  /* 每个有效像元四条边；值为 0 的像元（NoData）不画，空处不显示格子。
-     band 的第 0 行是栅格最北（maxY）一行，所以 j 越大 y 越小：yb = y1 - j*dy */
+  GRD.gridWk[key] = Math.min(2, Math.max(0.8, (cell / 30) * 1.6 + 0.4));
+  GRD.gridW = GRD.gridWk[key];
+  /* 湖泊网格：按湖面多边形算出的像元掩膜画格子（只包住湖面像元） */
+  var mask = grdLakeMask(key);
+  for (var j = 0; j < h; j++) {
+    for (var i = 0; i < w; i++) {
+      if (mask && !mask[j * w + i]) continue;   /* 湖掩膜外的像元不画（5/10/30 同一规则） */
+      if (!mask && band && !band[j * w + i]) continue;
+      var xa = x0 + i * dx, xb = xa + dx;
+      var yb = y1 - j * dy, ya = yb - dy;
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xa, ya], [xb, ya]]) }));
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xb, ya], [xb, yb]]) }));
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xb, yb], [xa, yb]]) }));
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xa, yb], [xa, ya]]) }));
+    }
+  }
+  /* 兼容旧引用：让 GRD.gridSrc 指向当前档的源（渲染样式仍只认 GRD.gridWk） */
+  GRD.gridSrc = src;
+}
+
+
+/* 建筑（点）网格：点栅格每档只有少数有效像元（值=1）；只给这些像元套边框。 */
+function grdBuildPointGrid(k) {
+  var src = GRD.pointGridSrcs && GRD.pointGridSrcs[k];
+  if (!src) return;
+  var m = (GRD.pointMeta && GRD.pointMeta[k]) || (GRD.pointNosMeta && GRD.pointNosMeta[k]);
+  src.clear();
+  GRD.gridWk = GRD.gridWk || {};
+  if (!m) return;
+  var w = m.w, h = m.h, b = m.bbox, band = m.band;
+  var x0 = b[0], x1 = b[2], y1 = b[3];
+  var dx = (x1 - x0) / w, dy = (y1 - b[1]) / h;
+  var cell = Math.max(dx, dy);
+  GRD.gridWk[k] = GRD.gridWk[k] || Math.min(2, Math.max(0.8, (cell / 30) * 1.6 + 0.4));
   for (var j = 0; j < h; j++) {
     for (var i = 0; i < w; i++) {
       if (band && !band[j * w + i]) continue;
       var xa = x0 + i * dx, xb = xa + dx;
       var yb = y1 - j * dy, ya = yb - dy;
-      GRD.gridSrc.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xa, ya], [xb, ya]]) }));
-      GRD.gridSrc.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xb, ya], [xb, yb]]) }));
-      GRD.gridSrc.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xb, yb], [xa, yb]]) }));
-      GRD.gridSrc.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xa, yb], [xa, ya]]) }));
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xa, ya], [xb, ya]]) }));
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xb, ya], [xb, yb]]) }));
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xb, yb], [xa, yb]]) }));
+      src.addFeature(new ol.Feature({ geometry: new ol.geom.LineString([[xa, yb], [xa, ya]]) }));
     }
   }
 }
@@ -15444,7 +17197,6 @@ function grdSetRes(k, silent) {
     if (b.hasAttribute('data-res')) b.setAttribute('aria-pressed', String(+b.getAttribute('data-res') === k));
   });
   if (!GRD.map) return;
-  grdBuildGrid(k);
   /* 渔网三档：按需补建当前分辨率这一档（其余档已构建的保留，供复选框单独开/关） */
   if (GRD.meta[k] && !GRD.fishBuilt[k]) grdBuildFish(k);
   grdBuildFishAll();         /* 其余已加载分辨率也补齐（通常首次进入/切档时才真正建） */
