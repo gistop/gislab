@@ -4211,19 +4211,30 @@ input[type=range]::-moz-range-thumb {
 #clCv:active { cursor: grabbing; }
 #clCv.panning { cursor: move; }
 #clCv.panning:active { cursor: move; }
-/* 字幕：底部居中、淡入上浮；只在有内容时显示 */
+/* 字幕高亮色 = 图中线条颜色：绿=标准纬线 / 青=105°E 经线 / 洋红=中央经线 / 橙=剪口 / 金=数值 */
+.cl-subtitle i { font-style: normal; font-weight: 600; color: var(--brass); }
+.cl-subtitle i.c-green { color: rgb(122,240,160); }
+.cl-subtitle i.c-cyan { color: rgb(120,225,255); }
+.cl-subtitle i.c-mag { color: rgb(255,96,196); }
+.cl-subtitle i.c-org { color: rgb(255,150,92); }
+.cl-subtitle i.c-gold { color: rgb(226,185,121); }
+/* 字幕：学校选址 .st-sub 同款 —— 底部居中、深底金边、模糊；JS 逐字打字 + 光标 */
 .cl-subtitle {
-  position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 8px);
-  max-width: min(78%, 860px); margin: 0; padding: 9px 18px 10px;
-  border-radius: 10px; background: rgb(6 14 24 / 62%);
-  border: 1px solid rgb(255 255 255 / 6%);
-  color: rgb(236 240 246 / 96%); font-size: 13.5px; line-height: 1.75; letter-spacing: .01em;
-  text-align: center; text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+  position: absolute; left: 50%; bottom: 22px; transform: translate(-50%, 4px);
+  width: 620px; max-width: calc(100% - 44px);
+  margin: 0; padding: 7px 16px; border-radius: 10px;
+  background: rgb(6 9 12 / 82%); border: 1px solid rgb(226 185 121 / 30%);
+  color: #eef3f8; font-family: var(--font-body); font-size: 13px; line-height: 1.55;
+  text-align: center; letter-spacing: .01em;
+  box-shadow: 0 8px 22px -12px rgb(0 0 0 / 70%);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
   opacity: 0; pointer-events: none; visibility: hidden;
-  transition: opacity .45s ease, transform .45s ease, visibility 0s linear .45s;
+  transition: opacity .28s var(--ease), transform .28s var(--ease), visibility 0s linear .28s;
 }
-.cl-subtitle.show { opacity: 1; transform: translate(-50%, 0); visibility: visible; transition: opacity .6s ease, transform .6s ease, visibility 0s; }
+.cl-subtitle.show { opacity: 1; transform: translate(-50%, 0); visibility: visible; transition: opacity .28s var(--ease), transform .28s var(--ease), visibility 0s; }
 .cl-subtitle em { font-style: normal; color: var(--brass); font-weight: 600; }
+.cl-subtitle .cl-caret { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--brass); animation: clCaret 1s steps(1) infinite; }
+@keyframes clCaret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cl-subtitle, .cl-subtitle.show { transition: none; transform: translate(-50%, 0); } }
 .cl-params { gap: 6px 16px; }
 .cl-pcol { gap: 2px; }
@@ -4845,7 +4856,7 @@ body.drawer-open { overflow: hidden; }
                 <div class="sld" id="clSldA"><label for="clPhi1"><span id="clPhi1t">标准纬线</span> <i>φ₁</i></label><input id="clPhi1" type="range" min="-80" max="80" step="1" value="30" /><output id="clPhi1v">30°</output></div>
                 <div class="sld" id="clSldB"><label for="clPhi2">标准纬线 <i>φ₂</i></label><input id="clPhi2" type="range" min="-80" max="80" step="1" value="55" /><output id="clPhi2v">55°</output></div>
                 <div class="sld hide" id="clSldT"><label for="clTilt">柱轴倾斜角 <i>θ</i></label><input id="clTilt" type="range" min="10" max="80" step="1" value="45" /><output id="clTiltv">45°</output></div>
-                <div class="sld hide" id="clSldL"><label for="clAxLon">柱轴经度 <i>λ₀</i></label><input id="clAxLon" type="range" min="-180" max="180" step="1" value="-66" /><output id="clAxLonv">66°W</output></div>
+                <div class="sld hide" id="clSldL"><label for="clAxLon">柱轴经度 <i>λ₀</i></label><input id="clAxLon" type="range" min="-180" max="180" step="1" value="27" /><output id="clAxLonv">27°E</output></div>
               </div>
               <div class="toggles cl-toggles">
                 <label class="chk"><input id="clGrat" type="checkbox" checked />经纬网</label>
@@ -8671,7 +8682,11 @@ function render(){
 /* ---------- 滑块样式进度 ---------- */
 function paintRange(el){
   var min = +el.min, max = +el.max, v = +el.value;
-  if (max > min) el.style.setProperty('--p', ((v-min)/(max-min)*100).toFixed(2)+'%');
+  if (max <= min) return;
+  var W = el.offsetWidth || 0, R = 5.5;                 /* 圆点半径（与 CSS thumb 11px 一致） */
+  var f = (v - min) / (max - min);
+  var pct = W > 2*R ? (R + f*(W - 2*R)) / W * 100 : f*100;
+  el.style.setProperty('--p', pct.toFixed(2) + '%');
 }
 /* 全局：任何 input[type=range] 值变化时同步 --p（橙黄高亮条跟着圆点走）——
    空间分析页的滑杆（搜索半径 / 最小震级 / 阈值…）之前没人同步 --p，填充条停在 50% 不动。
@@ -8965,11 +8980,13 @@ var CL = {
   kind: 'az',        /* 'az' 方位 | 'cone' 圆锥 | 'cyl' 圆柱 */
   mode: 0,           /* 0 切投影 | 1 割投影 */
   phi1: 30, phi2: 55,
+  coneInit: false,   /* 首次切到圆锥时置为割投影 + 25N/47N（教学默认值） */
+  cylInit: false,    /* 首次切到圆柱时置为横轴切投影（教学默认值） */
   showGrat: true, showBord: true, showRay: true,
   az: -60, el: 22, zoom: 1, spin: false,
   pan: { x: 0, y: 0 }, panning: false,
   axis: 'normal',   /* 圆柱轴向：'normal' 正轴 | 'transverse' 横轴 | 'oblique' 斜轴 */
-  tilt: 45, axLon: -66      /* 柱轴经度 = 剪口经度 66°W → 中央经线 114°E（与横轴字幕一致） */
+  tilt: 45, axLon: 27       /* 横轴柱轴经度 = 中央经线 117°E − 90°（柱轴垂直于中央经线子午面） */
 };
 var cvC, ctxC, CW = 0, CH = 0, CDPR = 1, initedC = false, rafC = 0;
 var dragC = null, lastX = 0, lastY = 0;
@@ -9074,18 +9091,32 @@ function clDraw(){
     CONE = { apexZ: capexZ * coneVS, baseZ: cBaseZ * coneVS, baseR: cBaseR * coneVS,
              r1: cr1 * coneVS, z1: cz1, kR: kR0, VS: coneVS };
   } else if (CL.kind === 'cyl') {
-    /* 相割几何：圆柱与球的两个交圈必须对称：纬度 ±φ1（半径同为 r=cosφ1）。
-       所以割投影时 φ2 强制 = -φ1（标准纬线 φ₁、-φ₁ 两条平行圆）。 */
-    var cylR = CL.mode ? Math.cos(Math.abs(CL.phi1) * DEG) : 1.0;
-    /* 轴向：正轴 = 柱轴与地轴重合；横轴 = 柱轴在赤道面内（与地轴垂直，切于一条经线）；斜轴 = 介于两者之间。
-       柱轴方向 ax = (sinθ·cosλ₀, sinθ·sinλ₀, cosθ)：θ 为柱轴与地轴的夹角，λ₀ 为柱轴北端指向的经度。
-       柱面在自身坐标系 (U, V, ax) 里仍是 x²+y²=r² —— 相割的两个交圈到柱轴两端等角距（对称） */
+    /* 圆柱几何（柱面在自身坐标系 (U,V,ax) 里仍是 x²+y²=r²）：
+       · 轴向：正轴 θ=0（柱轴 = 地轴）；横轴 θ=90°（柱轴在赤道面内，切/割在一条经线上）；斜轴 θ=任意。
+         柱轴方向 ax = (sinθ·cosλ₀, sinθ·sinλ₀, cosθ)，λ₀ = 柱轴北端经度；U、V 是柱面横截面的两个正交方向。
+       · 切投影：柱半径 r 由「轴向垂直于柱轴的那条标准线相切」决定 —— 正轴 φ₁ 是纬线（r=cos|φ₁|）；
+         横轴切投影：柱轴经度 λ₀ 垂直于中央经线子午面（λ₀ = 中央经线 − 90°），相切圈 = 柱面上 z=0 的一圈；割投影 r=|cos φ₁|。
+       · 割投影：两条标准线到柱轴两端等角距（对称），r = |cos u₁|（u₁ = φ₁ 到柱轴的角距）。 */
     var cylTh = CL.axis === 'transverse' ? 90 : (CL.axis === 'oblique' ? CL.tilt : 0);
     var cylL0 = CL.axLon * DEG, cylSt = Math.sin(cylTh * DEG);
     var cylAx = [cylSt*Math.cos(cylL0), cylSt*Math.sin(cylL0), Math.cos(cylTh*DEG)];
     var cylU = [-Math.sin(cylL0), Math.cos(cylL0), 0], cylV = cross(cylU, cylAx);
     if (cylTh < 1e-6) { cylAx = [0,0,1]; cylU = [1,0,0]; cylV = [0,1,0]; }
-    CYL = { r: cylR, zTop: 1.5, zBot: -1.5, ax: cylAx, U: cylU, V: cylV };
+    var cylR;
+    if (CL.mode === 0) {
+      cylR = CL.axis === 'normal' ? Math.cos(Math.abs(CL.phi1) * DEG) : 1.0;   /* 切：横轴/斜轴在 φ₁=柱轴经度时 r=1 */
+    } else {
+      cylR = Math.cos(Math.abs(CL.phi1) * DEG);
+      if (CL.axis !== 'normal') {
+        /* 横轴/斜轴割投影：两条割线为柱轴两侧对称，取 φ₁ 到柱轴的角距 u₁（横轴 = 经度差、斜轴 = 球面角距） */
+        var u1 = cylAng(CL.phi1);
+        cylR = Math.max(0.05, Math.min(0.999, Math.abs(Math.cos(u1))));
+      }
+    }
+    /* 标准线到柱轴的角距：正轴 = 纬度 φ₁；横轴 / 斜轴 = φ₁ 本身就是「到柱轴的角距」
+       （横轴时两条割经线 = 柱轴经度 ± φ₁；割柱半径 = cos φ₁ —— 与正轴时 r = cos|φ₁| 是同一条公式） */
+    function cylAng(deg) { return Math.abs(deg) * DEG; }
+    CYL = { r: Math.max(0.05, Math.min(1.0, cylR)), zTop: 1.5, zBot: -1.5, ax: cylAx, U: cylU, V: cylV };
   } else {
     AZ = { dist: CL.mode ? 0.86 : 1.0, half: CL.mode ? 0.72 : 0.88 };
   }
@@ -9136,6 +9167,30 @@ function clDraw(){
   }
 
   ctxC.restore();
+
+  /* 球面经线（亮色实线 / 虚线）：只画朝向相机的一面 */
+  function clSphereMeridian(lon, col, lw, dash){
+    var ptsC = [], stC = false;
+    for (var la3 = 90; la3 >= -90; la3 -= 2) ptsC.push(sph(lon, la3));
+    ctxC.save(); ctxC.beginPath();
+    if (dash) ctxC.setLineDash(dash);
+    for (var i3 = 0; i3 < ptsC.length; i3++) {
+      var p3 = ptsC[i3];
+      if (dot(p3, C.dir) <= 0.06) { stC = false; continue; }
+      var s3 = projScr(p3, C, R, CX, CY);
+      if (!stC) { ctxC.moveTo(s3.x, s3.y); stC = true; } else ctxC.lineTo(s3.x, s3.y);
+    }
+    ctxC.strokeStyle = col; ctxC.lineWidth = lw; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round';
+    ctxC.stroke(); ctxC.restore();
+  }
+  /* 圆锥：中央经线 105°E 画在球面上（亮洋红实线），只画朝向相机的一面；
+     圆柱的中央经线：切投影画在柱面（相切圈，见圆柱分支）；割投影柱面在球内部、中央经线不在柱面上 → 画在球面上 */
+  if (CL.kind === 'cone') clSphereMeridian(105, 'rgba(255,96,196,0.95)', 1.8, null);
+  if (CL.kind === 'cyl' && CL.mode === 1 && CL.axis === 'transverse') {
+    var cmLon = CL.axLon + 90;   /* 横轴：中央经线 = 柱轴经度 + 90°，剪口 = 其对跖经线 */
+    clSphereMeridian(((cmLon + 540) % 360) - 180, 'rgba(255,96,196,0.95)', 1.8, null);
+    clSphereMeridian(((cmLon + 720) % 360) - 180, 'rgba(255,150,92,0.95)', 1.6, [4, 3]);
+  }
 
   /* ---- 辅助面（投影面）的三维绘制：与透视投影页一致的暖棕实面 + 橙描边 ----
      关键立体感来自：
@@ -9466,6 +9521,31 @@ function clDraw(){
       for (var si2 = 0; si2 <= 96; si2++) { var za = si2/96*Math.PI*2; ring.push([Math.cos(za)*rr, Math.sin(za)*rr, z]); }
       strokeCone(ring, 'rgba(122,240,160,0.98)', 2.0, 'rgba(122,240,160,0.30)', 1.0);
     });
+
+    /* ---- 锥面上的两条母线：中央经线 105°E（洋红实线：展开后图幅的对称轴）与
+       剪口 75°W（橙色虚线：展开后图幅的左右边界）。两线互为对跖经线，在锥面上相差 180° ---- */
+    [{ lon: -75, col: 'rgba(255,150,92,0.98)', lw: 1.8, dash: [4, 3] }].forEach(function(ml){
+      var ring = [];
+      for (var zi = 90; zi >= -90; zi -= 2) { var q = onConeP(sph(ml.lon, zi)); if (q) ring.push(q); }
+      if (ring.length < 2) return;
+      var segF = [], segB = [];
+      for (var mi = 0; mi + 1 < ring.length; mi++) {
+        var qa = ring[mi], qb2 = ring[mi+1];
+        var ca2 = coneCls(qa), cb2 = coneCls(qb2);
+        if (ca2 !== cb2 || ca2 === 0) continue;
+        var sa2 = W3(qa), sb2 = W3(qb2);
+        if (sa2.v <= 0.05 || sb2.v <= 0.05) continue;
+        (ca2 === 1 ? segF : segB).push([sa2.x, sa2.y, sb2.x, sb2.y]);
+      }
+      [[segB, ml.col.replace('0.95', '0.28').replace('0.98', '0.28'), 1.0], [segF, ml.col, ml.lw]].forEach(function(gd){
+        if (!gd[0].length) return;
+        ctxC.save(); if (ml.dash) ctxC.setLineDash(ml.dash);
+        ctxC.beginPath();
+        for (var gi = 0; gi < gd[0].length; gi++) { ctxC.moveTo(gd[0][gi][0], gd[0][gi][1]); ctxC.lineTo(gd[0][gi][2], gd[0][gi][3]); }
+        ctxC.strokeStyle = gd[1]; ctxC.lineWidth = gd[2]; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round';
+        ctxC.stroke(); ctxC.restore();
+      });
+    });
   } else {
     /* ===== 三维圆柱（真实几何，球半径 = 1） =====
        · 切投影：柱半径 = 1，柱面与球在赤道处相切（唯一一条「接触线」= 赤道）。
@@ -9677,17 +9757,30 @@ function clDraw(){
         ctxC.strokeStyle = 'rgba(255,200,134,0.45)'; ctxC.lineWidth = 1.0; ctxC.stroke();
       }
     })();
-    /* 柱面上的投影国界：球心投影 —— 球面点 p 沿射线 t·p 延伸到柱面，t = cr / ρ_p；
-       标准纬线上的点 t = 1（本来就在柱面上）；|z| 超出柱高的点不在柱面上，不画 */
+    /* 柱面上的投影国界：光源在球心 —— 球面点 p 沿射线 t·p 延伸，与柱面 x²+y²=cr² 求交：
+       t = min{ t>1 : |t·p|_⊥ = cr }（取柱坐标里横向分量最大的解）；标准线 p 本身在柱面上 → t=1；
+       |z| 超出柱高（或射线与柱面不相交）的点不在柱面上，不画。 */
+    function cylHit(wx, wy, wz) {
+      /* 球面点在柱坐标系 (U, V, ax) 里的坐标 = 与三个基向量的点积 */
+      var ax = wx*cU[0] + wy*cU[1] + wz*cU[2], ay = wx*cV[0] + wy*cV[1] + wz*cV[2], az = wx*cA[0] + wy*cA[1] + wz*cA[2];
+      var U2 = 1 - az*az;                          /* 球面点 |p|=1 → 横向分量平方 = 1 − (p·ax)² */
+      if (U2 < 1e-12) return null;
+      var t2 = cr*cr / U2;                        /* 需 t²·U2 = cr² */
+      if (!(t2 > 0) || !isFinite(t2)) return null;
+      var t = Math.sqrt(t2);
+      if (t < 0.999) {
+        /* 标准线在柱面内、射线先碰到球？ 球心投影从球心向外，t<1 表示 p 在柱面外 → 不画 */
+        return null;
+      }
+      var qz = az * t, qx = ax * t, qy = ay * t;
+      if (Math.abs(qz) > top) return null;
+      return [qx, qy, qz];
+    }
     if (CL.showBord) {
       for (var kb = 0; kb < LINES.length; kb++) {
         var fb = LINES[kb], run = [];
         for (var jb = 0; jb < fb.length; jb += 3) {
-          var wx0 = fb[jb], wy0 = fb[jb+1], wz0 = fb[jb+2];
-          var ppx = wx0*cU[0] + wy0*cV[0] + wz0*cA[0], ppy = wx0*cU[1] + wy0*cV[1] + wz0*cA[1], ppz = wx0*cU[2] + wy0*cV[2] + wz0*cA[2];
-          var rho = Math.sqrt(ppx*ppx + ppy*ppy);
-          var tt = rho > 1e-9 ? cr/rho : 0, qbz = ppz*tt, qb = null;
-          if (tt > 0 && isFinite(tt) && Math.abs(qbz) <= top) qb = [ppx*tt, ppy*tt, qbz];
+          var qb = cylHit(fb[jb], fb[jb+1], fb[jb+2]);
           if (qb) run.push(qb);
           else if (run.length > 1) { strokeSurf(run, cylCls, 'rgba(255,158,74,0.95)', 1.2, 'rgba(255,158,74,0.22)', 0.9, W3C); run = []; }
           else run = [];
@@ -9695,18 +9788,95 @@ function clDraw(){
         if (run.length > 1) strokeSurf(run, cylCls, 'rgba(255,158,74,0.95)', 1.2, 'rgba(255,158,74,0.22)', 0.9, W3C);
       }
     }
-    /* 标准纬线（绿色）：切投影与球在赤道相切（接触线就是赤道，不另画标准纬线）；
-       割投影才有两条标准纬线 φ₁、−φ₁（绿色，两条平行圆）。 */
-    var cylStd = CL.mode ? [Math.abs(CL.phi1), -Math.abs(CL.phi1)] : [];
-    cylStd.forEach(function(latDeg){
-      var zz = Math.sin(latDeg*DEG);
-      if (zz > top || zz < bot) return;
+    /* 标准线（绿色）：只在割投影画（切投影的接触线不另画）。
+       正轴：纬线 ±φ₁；横轴：两条「割经线」—— 柱轴经度两侧对称的经线，取 φ₁（经线）与它的对跖 φ₁+180；
+       斜轴：同理由 φ₁/φ₂ 决定的两条对称割线（在柱坐标里都是横向圆 |t| 角距相同 → 圆柱截面上的「对称两弦」）。 */
+    /* 标准线（绿色）：只在割投影画（切投影的接触线不另画）。
+       柱面与球相割于「到柱轴角距 = φ₁」的两个圆（以柱轴两端为极的小圆）→ 在柱面上是两条环线，轴向位置 z = ±r·tanφ₁。
+       正轴时 r = cosφ₁ → z = ±sinφ₁，就是 ±φ₁ 两条纬线；横轴 / 斜轴是围绕柱轴的同两个圆，只是随柱轴转了方向。 */
+    var stdRings = [];
+    if (CL.mode === 1) {
+      var zs = cr * Math.tan(Math.abs(CL.phi1) * DEG);
+      if (isFinite(zs) && zs <= top) stdRings.push(zs, -zs);
+    }
+    stdRings.forEach(function(zz){
       var ring = [];
-      for (var si2 = 0; si2 <= 96; si2++) { var za = si2/96*Math.PI*2; ring.push([Math.cos(za)*cr, Math.sin(za)*cr, zz]); }
+      for (var si2 = 0; si2 <= 96; si2++) { var t2 = si2/96*Math.PI*2; ring.push([Math.cos(t2)*cr, Math.sin(t2)*cr, zz]); }
       strokeSurf(ring, cylCls, 'rgba(122,240,160,0.98)', 2.0, 'rgba(122,240,160,0.30)', 1.0, W3C);
     });
+
+    /* ---- 横轴 / 斜轴：柱面与球的相切圈（柱坐标里 z = 0 的一圈，柱半径 = 1 时整圈都贴在球面上）。
+       柱轴经度 λ₀ 垂直于中央经线子午面（横轴切投影：λ₀ = 中央经线 − 90°）→ U 方向（θ=0）就是中央经线的赤道点。
+         · 洋红实线 = 相切圈的「中央经线」半圈（θ ∈ [−90°, 90°]，经过赤道上 117°E 那一点，南北两极之间）；
+         · 橙色虚线 = 相切圈的对跖半圈（经过 63°W）= 剪口（展开后图幅的左右边界）。
+       正轴没有单条中央经线，不画；割投影时这一圈在球体内部（柱面割入球），改画在球面上（见上方 clSphereMeridian） ---- */
+    if (CL.axis !== 'normal' && CL.mode === 0) {
+      [[-Math.PI/2, Math.PI/2, 'rgba(255,96,196,0.95)', 1.9, null, '0.95'],
+       [Math.PI/2, 3*Math.PI/2, 'rgba(255,150,92,0.98)', 1.8, [4, 3], '0.98']].forEach(function(ml2){
+        var ring2 = [];
+        var nHalf = 48;
+        for (var zc2 = 0; zc2 <= nHalf; zc2++) { var th2 = ml2[0] + (ml2[1] - ml2[0])*zc2/nHalf; ring2.push([Math.cos(th2)*cr, Math.sin(th2)*cr, 0]); }
+        var segF2 = [], segB2 = [];
+        for (var ck = 0; ck + 1 < ring2.length; ck++) {
+          var qa2 = ring2[ck], qb2 = ring2[ck+1];
+          var ca3 = cylCls(qa2), cb3 = cylCls(qb2);
+          if (ca3 !== cb3 || ca3 === 0) continue;
+          var sa3 = W3C(qa2), sb3 = W3C(qb2);
+          if (sa3.v <= 0.05 || sb3.v <= 0.05) continue;
+          (ca3 === 1 ? segF2 : segB2).push([sa3.x, sa3.y, sb3.x, sb3.y]);
+        }
+        [[segB2, ml2[2].replace(ml2[5], '0.28'), 1.0], [segF2, ml2[2], ml2[3]]].forEach(function(gd){
+          if (!gd[0].length) return;
+          ctxC.save(); if (ml2[4]) ctxC.setLineDash(ml2[4]);
+          ctxC.beginPath();
+          for (var gi = 0; gi < gd[0].length; gi++) { ctxC.moveTo(gd[0][gi][0], gd[0][gi][1]); ctxC.lineTo(gd[0][gi][2], gd[0][gi][3]); }
+          ctxC.strokeStyle = gd[1]; ctxC.lineWidth = gd[2]; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round';
+          ctxC.stroke(); ctxC.restore();
+        });
+      });
+    }
+    /* ---- 横轴（GK）：3° 分带的两条界线 114°E / 120°E 在柱面上的投影（青色虚线）。
+       球面一侧用同款虚线的洋红画在地球上（见下方），虚实对应：球上洋红虚线 → 柱面青色虚线 ---- */
+    if (CL.axis === 'transverse' && CL.showBord) {
+      var cm0 = ((CL.axLon + 90 + 540) % 360) - 180;
+      /* 按可见性把点串成连续折线再描（虚线样式才不会被一个个小线段打断） */
+      function strokeRuns(pts, colF, lwF, colB, lwB){
+        var runs = [], cur = null, curCls = 0;
+        pts.forEach(function(q){
+          if (!q) { if (cur) runs.push([curCls, cur]); cur = null; return; }
+          var c = cylCls(q);
+          if (c === 0) { if (cur) runs.push([curCls, cur]); cur = null; return; }
+          var sc = W3C(q); if (sc.v <= 0.05) { if (cur) runs.push([curCls, cur]); cur = null; return; }
+          if (!cur || c !== curCls) { if (cur) runs.push([curCls, cur]); cur = []; curCls = c; }
+          cur.push(sc);
+        });
+        if (cur) runs.push([curCls, cur]);
+        [[2, colB, lwB], [1, colF, lwF]].forEach(function(st){
+          runs.forEach(function(rw){
+            if (rw[0] !== st[0] || rw[1].length < 2) return;
+            ctxC.beginPath();
+            rw[1].forEach(function(sc, i){ if (i) ctxC.lineTo(sc.x, sc.y); else ctxC.moveTo(sc.x, sc.y); });
+            ctxC.strokeStyle = st[1]; ctxC.lineWidth = st[2]; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round'; ctxC.stroke();
+          });
+        });
+      }
+      ctxC.save(); ctxC.setLineDash([6, 4]);
+      [cm0 - 3, cm0 + 3].forEach(function(zl){
+        var pts = [];
+        for (var la = -90; la <= 90; la += 1) { var q = cylHit.apply(null, sph(zl, la)); pts.push(q); }
+        strokeRuns(pts, 'rgba(132,228,255,0.98)', 1.7, 'rgba(132,228,255,0.30)', 1.2);
+      });
+      ctxC.restore();
+    }
   }
   ctxC.restore();
+
+  /* 横轴圆柱（GK）：3° 分带的界线 114°E / 120°E 画在球面上 —— 洋红虚线（比中央经线细、淡，表示「中央经线两侧各 3°」）。
+     画在柱壁之后，隔着半透明柱壁仍然清晰 */
+  if (CL.kind === 'cyl' && CL.axis === 'transverse') {
+    var cm1 = ((CL.axLon + 90 + 540) % 360) - 180;
+    [cm1 - 3, cm1 + 3].forEach(function(zl){ clSphereMeridian(zl, 'rgba(255,96,196,0.80)', 1.3, [5, 4]); });
+  }
 
   /* 被球/投影面遮住的投影国界：透视投影页同款「透过实心球体看到」的虚线亮橙 */
   if (CL.showBord && CL.kind === 'az') {
@@ -9742,13 +9912,7 @@ function clDraw(){
     ctxC.restore();
   }
 
-  /* 类别标签 */
-  ctxC.font = '600 11px ui-sans-serif, system-ui, "Segoe UI", sans-serif';
-  ctxC.fillStyle = 'rgba(226,185,121,.95)';
-  ctxC.textAlign = 'left'; ctxC.textBaseline = 'alphabetic';
-  var nm = CL.kind === 'az' ? '方位投影' : (CL.kind === 'cone' ? '圆锥投影'
-    : '圆柱投影' + (CL.axis === 'transverse' ? '（横轴）' : (CL.axis === 'oblique' ? '（斜轴）' : '（正轴）')));
-  ctxC.fillText(nm + ' · ' + (CL.mode ? '割投影' : '切投影'), CX - R, CY - R - 10);
+  /* 类别标签（「圆锥投影」「圆柱投影（横轴）」等）不再画在图上：类别已由底部按钮的按下态表示 */
 }
 
 /* 交互：拖动旋转、滚轮缩放 */
@@ -9796,15 +9960,17 @@ function clSync(){
   if (sA) sA.value = CL.phi1;
   if (sB) sB.value = CL.phi2;
   var vA = document.getElementById('clPhi1v'), vB = document.getElementById('clPhi2v');
-  if (vA) vA.textContent = Math.abs(CL.phi1) + '°' + (CL.phi1 < 0 ? 'S' : 'N');
+  var notN0 = CL.kind === 'cyl' && CL.axis !== 'normal';
+  if (vA) vA.textContent = Math.abs(CL.phi1) + '°' + (notN0 ? '' : (CL.phi1 < 0 ? 'S' : 'N'));   /* 非正轴：角距，不带 N/S */
   if (vB) {
     /* 圆柱割投影：两条标准纬线对称 ±φ₁（柱面与球的两个交圈必对称）→ φ₂ 显示为 -φ₁ */
     var bdeg = (CL.kind === 'cyl' && CL.mode === 1) ? -Math.abs(CL.phi1) : CL.phi2;
     vB.textContent = Math.abs(bdeg) + '°' + (bdeg < 0 ? 'S' : 'N');
   }
+  if (typeof window.__clRails === 'function') window.__clRails();   /* 值同步后重算滑杆高亮条 */
   /* 只有「割投影」才有两条标准纬线；切投影只显示 φ₁（圆锥切投影一条、圆柱切投影一条） */
   var rowB = document.getElementById('clSldB');
-  var needB = (CL.mode === 1);
+  var needB = (CL.mode === 1) && CL.kind !== 'cyl';   /* 圆柱的两条标准线恒为 ±φ₁ 对称，不需要第二个滑杆 */
   if (rowB) rowB.classList.toggle('hide', !needB);
   /* 圆柱轴向：仅圆柱显示「正轴 / 横轴 / 斜轴」；横轴、斜轴可调柱轴经度；斜轴可调倾斜角 */
   var isCyl = CL.kind === 'cyl', notN = isCyl && CL.axis !== 'normal';
@@ -9826,16 +9992,12 @@ function clSync(){
 
 /* 字幕文案：按投影类别（及切 / 割）给出。key = kind 或 kind + ':' + mode；没有文案的类别不显示字幕 */
 var CL_CAPTION = {
-  'cone:1': '割圆锥就是圆锥面与球交于两条纬线，对应投影中的<em>两条标准纬线</em>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <em>105°E</em> 作中央经线，以保持图幅竖直对称，剪口落在 <em>75°W</em>，国土整体处于扇面角向中段，这是中央经线的由来。',
-  'cyl:0:transverse': 'GK 的圆柱沿中央经线相切，剪口落在对跖经线（<em>114°E</em> → <em>66°W</em>），展开后成为图幅左右边界；而实际只用中央经线两侧 <em>3°</em>。',
-  'cyl:1:transverse': 'GK 的圆柱沿中央经线相切，剪口落在对跖经线（<em>114°E</em> → <em>66°W</em>），展开后成为图幅左右边界；而实际只用中央经线两侧 <em>3°</em>。',
-  'cone:0': '切圆锥就是圆锥面与球切于一条纬线，对应投影中的<em>一条标准纬线</em>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <em>105°E</em> 作中央经线，以保持图幅竖直对称，剪口落在 <em>75°W</em>，国土整体处于扇面角向中段，这是中央经线的由来。'
+  'cone:1': '割圆锥就是圆锥面与球交于两条纬线，对应投影中的<i class="c-green">两条标准纬线</i>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <i class="c-cyan">105°E</i> 作<i class="c-mag">中央经线</i>，以保持图幅竖直对称，剪口落在 <i class="c-org">75°W</i>，国土整体处于扇面角向中段，这是中央经线的由来。',
+  'cyl:0:transverse': 'GK 的圆柱沿<i class="c-mag">中央经线</i>相切，剪口落在对跖经线（<i class="c-mag">117°E</i> → <i class="c-org">63°W</i>），展开后成为图幅左右边界；而实际只用中央经线两侧 <i class="c-cyan">3°</i>。',
+  'cyl:1:transverse': 'GK 的圆柱沿<i class="c-mag">中央经线</i>相切，剪口落在对跖经线（<i class="c-mag">117°E</i> → <i class="c-org">63°W</i>），展开后成为图幅左右边界；而实际只用中央经线两侧 <i class="c-cyan">3°</i>。',
+  'cone:0': '切圆锥就是圆锥面与球切于一条纬线，对应投影中的<i class="c-green">一条标准纬线</i>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <i class="c-cyan">105°E</i> 作<i class="c-mag">中央经线</i>，以保持图幅竖直对称，剪口落在 <i class="c-org">75°W</i>，国土整体处于扇面角向中段，这是中央经线的由来。'
 };
 var clCapKey = null;
-function clCaption(){
-  var el = document.getElementById('clSubtitle'); if (!el) return;
-  clCaptionPlace();
-}
 /* 字幕始终位于底部参数面板之上（面板高度随窗口 / 参数行数变化） */
 function clCaptionPlace(){
   var el = document.getElementById('clSubtitle'); if (!el) return;
@@ -9851,10 +10013,45 @@ function clCaption(){
   if (key === clCapKey) return;                 /* 同一条字幕不重复播放动画 */
   clCapKey = key;
   if (!key) { el.classList.remove('show'); el.innerHTML = ''; return; }
-  el.classList.remove('show');                  /* 先隐去，下一帧再显示 → 重新播放淡入 */
-  el.innerHTML = CL_CAPTION[key];
+  clCaptionType(CL_CAPTION[key]);
+}
+/* 学校选址 stSubtitle 同款：逐字打字 + 光标；<em>…</em> 高亮随打字进度出现 */
+var CL_CAP_TIMER = 0;
+function clCaptionType(html){
+  var el = document.getElementById('clSubtitle'); if (!el) return;
+  clearInterval(CL_CAP_TIMER);
+  el.classList.remove('show');
+  el.innerHTML = '';
   void el.offsetWidth;
   el.classList.add('show');
+  el.innerHTML = '<span class="cl-sub-t"></span><span class="cl-caret"></span>';
+  var t = el.querySelector('.cl-sub-t');
+  var plain = html.replace(/<\/?em>|<i class="[^"]*">|<\/i>/g, '');
+  var i = 0;
+  CL_CAP_TIMER = setInterval(function(){
+    i += 2;
+    if (i >= plain.length) {
+      clearInterval(CL_CAP_TIMER);
+      t.innerHTML = html;
+      var c = el.querySelector('.cl-caret'); if (c) c.remove();
+      return;
+    }
+    t.innerHTML = clSliceEm(html, i);
+  }, 26);
+}
+/* 取 html 前 i 个可见字符（保留 <em> 标签结构） */
+function clSliceEm(html, i){
+  var out = '', n = 0, k = 0;
+  while (k < html.length) {
+    if (html[k] === '<') {
+      var e = html.indexOf('>', k);
+      out += html.slice(k, e + 1); k = e + 1;
+      continue;
+    }
+    if (n >= i) break;
+    out += html[k]; n++; k++;
+  }
+  return out;
 }
 
 /* 初始化 */
@@ -9871,6 +10068,18 @@ function initCL(){
   if (seg) seg.addEventListener('click', function(e){
     var b = e.target.closest('button'); if (!b) return;
     CL.kind = b.getAttribute('data-k');
+    if (CL.kind === 'cone') {
+      if (!CL.coneInit) { CL.coneInit = true; CL.mode = 1; CL.phi1 = 25; CL.phi2 = 47; }
+      CL.az = 105; CL.el = 22; CL.pan.x = 0; CL.pan.y = 0;   /* 中国朝向用户：中央经线 105°E 正对相机 */
+    }
+    if (CL.kind === 'cyl' && !CL.cylInit) {
+      CL.cylInit = true; CL.axis = 'transverse'; CL.mode = 0;   /* 教学默认：横轴切投影 */
+    }
+    if (CL.kind === 'cyl') {
+      /* 中国朝向用户：相机正对 117°E（az = 经度）。横轴圆柱要沿 117°E 相切，柱轴须垂直于 117°E 子午面 → 指向 27°E（= 117°E − 90°）。
+         此时圆柱正对着相机「侧躺」，中央经线就是圆柱与球在画面正中相贴的那条线 */
+      CL.axLon = 27; CL.az = 117; CL.el = 22; CL.pan.x = 0; CL.pan.y = 0;
+    }
     clSync(); clDraw();
   });
   var segM = document.getElementById('clSegM');
@@ -9889,8 +10098,31 @@ function initCL(){
   if (sT2) sT2.addEventListener('input', function(){ CL.tilt = +sT2.value; clSync(); clDraw(); });
   if (sL2) sL2.addEventListener('input', function(){ CL.axLon = +sL2.value; clSync(); clDraw(); });
   var sA = document.getElementById('clPhi1'), sB = document.getElementById('clPhi2');
-  if (sA) sA.addEventListener('input', function(){ CL.phi1 = +sA.value; clSync(); clDraw(); });
-  if (sB) sB.addEventListener('input', function(){ CL.phi2 = +sB.value; clSync(); clDraw(); });
+  /* 滑杆高亮条（--p）与圆点对齐：原生 range 圆点行程 [R, W−R]，不能直接用 0..W 百分比。
+     （必须在 clSync 之前定义：clSync 的首次调用发生在这里） */
+  function clRail(el){
+    if (!el) return;
+    var min = +el.min, max = +el.max, v = +el.value; if (max <= min) return;
+    var W = el.offsetWidth || 0, R = 5.5, f = (v - min) / (max - min);
+    el.style.setProperty('--p', (W > 2*R ? (R + f*(W - 2*R)) / W * 100 : f*100).toFixed(2) + '%');
+  }
+  function clRails(){ ['clPhi1','clPhi2','clTilt','clAxLon'].forEach(function(id){ clRail(document.getElementById(id)); }); }
+  window.__clRails = clRails;
+  window.addEventListener('resize', function(){ setTimeout(clRails, 0); });   /* 等布局更新后再量宽度 */
+  /* 两条标准纬线联动：始终保持 φ₂ > φ₁ 至少 3°（圆柱 / 斜柱割投影由几何强制对称，不联动） */
+  var clLink = function(up){
+    if (CL.mode !== 1 || CL.kind === 'cyl') return;   /* 圆柱割投影几何强制 φ₂ = -φ₁，不联动 */
+    if (up) {                                          /* 拖 φ₁ 往上 → φ₂ 被顶着走 */
+      if (CL.phi1 > CL.phi2 - 3) { CL.phi2 = Math.min(79, CL.phi1 + 3); }
+    } else {                                           /* 拖 φ₂ 往下 → φ₁ 被压着走 */
+      if (CL.phi2 < CL.phi1 + 3) { CL.phi1 = Math.max(-79, CL.phi2 - 3); }
+    }
+  };
+  if (sA) sA.addEventListener('input', function(){ CL.phi1 = +sA.value; clLink(true); clSync(); clRails(); clDraw(); });
+  if (sB) sB.addEventListener('input', function(){ CL.phi2 = +sB.value; clLink(false); clSync(); clRails(); clDraw(); });
+  var sT3 = document.getElementById('clTilt'), sL3 = document.getElementById('clAxLon');
+  if (sT3) sT3.addEventListener('input', function(){ CL.tilt = +sT3.value; clSync(); clRail(sT3); clDraw(); });
+  if (sL3) sL3.addEventListener('input', function(){ CL.axLon = +sL3.value; clSync(); clRail(sL3); clDraw(); });
 
   [['clGrat','showGrat'], ['clBord','showBord'], ['clRay','showRay']].forEach(function(pr){
     var el = document.getElementById(pr[0]);
