@@ -2138,6 +2138,16 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .st-sub .st-caret { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--brass); animation: stCaret 1s steps(1) infinite; }
 @keyframes stCaret { 50% { opacity: 0; } }
 @media (max-width: 1023px) { .st-sub { display: none; } }
+/* 只有字幕、没有步骤条的页面（核密度 / 标准差椭圆）：沿用同一视觉，位置抬到图例条上方 */
+#ssKdeStage, #ssDirStage, #ssKrigStage, #ssNetStage { position: relative; }
+.st-stepsbar.st-sub-only { bottom: 58px; pointer-events: none; max-width: calc(100% - 60px); }
+.st-stepsbar.st-sub-only .st-sub { margin-bottom: 0; }
+/* 透视投影页：没有右侧栏，字幕相对舞台居中；bottom 由脚本按参数面板高度设置 */
+.pp-subbar { left: 50%; }
+/* 矢量与栅格页：地图底部没有图例条和参数面板，字幕贴底居中 */
+.vrg-subbar { left: 50%; bottom: 18px; }
+/* 几何校正页：字幕挂在图面区（含左侧工具条），相对两图区域居中；bottom 固定在数据标签上方 */
+.geo-subbar { left: calc(50% + 19px); bottom: 44px; max-width: min(640px, calc(100% - 80px)); }
 .st-stepsbar .qs-steps { overflow-x: auto; scrollbar-width: none; }
 .st-stepsbar .qs-steps::-webkit-scrollbar { display: none; }
 .st-stepsbar .qs-steps {
@@ -2962,6 +2972,51 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   min-width: 30px; text-align: right;
 }
 
+/* 校正预览模式：结构同叠加模式 */
+.geo-preview { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; padding: 8px 6px 6px; }
+.geo-tag-pv {
+  color: #43c08b;
+  background: rgb(67 192 139 / 12%);
+  border-color: rgb(67 192 139 / 32%);
+}
+.geo-seg {
+  display: inline-flex; flex: none;
+  border: 1px solid var(--op-line); border-radius: 6px; overflow: hidden;
+  background: rgb(0 0 0 / 22%);
+}
+.geo-seg button {
+  appearance: none; border: 0; margin: 0;
+  padding: 2px 9px;
+  font-family: var(--font-body); font-size: 10.5px; color: var(--muted);
+  background: transparent; cursor: pointer;
+  transition: background .14s var(--ease), color .14s var(--ease);
+}
+.geo-seg button + button { border-left: 1px solid var(--op-line); }
+.geo-seg button:hover { color: var(--text); }
+.geo-seg button[aria-pressed="true"] { color: var(--brass); background: rgb(226 185 121 / 14%); font-weight: 600; }
+.geo-seg button[aria-pressed="true"][data-when="before"] { color: #f0b775; background: rgb(240 183 117 / 14%); }
+.geo-seg button[aria-pressed="true"][data-when="after"] { color: #43c08b; background: rgb(67 192 139 / 14%); }
+/* 预览画布不采点，只平移缩放 */
+.geo-cv.geo-cv-nav { cursor: grab; }
+.geo-cv.geo-cv-nav:active { cursor: grabbing; }
+.geo-empty .geo-pv-hint {
+  padding: 4px 12px; border-radius: 6px;
+  background: rgb(8 11 14 / 72%);
+  border: 1px solid rgb(255 255 255 / 10%);
+}
+.geo-pv-legend {
+  position: absolute; left: 12px; bottom: 10px; z-index: 3;
+  display: flex; gap: 12px; align-items: center;
+  padding: 3px 9px; border-radius: 6px;
+  font-family: var(--font-body); font-size: 10.5px; color: var(--text-2);
+  background: rgb(8 11 14 / 66%); border: 1px solid rgb(255 255 255 / 8%);
+  pointer-events: none;
+}
+.geo-pv-legend i {
+  display: inline-block; width: 14px; height: 2px; margin-right: 5px;
+  border-radius: 1px; vertical-align: middle;
+}
+
 /* ---- 左侧工具条 ---- */
 /* 工具条贴左缘，tooltip 必须向右展开（全局 .tip 是向左的，给右缘面板用） */
 .geo-tools .tip::after {
@@ -3034,6 +3089,18 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   margin: 0; font-family: var(--font-body); font-size: 12.5px; line-height: 1.7;
   color: var(--text-2);
 }
+.geo-note-main + .geo-note-main { margin-top: 6px; }
+/* 说明末尾的操作步骤 */
+.geo-note-steps {
+  margin-top: 9px; padding-top: 9px;
+  border-top: 1px dashed rgb(255 255 255 / 12%);
+  font-family: var(--font-body); font-size: 12.5px; line-height: 1.7;
+  color: var(--text-2);
+}
+.geo-note-steps .geo-note-title { margin: 0 0 2px; font-weight: 600; color: var(--text); }
+.geo-note-steps ol { margin: 0; padding-left: 20px; }
+.geo-note-steps li + li { margin-top: 1px; }
+.geo-note-steps li::marker { color: var(--brass); font-family: var(--font-mono); font-size: 11px; }
 .geo-note > * {
   opacity: 0; transform: translateY(7px);
   transition: opacity .26s var(--ease), transform .26s var(--ease);
@@ -4375,8 +4442,8 @@ input[type=range]::-moz-range-thumb {
   font-family: var(--font-mono); font-weight: 600; color: var(--text);
 }
 /* P（球面点）= 淡青白（同画布上 P 点和球面国界）；P′（平面投影）= 暖橙（同平面国界） */
-.pp-anchor-main b.pp-p-sphere { color: #e6fbff; }
-.pp-anchor-main b.pp-p-plane  { color: #ff9e4a; }
+b.pp-p-sphere { color: #e6fbff; font-weight: 600; }
+b.pp-p-plane  { color: #ff9e4a; font-weight: 600; }
 .pp-anchor-formula {
   margin: 8px 0 0; padding-top: 8px;
   border-top: 1px solid var(--op-line);
@@ -4731,7 +4798,6 @@ body.drawer-open { overflow: hidden; }
                 </svg>
               </button>
               <aside class="pp-anchor" id="ppAnchor" role="note">
-              <p class="pp-anchor-main">光源把球面上每一点（比如 <b class="pp-p-sphere">P</b>）映到切平面上（比如 <b class="pp-p-plane">P′</b>）——地图就是这么来的</p>
               <p class="pp-anchor-formula">
                 <span class="pp-f-lead">投影的本质：</span><span class="pp-f-eq">(<i class="c-pl">x</i>, <i class="c-pl">y</i>) = f(<i class="c-lon">λ</i>, <i class="c-lat">φ</i>)</span><span class="pp-f-what">经纬度转化为平面坐标</span>
                 <button class="pp-f-btn" id="ppFExpand" type="button" aria-expanded="false" aria-controls="ppSteps" title="展开/收起内部步骤" aria-label="展开内部步骤"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -4760,6 +4826,11 @@ body.drawer-open { overflow: hidden; }
               </div>
               <p class="pp-anchor-note">透视投影用来理解投影的本质很合适，现代实际制图中并不常用</p>
               </aside>
+            </div>
+
+            <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；位置由 ppSubShow() 按底部参数面板高度抬高 -->
+            <div class="st-stepsbar st-sub-only pp-subbar" id="ppSubBar">
+              <div class="st-sub" id="ppSub" aria-live="polite"></div>
             </div>
 
             <!-- 几何参数悬浮面板：横跨底部，多列排列 -->
@@ -5062,7 +5133,7 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="vrg-note" id="vrgNote" role="note">
                     <p class="vrg-note-main">全部要素的外接矩形左下角为输出栅格的左下角的起始点，行平行于坐标系的 <b>y</b> 轴，列平行于 <b>x</b> 轴。</p>
-                    <p class="vrg-note-main vrg-note-sec">同一地物可用矢量或栅格两种数据模型表达，二者可互相转换。矢量数据相邻节点之间是直线，无法完全表现真实地物；同样，栅格以像元为不可分割的最小单元，边界会出现锯齿，也无法完全表现真实地物。多数情况下，同一地物的矢量和栅格是不会完全匹配的，只能增加节点或用更小的像元来尽量表达真实地物，但这需要在表达精度与存储、计算代价之间取得平衡。</p>
+                    <p class="vrg-note-main vrg-note-sec">矢量数据相邻节点之间是直线，无法完全表现真实地物；同样，栅格以像元为不可分割的最小单元，边界会出现锯齿，也无法完全表现真实地物。多数情况下，同一地物的矢量和栅格是不会完全匹配的，只能增加节点或用更小的像元来尽量表达真实地物，但这需要在表达精度与存储、计算代价之间取得平衡。</p>
                     <!-- 数据获取途径：思维导图（矢量 / 栅格两枝，SVG 圆角贝塞尔连线，有机树形） -->
                     <div class="vrg-note-sec vrg-mmap" role="img"
                          aria-label="数据获取途径思维导图：GIS 数据分为栅格与矢量两枝。栅格：遥感影像、DEM 高程、专题格网；矢量：行政区划、路网水系、地物要素、观测统计、影像分割">
@@ -5315,6 +5386,11 @@ body.drawer-open { overflow: hidden; }
                 </div>
               </div>
 
+              <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；贴地图底部居中 -->
+              <div class="st-stepsbar st-sub-only vrg-subbar" id="vrgSubBar">
+                <div class="st-sub" id="vrgSub" aria-live="polite"></div>
+              </div>
+
               <!-- 右侧面板 -->
               <aside class="vrg-panel">
 
@@ -5436,31 +5512,9 @@ body.drawer-open { overflow: hidden; }
         <div class="view" data-demo="acquire" data-sub="ac-landsat">
           <div class="map-stage" id="mapStage">
             <div id="lsMap"></div>
-            <!-- 左上角「展开/收拢」说明（参考透视投影 pp-drawer / 栅格化 vrg-drawer） -->
-            <div class="ls-drawer" id="lsDrawer">
-              <button class="ls-drawer-btn" id="lsDrawerBtn" type="button"
-                      aria-expanded="false" aria-controls="lsNote"
-                      aria-label="展开说明">
-                <svg class="ls-drawer-ico ls-ico-in" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/>
-                  <path d="M15.5 15.5 8.5 8.5"/>
-                  <path d="M8.5 13.2V8.5h4.7"/>
-                </svg>
-                <svg class="ls-drawer-ico ls-ico-out" width="17" height="17" viewBox="0 0 24 24" fill="none"
-                     stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/>
-                  <path d="M8.5 8.5 15.5 15.5"/>
-                  <path d="M10.8 15.5h4.7v-4.7"/>
-                </svg>
-              </button>
-              <aside class="ls-note" id="lsNote" role="note">
-                <p class="ls-note-main">Landsat 4–9 影像采用 <b>WRS-2</b> 编号，用 <b>Path</b> 定东西、<b>Row</b> 定南北，类似列号和行号。每景影像长宽均约为 185 公里，相邻景影像有重叠。</p>
-              </aside>
-            </div>
             <!-- 左上 WRS-2 格网/复位 工具条（不再是底图切换） -->
             <div class="stage-panel ls-tools" aria-label="地图工具">
-              <button class="tbtn tip" id="lsGrid" data-tip="显示 WRS-2 格网" aria-label="显示 WRS-2 格网" aria-pressed="false">
+              <button class="tbtn tip" id="lsGrid" data-tip="隐藏 WRS-2 格网" aria-label="隐藏 WRS-2 格网" aria-pressed="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
               </button>
               <button class="tbtn tip" id="lsReset" data-tip="复位视野" aria-label="复位视野">
@@ -5485,6 +5539,10 @@ body.drawer-open { overflow: hidden; }
             </div>
             <!-- 悬停读数条：格网的 Path/Row -->
             <div class="stage-panel ls-read" id="lsRead" hidden></div>
+            <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；位置由脚本按底部参数面板高度抬高 -->
+            <div class="st-stepsbar st-sub-only pp-subbar" id="lsSubBar">
+              <div class="st-sub" id="lsSub" aria-live="polite"></div>
+            </div>
             <!-- 底部参数面板：与投影舞台同款风格 -->
             <section class="stage-panel stage-params ls-params" aria-label="Landsat 检索参数">
               <div class="pcol">
@@ -5503,7 +5561,7 @@ body.drawer-open { overflow: hidden; }
                 </div>
               </div>
               <div class="ls-note">
-                <div id="lsStatus" class="ls-status">WRS-2 格网未开启——点右上格网按钮，点选一个分幅</div>
+                <div id="lsStatus" class="ls-status">正在加载 WRS-2 格网…</div>
               </div>
             </section>
           </div>
@@ -5763,6 +5821,7 @@ body.drawer-open { overflow: hidden; }
                   <button data-ramp="gray" aria-pressed="false">灰度</button>
                 </div>
                 <label class="ss-row"><span>透明度</span><input type="range" id="reOpa" min="0" max="100" step="5" value="90"><output id="reOpav">90%</output></label>
+                <label class="chk" title="显示 / 隐藏栅格图层（底图保留）"><input id="reShow" type="checkbox" checked />显示 DEM / NDVI 栅格</label>
                 <div class="ss-panel-title" style="margin-top:6px">整波段运算</div>
                 <div class="ss-btns" id="reOp" role="group" aria-label="运算符">
                   <button data-op="+" aria-pressed="true">＋</button>
@@ -5778,11 +5837,12 @@ body.drawer-open { overflow: hidden; }
                 <div class="ss-note" id="reArithNote">选运算符与常数后点「预览」。</div>
                 <div class="ss-panel-title" style="margin-top:6px">区域像元编辑</div>
                 <div class="ss-btns" id="reDrawTool" role="group" aria-label="选区工具">
-                  <button data-tool="rect" aria-pressed="true">矩形</button>
+                  <button data-tool="pan" aria-pressed="true" title="拖拽平移地图（滚轮缩放随时可用）">平移</button>
+                  <button data-tool="rect" aria-pressed="false">矩形</button>
                   <button data-tool="poly" aria-pressed="false">多边形</button>
                   <button data-tool="clear" aria-pressed="false">清除</button>
                 </div>
-                <div class="ss-note" id="reAoiInfo">尚未框选：用「矩形」拖拽，或用「多边形」逐点单击圈一个区域。</div>
+                <div class="ss-note" id="reAoiInfo">直接拖动地图即可平移；框选请切「矩形」拖拽，或「多边形」逐点单击圈一个区域。</div>
                 <div class="ss-btns" id="reMode" role="group" aria-label="区域编辑方式">
                   <button data-mode="set" aria-pressed="true">设为</button>
                   <button data-mode="add" aria-pressed="false">＋</button>
@@ -5830,7 +5890,17 @@ body.drawer-open { overflow: hidden; }
                 </button>
                 <aside class="geo-note" id="geoNote" role="note">
                   <p class="geo-note-main">地理数据的位置坐标是否正确，是决定其可用性的关键因素。因数据来源、质量控制或误操作等原因，地理数据可能需要以正确的位置信息为参考校正。正确的位置信息有两种来源：① 有正确坐标的矢量或栅格；② 野外实地采集的坐标。二者本质相同，都是从一系列同名点（配准点，或称控制点 GCP）建立映射关系，进而对整个数据集做位置调整。</p>
-                </aside>
+                <div class="geo-note-steps">
+                  <p class="geo-note-title">几何校正步骤：</p>
+                  <ol>
+                    <li>在待校正数据上选取一个明显、稳定的地物点（如珠峰峰顶）；</li>
+                    <li>在参考数据上找到同名点（同样为珠峰峰顶）；若有已知坐标，也可直接录入；</li>
+                    <li>重复上述操作，采集足够数量的点对，让其在研究区内尽量均匀分布；</li>
+                    <li>查看控制点残差及整体中误差（RMSE），剔除或重选误差过大的点；</li>
+                    <li>执行校正。</li>
+                  </ol>
+                </div>
+              </aside>
               </div>
               <div class="geo-maps" id="geoMaps">
 
@@ -5901,6 +5971,37 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </div>
 
+                <!-- 校正预览模式：按当前变换模型把待校正数据投到参考坐标系，叠在参考数据上 -->
+                <div class="geo-preview" id="geoPreview" hidden>
+                  <div class="geo-pane-head">
+                    <span class="geo-tag geo-tag-pv">预览</span>
+                    <span class="geo-fname">校正后的待校正数据 + 参考</span>
+                    <div class="geo-seg" role="group" aria-label="切换校正前 / 校正后">
+                      <button type="button" id="geoPvBefore" data-when="before" aria-pressed="false">校正前</button>
+                      <button type="button" id="geoPvAfter" data-when="after" aria-pressed="true">校正后</button>
+                    </div>
+                    <label class="geo-swapchk" title="按 A/B 交替闪烁，只看参考或只看校正结果">
+                      <input type="checkbox" id="geoPvBlink" /><span>闪烁对比</span>
+                    </label>
+                    <div class="geo-alpha">
+                      <label for="geoPvAlpha">不透明度</label>
+                      <input type="range" id="geoPvAlpha" min="0" max="100" value="72" />
+                      <output id="geoPvAlphaO">72%</output>
+                    </div>
+                  </div>
+                  <div class="geo-cv-wrap" id="geoPvWrap">
+                    <canvas class="geo-cv geo-cv-nav" id="geoPvCv"></canvas>
+                    <div class="geo-empty" id="geoPvEmpty">
+                      <p class="geo-pv-hint" id="geoPvEmptyText"></p>
+                    </div>
+                    <div class="geo-pv-legend" id="geoPvLegend" hidden>
+                      <span><i id="geoPvLegendSw" style="background:#43c08b"></i><span id="geoPvLegendTxt">校正后</span></span>
+                      <span><i style="background:#7fd1e8"></i>参考</span>
+                      <span><i style="background:#e0a33a"></i>控制点（按残差着色）</span>
+                    </div>
+                  </div>
+                </div>
+
               </div>
 
               <!-- 上半区左侧工具条 -->
@@ -5910,6 +6011,9 @@ body.drawer-open { overflow: hidden; }
                 </button>
                 <button class="tbtn tip" id="geoModeOverlay" data-tip="叠加模式：影像叠在参考矢量上，看配准偏移" aria-label="叠加模式" aria-pressed="false">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="13" height="14" rx="1.2"/><rect x="8" y="8" width="13" height="11" rx="1.2" stroke-dasharray="3 2"/></svg>
+                </button>
+                <button class="tbtn tip" id="geoModePreview" data-tip="校正预览：按当前模型把待校正数据校正后叠在参考上，可切换校正前后对比" aria-label="校正预览" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12s3.2-5.5 9-5.5S21 12 21 12s-3.2 5.5-9 5.5S3 12 3 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
                 <div class="geo-tool-sep"></div>
                 <button class="tbtn tip" id="geoZoomIn" data-tip="放大（或滚轮上滚）" aria-label="放大">
@@ -5921,6 +6025,11 @@ body.drawer-open { overflow: hidden; }
                 <button class="tbtn tip" id="geoFit" data-tip="缩放到全部（重置视图）" aria-label="缩放到全部">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
                 </button>
+              </div>
+
+              <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；横跨左右两图、居中压在分隔线上，抬高避开两图底部的数据标签 -->
+              <div class="st-stepsbar st-sub-only geo-subbar" id="geoSubBar">
+                <div class="st-sub" id="geoSub" aria-live="polite"></div>
               </div>
 
               <!-- 采集状态角标 -->
@@ -6075,7 +6184,6 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssKdeNote" role="note">
                     <div class="ss-kde-principle">
-                      <p class="ss-kp-p">由离散点生成连续密度面，可得到区域内任意位置的估计密度值，用以刻画点的聚集程度，可用核密度分析实现。</p>
                       <p class="ss-kp-p">适合表达点（地震点、犯罪点、设施点）多不多，不适合表达观测值的外推和内插（气象要素插值）。</p>
                       <p class="ss-kp-lead">核密度（KDE）的原理：</p>
                       <p class="ss-kp-p">把每一个点想象成往四周“抹”开的一团高斯钟形（<b>核函数</b>），半径由 <b>r</b> 决定：离点越近，贡献越大；越远，贡献按指数快速衰减。</p>
@@ -6126,6 +6234,10 @@ body.drawer-open { overflow: hidden; }
                 <div class="ss-stats" id="ssKdeStats"></div>
                 <div class="ss-note">加州地震（USGS ComCat，2010–2026，M ≥ 3.0）。勾选<b>按震级加权</b>：每个点按 10<sup>M−4</sup> 加权，得到的是“能量释放密度”，不是事件数。原理见地图左上角按钮。</div>
               </aside>
+              <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；位置抬高，避开左下角图例条 -->
+              <div class="st-stepsbar st-sub-only" id="ssKdeSubBar">
+                <div class="st-sub" id="ssKdeSub" aria-live="polite"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -6340,7 +6452,6 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssDirNote" role="note">
                     <div class="ss-kde-principle">
-                      <p class="ss-kp-p">标准差椭圆回答的是“这些点主要朝哪个方向延伸、重心在哪里”：椭圆的中心是点的平均中心，长轴指向点群离散程度最大的方向，长轴与短轴之比越大，方向性越强。</p>
                       <p class="ss-kp-p">适合研究疾病、污染、人口、GDP 等数据的方向性及重心/中心迁移。</p>
                       <p class="ss-kp-lead">标准差椭圆（SDE）的原理：</p>
                       <p class="ss-kp-p">把一个点集看成一团“加权分布”：椭圆中心 = 点集的<b>平均中心</b>，长轴 = 离散程度最大的方向（<b>主方向</b>），短轴 = 与主方向垂直的那个方向。</p>
@@ -6382,6 +6493,10 @@ body.drawer-open { overflow: hidden; }
                 <div class="ss-stats" id="ssDirStats"></div>
                 <div class="ss-note">多伦多命案（Toronto Police open data，2005–2024；「案件」口径：同一 <code>EVENT_UNIQUE_ID</code> + 日期 + 坐标只计 1 个事件点，共 1330 起）的 <b>标准差椭圆 SDE</b>。<br>四段椭圆中心按时间顺序用箭头相连（重心轨迹）；计算投影 <b>UTM 17N</b>（EPSG:32617，单位 km），地图用 Web 墨卡托显示。</div>
               </aside>
+              <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；位置抬高，避开左下角图例条 -->
+              <div class="st-stepsbar st-sub-only" id="ssDirSubBar">
+                <div class="st-sub" id="ssDirSub" aria-live="polite"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -6543,7 +6658,7 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssKrigNote" role="note">
                     <div class="ss-kde-principle">
-                      <p class="ss-kp-p">根据已知点推测未知点，回答的是“没测过的地方大概是多少、有多可靠”。适合降雨、气温、地下水位、污染等空间连续分布的现象。</p>
+                      <p class="ss-kp-p">适合降雨、气温、地下水位、污染等空间连续分布的现象。</p>
                       <p class="ss-kp-lead">克里金（Kriging）的原理：</p>
                       <p class="ss-kp-p">和 IDW 一样用邻近样点估计未知点，但权重<b>不是随手定的距离平方</b>，而是由<b>半变异函数</b> γ(h) 推出来的——两个样点相距越远，它们的值就越“不像”，这种“不像”随距离变化的规律就是 γ(h)。</p>
                       <p class="ss-kp-formula">ẑ(x₀) = Σ λ<sub>i</sub> · z(x<sub>i</sub>)　　Σλ<sub>i</sub> = 1，λ<sub>i</sub> 由 γ(h) 求解</p>
@@ -6584,6 +6699,10 @@ body.drawer-open { overflow: hidden; }
                 <div class="ss-stats" id="ssKrigStats"></div>
                 <div class="ss-note" id="ssKrigNote2">旧金山湾区 9 县 <b>450 个雨量站</b>的年均降水量（英寸，19–94）。<br>来自 PyGIS 插值教程 <i>Interpolation</i> 的起始数据（sf_bay_rainfall / sf_bay_counties）。<br>沿海（旧金山半岛、圣克鲁斯山）多雨、东湾内陆干燥，变程 a 约 25 km；按县界轮廓裁剪插值面。</div>
               </aside>
+              <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；位置抬高，避开左下角图例条 -->
+              <div class="st-stepsbar st-sub-only" id="ssKrigSubBar">
+                <div class="st-sub" id="ssKrigSub" aria-live="polite"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -6612,6 +6731,10 @@ body.drawer-open { overflow: hidden; }
                 </div>
                 <canvas class="ss-ov" id="ssNetOv"></canvas>
                 <div class="ss-legendbar" id="ssNetLegend"></div>
+                <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；位置抬高，避开左下角图例条 -->
+                <div class="st-stepsbar st-sub-only" id="ssNetSubBar">
+                  <div class="st-sub" id="ssNetSub" aria-live="polite"></div>
+                </div>
                 <!-- 左上角「展开/收拢」：网络分析原理 -->
                 <div class="ss-drawer" id="ssNetDrawer">
                   <button class="ss-drawer-btn" id="ssNetDrawerBtn" type="button"
@@ -6632,7 +6755,6 @@ body.drawer-open { overflow: hidden; }
                   </button>
                   <aside class="ss-note-panel" id="ssNetNote" role="note">
                     <div class="ss-kde-principle">
-                      <p class="ss-kp-p">最短路径回答“从 A 到 B 怎么走最近/最快”，服务区回答“从某点出发，在限定时间或距离内能覆盖哪些范围”。分别适合路径规划和服务区分析。</p>
                       <p class="ss-kp-lead">网络分析的原理：</p>
                       <p class="ss-kp-p">把道路抽象成<b>图</b>：交叉口是<b>节点</b>，路段是<b>边</b>。每条边有一个<b>阻抗</b>（距离 km、时间 min 或通行费 元），网络分析就是“在图上找代价最小的走法”。</p>
                       <p class="ss-kp-p"><b>最短路径</b>：在起点与终点之间找阻抗和最小的一条路径 —— 用 Dijkstra 算法逐节点松弛（优先队列）；<b>服务区</b>：从设施点出发，把阻抗 ≤ 阈值的所有节点找出来（等阻抗范围）。</p>
@@ -8938,12 +9060,12 @@ window.addEventListener('resize', resize);
    等 window resize（如全屏/改窗口）才会重算变清晰。ResizeObserver 覆盖侧栏收拢等非 window resize 的尺寸变化 */
 window.addEventListener('gislab:view-projection', function () {
   requestAnimationFrame(function () {
-    if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) { resize(); ppReset(); }
+    if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) { resize(); ppReset(); if (window.ppSubShow) ppSubShow(); }
   });
 });
 if (typeof ResizeObserver !== 'undefined') {
   var _roPp = new ResizeObserver(function () {
-    if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) resize();
+    if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) { resize(); if (window.ppSubPos) ppSubPos(); }
   });
   _roPp.observe(cv);
 }
@@ -10650,7 +10772,8 @@ function initMap(){
     LS.ready = true;
     addWrsLayers();
     bindMapEvents();
-    setStatus('点右上<b>格网</b>按钮显示 WRS-2 分幅；悬停读数，点选锁定', true);
+    /* 格网默认可见：按钮初始即按下，这里补上数据加载与状态 */
+    setWrsVisible(true);
   });
   /* 左上角「展开/收拢」说明抽屉 */
   var ldr = document.getElementById('lsDrawer'), ldrB = document.getElementById('lsDrawerBtn');
@@ -10697,10 +10820,25 @@ function initMap(){
 /* 由目录切换钩子调用：切到 Landsat 视图时初始化地图并触发一次 resize */
 window.addEventListener('gislab:view-acquire', initMap);
 
+/* 底部电影字幕：打字函数在空间分析脚本块里（闭包），经 window 取；位置抬到参数面板上方 */
+var LS_SUB_TIP = 'Landsat 4–9 影像采用 WRS-2 编号，用 Path 定东西、Row 定南北，类似列号和行号。每景影像长宽均约为 185 公里，相邻景影像有重叠。';
+function lsSubShow(){
+  var bar = document.getElementById('lsSubBar'), pn = document.querySelector('.view[data-sub="ac-landsat"] .ls-params');
+  if (!bar) return;
+  if (pn) bar.style.bottom = (pn.offsetHeight + 24) + 'px';
+  if (window.ssSubType) window.ssSubType(document.getElementById('lsSub'), LS_SUB_TIP);
+}
+window.addEventListener('gislab:view-acquire', function () {
+  requestAnimationFrame(function () {
+    if (document.querySelector('.view.is-active[data-sub="ac-landsat"]')) lsSubShow();
+  });
+});
+
 /* 兜底：如果用户直接刷新页面落在 acquire 视图（书签），也要初始化 */
 document.addEventListener('DOMContentLoaded', function(){
   var v = document.querySelector('.view.is-active');
   if (v && v.getAttribute('data-demo') === 'acquire') initMap();
+  if (v && v.getAttribute('data-sub') === 'ac-landsat') requestAnimationFrame(lsSubShow);
 });
 
 })();
@@ -12447,7 +12585,8 @@ document.addEventListener('DOMContentLoaded', function(){
 var G = {
   inited: false,
   ready: false,
-  mode: 'dual',                  /* dual | overlay */
+  mode: 'dual',                  /* dual | overlay | preview */
+  pvAfter: true,                 /* 校正预览：true 显示校正后，false 显示校正前 */
   splitPct: 62,
   gcps: [],                      /* [{src:[nx,ny], dst:[nx,ny], off:false}] 归一化 0..1 */
   pendingSrc: null,
@@ -12584,8 +12723,10 @@ function renderAll() {
   if (G.mode === 'dual') {
     drawPane($id('geoSrcCv'), 'src');
     drawPane($id('geoRefCv'), 'ref');
-  } else {
+  } else if (G.mode === 'overlay') {
     drawOverlay();
+  } else {
+    drawPreview();
   }
 }
 
@@ -12646,17 +12787,19 @@ function drawGrid(ctx, box) {
   ctx.restore();
 }
 
-/* GeoJSON 绘制：把坐标线性映射到视口 */
-function drawVector(ctx, vec, vr, color) {
-  var bb = vec._bbox;
+/* GeoJSON 绘制：把坐标线性映射到视口。
+   bb 可选：指定世界坐标范围（默认用 vec._bbox）；校正预览里所有图层共用同一范围才能对齐 */
+function drawVector(ctx, vec, vr, color, bb, lw) {
+  bb = bb || vec._bbox;
   if (!bb) return;
+  var LW = lw || 1.5;
   var sx = function (x) { return vr.x + (x - bb.minX) / (bb.w || 1) * vr.w; };
   var sy = function (y) { return vr.y + (bb.maxY - y) / (bb.h || 1) * vr.h; };
 
   ctx.save();
   ctx.strokeStyle = color;
   ctx.fillStyle = 'transparent';
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = LW;
   ctx.globalAlpha = .92;
 
   var feats = (vec.features || []).slice(0, 4000);   /* 防超大图层卡死 */
@@ -12752,8 +12895,9 @@ function drawOverlay() {
 
   var vec = G.ref && G.ref.vec;
   var img = G.src && G.src.raster;
+  var srcVec = G.src && G.src.vec;                 /* 矢量对矢量：内置示例就是这种（待校正被故意变形），也允许叠加对比 */
   var emptyEl = $id('geoOvEmpty');
-  if (!vec || !img) {
+  if (!vec || (!img && !srcVec)) {
     if (emptyEl) emptyEl.hidden = false;
     return;
   }
@@ -12764,11 +12908,19 @@ function drawOverlay() {
   drawGrid(ctx, box);
 
   ctx.save();
-  ctx.beginPath(); ctx.rect(0, 0, box.w, box.h); ctx.clip();
+  ctx.beginPath();
+  ctx.rect(0, 0, box.w, box.h); ctx.clip();
 
-  if (!G.blinkOn) {
+  if (img && !G.blinkOn) {
+    /* 影像对矢量：透明度 / 闪烁控制影像层（参考矢量常显） */
     ctx.globalAlpha = G.alpha;
     ctx.drawImage(img.cv, 0, 0, img.w, img.h, vr.x, vr.y, vr.w, vr.h);
+    ctx.globalAlpha = 1;
+  }
+  if (srcVec && !G.blinkOn) {
+    /* 矢量对矢量：待校正画橙色（与双图左图同色），受透明度控制；闪烁时只显参考层，便于轮换对比 */
+    ctx.globalAlpha = Math.max(0.25, G.alpha);
+    drawVector(ctx, srcVec, vr, '#f0b775');
     ctx.globalAlpha = 1;
   }
   drawVector(ctx, vec, vr, G.blinkOn ? '#7fd1e8' : 'rgba(127,209,232,0.9)');
@@ -12777,17 +12929,262 @@ function drawOverlay() {
 }
 
 /* ============================================================
+   校正预览：把待校正数据按**当前变换模型**投到参考坐标系，叠在参考数据上。
+   - 矢量：直接逐点套 model.fwd
+   - 影像：逐屏幕像元用 model.inv 反算回原图取色（按画布分辨率，只为看效果；
+     「校正输出」仍按原始分辨率完整重采样）
+   - 没有模型（控制点不够）时照常显示「校正前」，并提示还差几个点
+   ============================================================ */
+var PV_AFTER = '#43c08b';         /* 校正后的待校正数据 */
+var PV_BEFORE = '#f0b775';        /* 校正前（与双图左图同色） */
+var PV_REF = 'rgba(127,209,232,0.9)';
+
+function bboxUnion(a, b) {
+  if (!a) return b ? { minX: b.minX, minY: b.minY, maxX: b.maxX, maxY: b.maxY } : null;
+  if (!b) return { minX: a.minX, minY: a.minY, maxX: a.maxX, maxY: a.maxY };
+  return {
+    minX: Math.min(a.minX, b.minX), minY: Math.min(a.minY, b.minY),
+    maxX: Math.max(a.maxX, b.maxX), maxY: Math.max(a.maxY, b.maxY)
+  };
+}
+
+/* 校正后影像的足迹：沿四条边各取若干点做 fwd，取包围盒（高阶/TPS 下边是弯的，只取四角不够） */
+function correctedFootprint(img, model) {
+  var N = 12, bb = null, k, p;
+  for (k = 0; k <= N; k++) {
+    var t = k / N;
+    var pts = [[t * img.w, 0], [t * img.w, img.h], [0, t * img.h], [img.w, t * img.h]];
+    for (var j = 0; j < pts.length; j++) {
+      p = model.fwd(pts[j][0], pts[j][1]);
+      if (!isFinite(p[0]) || !isFinite(p[1])) continue;
+      bb = bboxUnion(bb, { minX: p[0], minY: p[1], maxX: p[0], maxY: p[1] });
+    }
+  }
+  return bb;
+}
+
+function finishBb(bb) {
+  var w = bb.maxX - bb.minX, h = bb.maxY - bb.minY;
+  if (!(w > 0)) w = 1;
+  if (!(h > 0)) h = 1;
+  /* 四周留 5% 边距 */
+  var mx = w * 0.05, my = h * 0.05;
+  return { minX: bb.minX - mx, minY: bb.minY - my, maxX: bb.maxX + mx, maxY: bb.maxY + my, w: w + 2 * mx, h: h + 2 * my };
+}
+
+function pvXY(x, y, vr, bb) {
+  return [vr.x + (x - bb.minX) / bb.w * vr.w, vr.y + (bb.maxY - y) / bb.h * vr.h];
+}
+
+/* 影像的「校正前」：原图没有地理参考，无法按真实位置摆放，
+   这里把原图按原始形状铺满它校正后的足迹范围，方便和「校正后」对比形状变化 */
+function drawImageOverBb(ctx, img, vr, bb, target, alpha) {
+  var x = vr.x + (target.minX - bb.minX) / bb.w * vr.w;
+  var y = vr.y + (bb.maxY - target.maxY) / bb.h * vr.h;
+  var w = (target.maxX - target.minX) / bb.w * vr.w;
+  var h = (target.maxY - target.minY) / bb.h * vr.h;
+  ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(img.cv, 0, 0, img.w, img.h, x, y, w, h);
+  ctx.globalAlpha = 1;
+}
+
+/* 影像的「校正后」：屏幕每个像元 → 世界坐标 → model.inv → 原图像元取色。
+   model.inv 只在粗网格（步长 6px）上算，网格内双线性插值，足够平滑且快 */
+function drawRectifiedImage(ctx, img, model, vr, bb, box) {
+  var W = Math.max(1, Math.ceil(box.w)), H = Math.max(1, Math.ceil(box.h));
+  var px = img._pvPx;
+  if (!px || px.w !== img.w || px.h !== img.h) {
+    px = img._pvPx = { data: img.cv.getContext('2d').getImageData(0, 0, img.w, img.h).data, w: img.w, h: img.h };
+  }
+  var D = px.data, gw = img.w, gh = img.h;
+  var off = G.pvCanvas || (G.pvCanvas = document.createElement('canvas'));
+  if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
+  var octx = off.getContext('2d');
+  var out = octx.createImageData(W, H), O = out.data;
+  var nearest = (($id('geoResample') || {}).value === 'nearest');
+  var A = Math.max(0, Math.min(1, G.alpha));
+
+  var STEP = 6;
+  var nx = Math.floor((W - 1) / STEP) + 2, ny = Math.floor((H - 1) / STEP) + 2;
+  var GX = new Float64Array(nx * ny), GY = new Float64Array(nx * ny);
+  for (var j = 0; j < ny; j++) {
+    var Y = bb.maxY - (j * STEP - vr.y) / vr.h * bb.h;
+    for (var i = 0; i < nx; i++) {
+      var X = bb.minX + (i * STEP - vr.x) / vr.w * bb.w;
+      var p = model.inv(X, Y);
+      GX[j * nx + i] = isFinite(p[0]) ? p[0] : -1e9;
+      GY[j * nx + i] = isFinite(p[1]) ? p[1] : -1e9;
+    }
+  }
+
+  var a8 = Math.round(A * 255);
+  for (var y = 0; y < H; y++) {
+    var j0 = Math.min(ny - 2, Math.floor(y / STEP)), fy = y / STEP - j0;
+    for (var x = 0; x < W; x++) {
+      var i0 = Math.min(nx - 2, Math.floor(x / STEP)), fx = x / STEP - i0;
+      var k00 = j0 * nx + i0, k10 = k00 + 1, k01 = k00 + nx, k11 = k01 + 1;
+      var sx = GX[k00] * (1 - fx) * (1 - fy) + GX[k10] * fx * (1 - fy) + GX[k01] * (1 - fx) * fy + GX[k11] * fx * fy;
+      var sy = GY[k00] * (1 - fx) * (1 - fy) + GY[k10] * fx * (1 - fy) + GY[k01] * (1 - fx) * fy + GY[k11] * fx * fy;
+      var o = (y * W + x) * 4;
+      if (sx < 0 || sy < 0 || sx > gw - 1 || sy > gh - 1) { O[o + 3] = 0; continue; }
+      var x0, y0, r, g, b;
+      if (nearest) {
+        x0 = Math.round(sx); y0 = Math.round(sy);
+        var q = (y0 * gw + x0) * 4;
+        r = D[q]; g = D[q + 1]; b = D[q + 2];
+      } else {
+        x0 = Math.floor(sx); y0 = Math.floor(sy);
+        var tx = sx - x0, ty = sy - y0;
+        var x1 = Math.min(gw - 1, x0 + 1), y1 = Math.min(gh - 1, y0 + 1);
+        var q00 = (y0 * gw + x0) * 4, q10 = (y0 * gw + x1) * 4, q01 = (y1 * gw + x0) * 4, q11 = (y1 * gw + x1) * 4;
+        r = (D[q00] * (1 - tx) + D[q10] * tx) * (1 - ty) + (D[q01] * (1 - tx) + D[q11] * tx) * ty;
+        g = (D[q00 + 1] * (1 - tx) + D[q10 + 1] * tx) * (1 - ty) + (D[q01 + 1] * (1 - tx) + D[q11 + 1] * tx) * ty;
+        b = (D[q00 + 2] * (1 - tx) + D[q10 + 2] * tx) * (1 - ty) + (D[q01 + 2] * (1 - tx) + D[q11 + 2] * tx) * ty;
+      }
+      O[o] = r; O[o + 1] = g; O[o + 2] = b; O[o + 3] = a8;
+    }
+  }
+  octx.putImageData(out, 0, 0);
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(off, 0, 0, W, H);
+}
+
+/* 预览里的控制点：空心圈 = 参考位置，十字 = 校正后的待校正位置，两者间的短线就是残差 */
+function drawPvGcps(ctx, vr, bb, model) {
+  G.gcps.forEach(function (g, i) {
+    var isSel = i === G.selIdx;
+    var col = '#e0a33a';
+    if (g._res !== undefined) col = g._res > 20 ? '#f0605d' : g._res > 8 ? '#e0a33a' : '#43c08b';
+    ctx.save();
+    var d = pvXY(g.dst[0], g.dst[1], vr, bb);
+    ctx.lineWidth = isSel ? 2.2 : 1.5;
+    ctx.strokeStyle = isSel ? '#ffffff' : PV_REF;
+    ctx.beginPath();
+    ctx.arc(d[0], d[1], 4.6, 0, Math.PI * 2);
+    ctx.stroke();
+    if (model) {
+      var p = model.fwd(g.src[0], g.src[1]);
+      if (isFinite(p[0]) && isFinite(p[1])) {
+        var s = pvXY(p[0], p[1], vr, bb);
+        ctx.strokeStyle = isSel ? '#ffffff' : col;
+        ctx.beginPath();
+        ctx.moveTo(s[0] - 6, s[1]); ctx.lineTo(s[0] + 6, s[1]);
+        ctx.moveTo(s[0], s[1] - 6); ctx.lineTo(s[0], s[1] + 6);
+        ctx.moveTo(s[0], s[1]); ctx.lineTo(d[0], d[1]);
+        ctx.stroke();
+      }
+    }
+    ctx.beginPath();
+    ctx.arc(d[0] + 11, d[1] - 9, 7, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(6,10,14,0.78)';
+    ctx.fill();
+    ctx.fillStyle = isSel ? '#ffffff' : col;
+    ctx.font = '600 9px ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(i + 1), d[0] + 11, d[1] - 9);
+    ctx.restore();
+  });
+}
+
+function drawPreview() {
+  var cv = $id('geoPvCv');
+  var box = prepCanvas(cv);
+  if (!box) return;
+  var ctx = box.ctx;
+  ctx.clearRect(0, 0, box.w, box.h);
+
+  var vec = G.ref && G.ref.vec;
+  var img = G.src && G.src.raster;
+  var srcVec = G.src && G.src.vec;
+  var emptyEl = $id('geoPvEmpty'), hintEl = $id('geoPvEmptyText'), leg = $id('geoPvLegend');
+  var legSw = $id('geoPvLegendSw'), legTxt = $id('geoPvLegendTxt');
+  if (!vec || (!img && !srcVec)) {
+    if (emptyEl) emptyEl.hidden = false;
+    if (hintEl) hintEl.textContent = '校正预览需要同时加载待校正数据与参考数据';
+    if (leg) leg.hidden = true;
+    return;
+  }
+
+  var model = G.model;
+  var after = !!model && G.pvAfter;
+  var fc = null, fp = null;
+
+  /* 预览范围：参考 ∪ 待校正原始范围（矢量）∪ 校正后足迹，前后切换时视图不跳动 */
+  var bb = bboxUnion(vec._bbox, srcVec && srcVec._bbox);
+  if (model) {
+    if (srcVec) {
+      fc = GS.VectorIO.applyModel(srcVec, model, false);
+      fp = bboxOf(fc);
+    } else {
+      fp = correctedFootprint(img, model);
+    }
+    bb = bboxUnion(bb, fp);
+  }
+  bb = finishBb(bb);
+  var vr = viewport(box, { w: bb.w, h: bb.h });
+  drawGrid(ctx, box);
+
+  /* 没有模型：仍显示校正前，并提示还差几个控制点 */
+  if (emptyEl) emptyEl.hidden = !!model;
+  if (hintEl && !model) {
+    var need = minPoints(), act = 0;
+    G.gcps.forEach(function (g) { if (!g.off) act++; });
+    hintEl.textContent = act
+      ? '已有 ' + act + ' 个控制点，' + (act < need ? '再采 ' + (need - act) + ' 个' : '') + '即可预览校正效果（当前显示校正前）'
+      : '在双图模式采完控制点后，这里显示校正后的效果（当前显示校正前）';
+  }
+  if (leg) leg.hidden = !model;
+  if (legSw && legTxt) {
+    legSw.style.background = after ? PV_AFTER : PV_BEFORE;
+    legTxt.textContent = after ? '校正后' : '校正前';
+  }
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, box.w, box.h);
+  ctx.clip();
+
+  if (!G.blinkOn) {
+    if (after) {
+      if (fc) {
+        /* 校正结果画粗一点、参考画细一点：两者重合时绿色会露出边，一眼看出贴合程度 */
+        fc._bbox = fp;
+        drawVector(ctx, fc, vr, PV_AFTER, bb, 3.4);
+      } else {
+        drawRectifiedImage(ctx, img, model, vr, bb, box);
+      }
+    } else if (srcVec) {
+      ctx.globalAlpha = Math.max(0.35, G.alpha);
+      drawVector(ctx, srcVec, vr, PV_BEFORE, bb);
+      ctx.globalAlpha = 1;
+    } else {
+      drawImageOverBb(ctx, img, vr, bb, fp || vec._bbox, G.alpha);
+    }
+  }
+
+  /* 参考常显；闪烁时只留参考，便于轮换对比 */
+  drawVector(ctx, vec, vr, G.blinkOn ? '#7fd1e8' : PV_REF, bb, after && fc ? 1.4 : 1.5);
+  if (model) drawPvGcps(ctx, vr, bb, model);
+  ctx.restore();
+}
+
+/* ============================================================
    四、交互：采点 / 平移 / 缩放
    ============================================================ */
 function bindCanvas() {
-  [['geoSrcCv', 'src'], ['geoRefCv', 'ref']].forEach(function (pair) {
+  /* [canvas id, 视角侧, 是否可采点]。叠加 / 预览画布只平移缩放，点击不采点 */
+  [['geoSrcCv', 'src', true], ['geoRefCv', 'ref', true], ['geoOvCv', 'ref', false], ['geoPvCv', 'ref', false]].forEach(function (pair) {
     var cv = $id(pair[0]);
     if (!cv) return;
     var side = pair[1];
+    var canPick = pair[2];
     var moved = false, panning = false, lx = 0, ly = 0;
 
     cv.addEventListener('click', function (e) {
       if (moved) { moved = false; return; }
+      if (!canPick) return;
       pick(e, cv, side);
     });
 
@@ -13321,22 +13718,75 @@ function bindFilePickers() {
    八、工具与参数
    ============================================================ */
 function bindTools() {
-  /* 模式切换 */
-  var dual = $id('geoModeDual'), ov = $id('geoModeOverlay');
+  /* 模式切换：双图 / 叠加 / 校正预览 */
+  var dual = $id('geoModeDual'), ov = $id('geoModeOverlay'), pv = $id('geoModePreview');
   function setMode(m) {
     G.mode = m;
-    var isDual = m === 'dual';
-    if (dual) dual.setAttribute('aria-pressed', String(isDual));
-    if (ov) ov.setAttribute('aria-pressed', String(!isDual));
-    var d = $id('geoDual'), o = $id('geoOverlay');
-    if (d) d.hidden = !isDual;
-    if (o) o.hidden = isDual;
-    /* 叠加模式下把左图视角同步过去 */
+    if (dual) dual.setAttribute('aria-pressed', String(m === 'dual'));
+    if (ov) ov.setAttribute('aria-pressed', String(m === 'overlay'));
+    if (pv) pv.setAttribute('aria-pressed', String(m === 'preview'));
+    var d = $id('geoDual'), o = $id('geoOverlay'), p = $id('geoPreview');
+    if (d) d.hidden = m !== 'dual';
+    if (o) o.hidden = m !== 'overlay';
+    if (p) p.hidden = m !== 'preview';
+    /* 叠加 / 预览模式下把左图视角同步过去 */
     renderAll();
-    st(isDual ? '双图模式：左点一次、右点一次完成一个控制点' : '叠加模式：调透明度或开闪烁，看配准是否对齐');
+    st(m === 'dual' ? '双图模式：左点一次、右点一次完成一个控制点'
+      : m === 'overlay' ? '叠加模式：调透明度或开闪烁，看配准是否对齐'
+      : '校正预览：绿色为校正后的待校正数据，青色为参考；可切换「校正前 / 校正后」对比');
   }
   if (dual) dual.addEventListener('click', function () { setMode('dual'); });
   if (ov) ov.addEventListener('click', function () { setMode('overlay'); });
+  if (pv) pv.addEventListener('click', function () { setMode('preview'); });
+
+  /* 闪烁：叠加与预览共用一个开关状态，两个复选框保持同步 */
+  function setBlink(on) {
+    if (G.blinkTimer) { clearInterval(G.blinkTimer); G.blinkTimer = null; }
+    G.blinkOn = false;
+    var bl = $id('geoBlink'), pb = $id('geoPvBlink');
+    if (bl) bl.checked = on;
+    if (pb) pb.checked = on;
+    if (on) {
+      G.blinkTimer = setInterval(function () {
+        G.blinkOn = !G.blinkOn;
+        if (G.mode !== 'dual') renderAll();
+      }, 620);
+    } else if (G.mode !== 'dual') {
+      renderAll();
+    }
+  }
+  ['geoBlink', 'geoPvBlink'].forEach(function (id) {
+    var el = $id(id);
+    if (el) el.addEventListener('change', function () { setBlink(el.checked); });
+  });
+
+  /* 不透明度：叠加与预览两个滑杆共用 G.alpha */
+  function setAlpha(v) {
+    v = Math.max(0, Math.min(100, Number(v) || 0));
+    G.alpha = v / 100;
+    [['geoAlpha', 'geoAlphaO'], ['geoPvAlpha', 'geoPvAlphaO']].forEach(function (p) {
+      var s = $id(p[0]), o = $id(p[1]);
+      if (s && Number(s.value) !== v) s.value = String(v);
+      if (o) o.textContent = v + '%';
+    });
+    if (G.mode !== 'dual') renderAll();
+  }
+  ['geoAlpha', 'geoPvAlpha'].forEach(function (id) {
+    var el = $id(id);
+    if (el) el.addEventListener('input', function () { setAlpha(el.value); });
+  });
+
+  /* 校正前 / 校正后 */
+  function setPvWhen(after) {
+    G.pvAfter = after;
+    var b = $id('geoPvBefore'), a = $id('geoPvAfter');
+    if (b) b.setAttribute('aria-pressed', String(!after));
+    if (a) a.setAttribute('aria-pressed', String(after));
+    if (G.mode === 'preview') renderAll();
+  }
+  var pvB = $id('geoPvBefore'), pvA = $id('geoPvAfter');
+  if (pvB) pvB.addEventListener('click', function () { setPvWhen(false); });
+  if (pvA) pvA.addEventListener('click', function () { setPvWhen(true); });
 
   /* 左上角「展开/收拢」说明抽屉（几何校正 / 几何配准 说明） */
   var gdr = $id('geoDrawer'), gdrB = $id('geoDrawerBtn');
@@ -13359,28 +13809,7 @@ function bindTools() {
   });
   if (ft) ft.addEventListener('click', function () { fitView(); renderAll(); });
 
-  /* 透明度 */
-  var al = $id('geoAlpha'), alo = $id('geoAlphaO');
-  if (al) al.addEventListener('input', function () {
-    G.alpha = Number(al.value) / 100;
-    if (alo) alo.textContent = al.value + '%';
-    if (G.mode === 'overlay') renderAll();
-  });
-
-  /* 闪烁 */
-  var bl = $id('geoBlink');
-  if (bl) bl.addEventListener('change', function () {
-    if (G.blinkTimer) { clearInterval(G.blinkTimer); G.blinkTimer = null; }
-    if (bl.checked) {
-      G.blinkTimer = setInterval(function () {
-        G.blinkOn = !G.blinkOn;
-        if (G.mode === 'overlay') drawOverlay();
-      }, 620);
-    } else {
-      G.blinkOn = false;
-      if (G.mode === 'overlay') drawOverlay();
-    }
-  });
+  /* 透明度 / 闪烁：见上方 setAlpha / setBlink（叠加与预览共用） */
 
   /* 模型 */
   var md = $id('geoModel');
@@ -14011,8 +14440,11 @@ function init() {
 window.addEventListener('gislab:view-edit', function () {
   requestAnimationFrame(function () {
     if (!$id('geoStage')) return;
+    if (!document.querySelector('.view.is-active[data-sub="edit-geo"]')) return;
     init();
     renderAll();
+    /* 底部电影字幕：文案与打字函数在空间分析脚本块里（闭包），经 window 取 */
+    if (window.ssSubType) window.ssSubType($id('geoSub'), window.GEO_SUB_TIP);
   });
 });
 
@@ -17537,11 +17969,20 @@ function init() {
   setStep(0);
 }
 
+/* 底部电影字幕：打字函数在空间分析脚本块里（闭包），经 window 取 */
+var VRG_SUB_TIP = '建筑、道路、湖泊可用矢量或栅格表示，两类数据可相互转换。';
+function vrgSubShow() {
+  if (window.ssSubType) window.ssSubType($id('vrgSub'), VRG_SUB_TIP);
+}
 window.addEventListener('gislab:view-acquire', function () {
-  requestAnimationFrame(function () { if ($id('vrgStage')) init(); });
+  requestAnimationFrame(function () {
+    if (!$id('vrgStage')) return;
+    init();
+    if (document.querySelector('.view.is-active[data-sub="ac-vrg"]')) vrgSubShow();
+  });
 });
 document.addEventListener('DOMContentLoaded', function () {
-  if (document.querySelector('.view.is-active[data-sub="ac-vrg"]')) requestAnimationFrame(init);
+  if (document.querySelector('.view.is-active[data-sub="ac-vrg"]')) requestAnimationFrame(function () { init(); vrgSubShow(); });
 });
 window.addEventListener('resize', function () {
   if (document.querySelector('.view.is-active[data-sub="ac-vrg"]')) renderAll();
@@ -21510,7 +21951,7 @@ var REO = {
   raster: null,          /* { w, h, bbox, band(Float32Array), orig(Uint8/Float32 copy), nodata, min, max } */
   bandIdx: 0, ramp: 'terrain', opacity: 0.9,
   op: '+', operand: 1.1,
-  tool: 'rect', mode: 'set', editVal: 3000,
+  tool: 'pan', mode: 'set', editVal: 3000,
   aoi: null,             /* OL geometry (3857) */
   history: [],           /* 栈：每个元素是 band 快照（Float32Array 拷贝） */
   pendingPreview: null
@@ -21562,7 +22003,7 @@ function reRender() {
     var v = band[i], o = i * 4;
     if (v !== v || (nd !== null && nd !== undefined && v === nd)) { d[o + 3] = 0; continue; }
     var c = reRampColor((v - R.min) / span, REO.ramp);
-    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 235;
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;   /* 完全不透明：透底图只由滑杆控制（原 235 会让滑杆 100% 时仍透出底图） */
   }
   cx.putImageData(img, 0, 0);
   var extent = ol.proj.transformExtent(R.bbox, 'EPSG:4326', 'EPSG:3857');
@@ -21653,10 +22094,33 @@ function reLoadSrc(key) {
     });
 }
 
+/* 视图对准整幅栅格（四周留 40px）。
+   容器此刻没有尺寸（面板尚未显示 / 布局未完成）时 fit 会算出错误比例尺（实测会跳到 z19 只看到局部），
+   这时不 fit，记下「待 fit」，等容器拿到尺寸后再补一次 */
 function reFit() {
   var R = REO.raster; if (!R) return;
+  REO.map.updateSize();
+  var sz = REO.map.getSize();
+  if (!sz || !sz[0] || !sz[1]) {
+    REO.needFit = true;
+    /* 尺寸事件不一定来得到：另起一个轻量轮询兜底，拿到尺寸就补 fit（最多等 15 秒） */
+    if (!REO.fitTimer) REO.fitTimer = setInterval(reFitWhenReady, 200);
+    setTimeout(function () { if (REO.fitTimer && REO.needFit) { clearInterval(REO.fitTimer); REO.fitTimer = null; } }, 15000);
+    return;
+  }
+  REO.needFit = false;
   var ext = ol.proj.transformExtent(R.bbox, 'EPSG:4326', 'EPSG:3857');
   REO.map.getView().fit(ext, { padding: [40, 40, 40, 40], duration: 0 });
+}
+/* 容器从 0 尺寸变成有尺寸：把欠下的 fit 补上（只在 needFit 时触发，不干扰用户之后的缩放平移） */
+function reFitWhenReady() {
+  if (!REO.needFit || !REO.raster || !REO.map) return;
+  REO.map.updateSize();
+  var sz = REO.map.getSize();
+  if (sz && sz[0] && sz[1]) {
+    reFit();
+    if (REO.fitTimer) { clearInterval(REO.fitTimer); REO.fitTimer = null; }
+  }
 }
 
 /* ---------- 区域像元编辑 ---------- */
@@ -21754,6 +22218,11 @@ function reSetTool(tool) {
   document.querySelectorAll('#reDrawTool button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tool') === tool)); });
   if (REO.drawInt) { REO.map.removeInteraction(REO.drawInt); REO.drawInt = null; }
   if (!REO.map) return;
+  if (tool === 'pan') {
+    /* 平移：不挂任何绘制交互，把地图还给 OpenLayers 自带的 DragPan（DragBox/Draw 会吃掉拖拽手势） */
+    var pinfo = document.getElementById('reAoiInfo'); if (pinfo) pinfo.textContent = '平移模式：按住拖动地图；框选请切回「矩形 / 多边形」。';
+    return;
+  }
   if (tool === 'clear') {
     REO.aoi = null; if (REO.aoiSrc) REO.aoiSrc.clear();
     var info = document.getElementById('reAoiInfo'); if (info) info.textContent = '已清除选区。';
@@ -21847,6 +22316,11 @@ function reInit() {
     if (opav) opav.textContent = opa.value + '%';
     if (REO.layer) REO.layer.setOpacity(REO.opacity);
   });
+  /* 栅格图层显隐：隐藏 = 整层不渲染（底图保留，透明度滑杆仍作用于显示态） */
+  var showChk = $id('reShow');
+  if (showChk) showChk.addEventListener('change', function () {
+    if (REO.layer) REO.layer.setVisible(showChk.checked);
+  });
 
   /* 整波段运算 */
   document.querySelectorAll('#reOp button').forEach(function (b) {
@@ -21898,15 +22372,27 @@ function reInit() {
   });
 
   reLoadSrc(REO.src).catch(function () {});
-  reSetTool(REO.tool);   /* 默认启用「矩形」选区工具 */
+  reSetTool(REO.tool);   /* 默认「平移」：进页面就能拖动地图；框选时再切「矩形 / 多边形」 */
 }
 
 window.addEventListener('gislab:view-edit', function () {
-  requestAnimationFrame(function () { if ($id('reStage')) reInit(); });
+  requestAnimationFrame(function () {
+    if ($id('reStage')) reInit();
+    /* 页面重新显示时容器才有尺寸：补上初始的整幅 fit */
+    if (REO.inited) { REO.map.updateSize(); reFitWhenReady(); }
+  });
 });
 document.addEventListener('DOMContentLoaded', function () {
   if (document.querySelector('.view.is-active[data-sub="edit-raster"]')) requestAnimationFrame(reInit);
 });
+/* 面板从隐藏变可见不一定经过视图切换事件：直接盯着地图容器的尺寸变化 */
+if (typeof ResizeObserver !== 'undefined') {
+  var _reRo = new ResizeObserver(function () { reFitWhenReady(); });
+  document.addEventListener('DOMContentLoaded', function () {
+    var el = $id('reMap'); if (el) _reRo.observe(el);
+  });
+}
+window.addEventListener('resize', reFitWhenReady);
 window.__REO__ = REO;
 
 
@@ -24547,13 +25033,57 @@ function netSetRender(mode) {
 }
 
 /* ---------- 视图切换钩子：只保留 5 个空间分析页 ---------- */
+/* 空间分析页底部字幕（电影字幕式：一两句话说明这一页回答什么问题） */
+var SS_KDE_TIP = '由离散点生成连续密度面，可得到区域内任意位置的估计密度值，用以刻画点的聚集程度，可用核密度分析实现。';
+var SS_DIR_TIP = '标准差椭圆回答的是“这些点主要朝哪个方向延伸、重心在哪里”：椭圆的中心是点的平均中心，长轴指向点群离散程度最大的方向，长轴与短轴之比越大，方向性越强。';
+var SS_KRIG_TIP = '根据已知点推测未知点，回答的是“没测过的地方大概是多少、有多可靠”。';
+var SS_NET_TIP = '最短路径回答“从 A 到 B 怎么走最近/最快”，服务区回答“从某点出发，在限定时间或距离内能覆盖哪些范围”。';
+var GEO_SUB_TIP = '你有一个交通地图数据，位置不对，身边有正确坐标的土地利用地图数据或一台GPS，你就可以利用几何校正，把交通地图数据的位置处理好。';
+/* 学校选址 stSubtitle 同款打字机，可用于任意 .st-sub 元素；定时器挂在元素上，重复进入页面会先清掉上一段 */
+function ssSubType(el, text, html) {
+  if (!el) return;
+  clearInterval(el._subTimer);
+  el.innerHTML = '';
+  el.classList.remove('is-on');
+  if (!text) return;
+  void el.offsetWidth;
+  el.classList.add('is-on');
+  el.innerHTML = '<span class="st-sub-t"></span><span class="st-caret"></span>';
+  var t = el.querySelector('.st-sub-t'), i = 0;
+  el._subTimer = setInterval(function () {
+    i++;
+    t.textContent = text.slice(0, i);
+    if (i >= text.length) {
+      clearInterval(el._subTimer);
+      if (html) t.innerHTML = html;                 /* 打完后换成带高亮的版本 */
+      var c = el.querySelector('.st-caret'); if (c) c.remove();
+    }
+  }, 26);
+}
+/* 透视投影页底部字幕：P / P′ 颜色与图上球面点、平面点一致 */
+var PP_SUB_TEXT = '光源把球面上每一点（比如 P）映到切平面上（比如 P′）——地图就是这么来的';
+var PP_SUB_HTML = '光源把球面上每一点（比如 <b class="pp-p-sphere">P</b>）映到切平面上（比如 <b class="pp-p-plane">P′</b>）——地图就是这么来的';
+function ppSubPos() {
+  var bar = $id('ppSubBar'), pn = document.querySelector('.view[data-sub="proj-vp"] .stage-params');
+  if (bar && pn) bar.style.bottom = (pn.offsetHeight + 24) + 'px';
+}
+function ppSubShow() {
+  if (!$id('ppSubBar')) return;
+  ppSubPos();
+  ssSubType($id('ppSub'), PP_SUB_TEXT, PP_SUB_HTML);
+}
+/* 本段在闭包内；透视投影的视图钩子在另一个脚本块，经 window 调用 */
+window.ppSubShow = ppSubShow;
+window.ppSubPos = ppSubPos;
+window.ssSubType = ssSubType;
+window.GEO_SUB_TIP = GEO_SUB_TIP;
 function ssInitSub(sub) {
-  if (sub === 'ana-kde') kdeInit();
-  else if (sub === 'ana-dir') dirInit();
+  if (sub === 'ana-kde') { kdeInit(); ssSubType($id('ssKdeSub'), SS_KDE_TIP); }
+  else if (sub === 'ana-dir') { dirInit(); ssSubType($id('ssDirSub'), SS_DIR_TIP); }
   else if (sub === 'ana-lisa') lisaInit();
-  else if (sub === 'ana-krig') krigInit();
+  else if (sub === 'ana-krig') { krigInit(); ssSubType($id('ssKrigSub'), SS_KRIG_TIP); }
   else if (sub === 'ana-classify') clsInit();
-  else if (sub === 'ana-net') netInit();
+  else if (sub === 'ana-net') { netInit(); ssSubType($id('ssNetSub'), SS_NET_TIP); }
   /* 重新标尺寸 + 重绘 */
   if (sub === 'ana-kde' && KDEO.ov) { KDEO.ov.size(); KDEO.map.updateSize(); kdeDraw(); }
   if (sub === 'ana-net' && NETO.ov) { NETO.ov.size(); NETO.map.updateSize(); netDraw(); }
@@ -24635,6 +25165,8 @@ window.addEventListener('gislab:view-quickstart', function () {
 document.addEventListener('DOMContentLoaded', function () {
   var v = document.querySelector('.view.is-active[data-demo="analysis"]');
   if (v) requestAnimationFrame(function () { ssInitSub(v.getAttribute('data-sub')); });
+  /* 透视投影是默认首屏：首屏也要出底部字幕 */
+  if (document.querySelector('.view.is-active[data-sub="proj-vp"]')) requestAnimationFrame(ppSubShow);
 });
 
 /* 天地图未配置代理（window.TDT_ENABLED 为假）→ 把底图面板里的「天地图影像 / 天地图矢量」按钮隐藏，
