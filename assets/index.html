@@ -4211,12 +4211,12 @@ input[type=range]::-moz-range-thumb {
 #clCv:active { cursor: grabbing; }
 #clCv.panning { cursor: move; }
 #clCv.panning:active { cursor: move; }
-/* 字幕高亮色 = 图中线条颜色：绿=标准纬线 / 青=105°E 经线 / 洋红=中央经线 / 橙=剪口 / 金=数值 */
+/* 字幕高亮色 = 图中线条颜色：绿=标准纬线 / 青=分带界线 / 洋红=中央经线 / 黄=剪开线 / 金=数值 */
 .cl-subtitle i { font-style: normal; font-weight: 600; color: var(--brass); }
 .cl-subtitle i.c-green { color: rgb(122,240,160); }
 .cl-subtitle i.c-cyan { color: rgb(120,225,255); }
 .cl-subtitle i.c-mag { color: rgb(255,96,196); }
-.cl-subtitle i.c-org { color: rgb(255,150,92); }
+.cl-subtitle i.c-cut { color: rgb(255,236,110); }   /* 剪开线（亮黄，与图中虚线同色） */
 .cl-subtitle i.c-gold { color: rgb(226,185,121); }
 /* 字幕：学校选址 .st-sub 同款 —— 底部居中、深底金边、模糊；JS 逐字打字 + 光标 */
 .cl-subtitle {
@@ -4235,6 +4235,27 @@ input[type=range]::-moz-range-thumb {
 .cl-subtitle em { font-style: normal; color: var(--brass); font-weight: 600; }
 .cl-subtitle .cl-caret { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--brass); animation: clCaret 1s steps(1) infinite; }
 @keyframes clCaret { 50% { opacity: 0; } }
+/* 字幕末尾的「展开参考」：沿用透视投影 .pp-f-btn 的低键槽 chevron，展开后向下转 180°；
+   下方展开一块引文 + 出处（字幕框贴底，展开时整块向上长） */
+.cl-subtitle .cl-ref-btn { pointer-events: auto; vertical-align: -5px; }
+.cl-ref-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cl-ref {
+  pointer-events: auto; text-align: left;
+  max-height: 0; overflow: hidden; opacity: 0; transform: translateY(-4px);
+  margin-top: 0; padding-top: 0; border-top: 1px solid transparent;
+  transition: max-height .2s var(--ease), opacity .16s var(--ease), transform .16s var(--ease),
+              margin-top .16s var(--ease), padding-top .16s var(--ease);
+}
+.cl-ref.is-open { max-height: 90px; opacity: 1; transform: translateY(0); margin-top: 8px; padding-top: 9px; border-top-color: rgb(226 185 121 / 18%); }
+.cl-ref-src {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
+  font-size: 12px; line-height: 1.6; color: var(--text-2);
+}
+.cl-ref-src b { font-weight: 600; color: var(--text-2); }
+.cl-ref-src a { color: var(--brass); text-decoration: none; border-bottom: 1px dotted rgb(226 185 121 / 60%); transition: color .14s var(--ease), border-color .14s var(--ease); }
+.cl-ref-src a:hover { color: #fff0d2; border-bottom-color: #fff0d2; }
+.cl-ref-src a:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .cl-ref { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .cl-subtitle, .cl-subtitle.show { transition: none; transform: translate(-50%, 0); } }
 .cl-params { gap: 6px 16px; }
 .cl-pcol { gap: 2px; }
@@ -9189,7 +9210,7 @@ function clDraw(){
   if (CL.kind === 'cyl' && CL.mode === 1 && CL.axis === 'transverse') {
     var cmLon = CL.axLon + 90;   /* 横轴：中央经线 = 柱轴经度 + 90°，剪口 = 其对跖经线 */
     clSphereMeridian(((cmLon + 540) % 360) - 180, 'rgba(255,96,196,0.95)', 1.8, null);
-    clSphereMeridian(((cmLon + 720) % 360) - 180, 'rgba(255,150,92,0.95)', 1.6, [4, 3]);
+    clSphereMeridian(((cmLon + 720) % 360) - 180, 'rgba(255,236,110,0.95)', 1.6, [4, 3]);
   }
 
   /* ---- 辅助面（投影面）的三维绘制：与透视投影页一致的暖棕实面 + 橙描边 ----
@@ -9279,6 +9300,37 @@ function clDraw(){
       ctxC.strokeStyle = col; ctxC.lineWidth = lw; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round'; ctxC.stroke();
     };
     draw(segB, colB, lwB); draw(segF, colF, lwF);
+  }
+  /* 同 strokeSurf，但把同类的相邻点串成一条连续折线再描 —— 虚线样式才不会在每段起点重新开始
+     （dash 周期 [4,3] 比很多小线段还长，逐段描会出现长短不一、疏密不齐的虚线）。
+     可见性在一小段内变化时，以段中点为分界，两段折线在此相接，不留缺口。 */
+  function strokePoly(pts, cls, colF, lwF, colB, lwB, prj, dash){
+    var PJ = prj || W3, runs = [], cur = null, curCls = 0;
+    function flush(){ if (cur && cur.length > 1) runs.push([curCls, cur]); cur = null; }
+    for (var i = 0; i < pts.length; i++) {
+      var q = pts[i]; if (!q) { flush(); continue; }
+      var c = cls(q), sc = PJ(q);
+      if (c === 0 || sc.v <= 0.05) { flush(); continue; }
+      if (cur && c !== curCls) {
+        var lp = cur[cur.length - 1];
+        var mid = { x: (lp.x + sc.x)/2, y: (lp.y + sc.y)/2, v: Math.min(lp.v, sc.v) };
+        cur.push(mid); flush(); cur = [mid, sc]; curCls = c; continue;
+      }
+      if (!cur) { cur = []; curCls = c; }
+      cur.push(sc);
+    }
+    flush();
+    [[2, colB, lwB], [1, colF, lwF]].forEach(function(st){
+      ctxC.save(); if (dash) ctxC.setLineDash(dash); ctxC.lineDashPhase = 0;
+      ctxC.lineJoin = 'round'; ctxC.lineCap = 'round'; ctxC.strokeStyle = st[1]; ctxC.lineWidth = st[2];
+      runs.forEach(function(rw){
+        if (rw[0] !== st[0]) return;
+        ctxC.beginPath();
+        for (var k = 0; k < rw[1].length; k++) { if (k) ctxC.lineTo(rw[1][k].x, rw[1][k].y); else ctxC.moveTo(rw[1][k].x, rw[1][k].y); }
+        ctxC.stroke();
+      });
+      ctxC.restore();
+    });
   }
   /* 每类投影：先画（面），再画（面上的经纬网），再画（面上的投影国界），再画（标准纬线） */
   var RING_SEG = 24, AZIM = Math.PI * 2 / RING_SEG;
@@ -9523,28 +9575,11 @@ function clDraw(){
     });
 
     /* ---- 锥面上的两条母线：中央经线 105°E（洋红实线：展开后图幅的对称轴）与
-       剪口 75°W（橙色虚线：展开后图幅的左右边界）。两线互为对跖经线，在锥面上相差 180° ---- */
-    [{ lon: -75, col: 'rgba(255,150,92,0.98)', lw: 1.8, dash: [4, 3] }].forEach(function(ml){
+       剪开线 75°W（亮黄虚线：展开后图幅的左右边界）。两线互为对跖经线，在锥面上相差 180° ---- */
+    [{ lon: -75, col: 'rgba(255,236,110,0.98)', lw: 1.8, dash: [4, 3] }].forEach(function(ml){
       var ring = [];
-      for (var zi = 90; zi >= -90; zi -= 2) { var q = onConeP(sph(ml.lon, zi)); if (q) ring.push(q); }
-      if (ring.length < 2) return;
-      var segF = [], segB = [];
-      for (var mi = 0; mi + 1 < ring.length; mi++) {
-        var qa = ring[mi], qb2 = ring[mi+1];
-        var ca2 = coneCls(qa), cb2 = coneCls(qb2);
-        if (ca2 !== cb2 || ca2 === 0) continue;
-        var sa2 = W3(qa), sb2 = W3(qb2);
-        if (sa2.v <= 0.05 || sb2.v <= 0.05) continue;
-        (ca2 === 1 ? segF : segB).push([sa2.x, sa2.y, sb2.x, sb2.y]);
-      }
-      [[segB, ml.col.replace('0.95', '0.28').replace('0.98', '0.28'), 1.0], [segF, ml.col, ml.lw]].forEach(function(gd){
-        if (!gd[0].length) return;
-        ctxC.save(); if (ml.dash) ctxC.setLineDash(ml.dash);
-        ctxC.beginPath();
-        for (var gi = 0; gi < gd[0].length; gi++) { ctxC.moveTo(gd[0][gi][0], gd[0][gi][1]); ctxC.lineTo(gd[0][gi][2], gd[0][gi][3]); }
-        ctxC.strokeStyle = gd[1]; ctxC.lineWidth = gd[2]; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round';
-        ctxC.stroke(); ctxC.restore();
-      });
+      for (var zi = 90; zi >= -90; zi -= 1) { var q = onConeP(sph(ml.lon, zi)); if (q) ring.push(q); else ring.push(null); }
+      strokePoly(ring, coneCls, ml.col, ml.lw, 'rgba(255,236,110,0.28)', 1.0, null, ml.dash);
     });
   } else {
     /* ===== 三维圆柱（真实几何，球半径 = 1） =====
@@ -9808,32 +9843,26 @@ function clDraw(){
     /* ---- 横轴 / 斜轴：柱面与球的相切圈（柱坐标里 z = 0 的一圈，柱半径 = 1 时整圈都贴在球面上）。
        柱轴经度 λ₀ 垂直于中央经线子午面（横轴切投影：λ₀ = 中央经线 − 90°）→ U 方向（θ=0）就是中央经线的赤道点。
          · 洋红实线 = 相切圈的「中央经线」半圈（θ ∈ [−90°, 90°]，经过赤道上 117°E 那一点，南北两极之间）；
-         · 橙色虚线 = 相切圈的对跖半圈（经过 63°W）= 剪口（展开后图幅的左右边界）。
+         · 剪开线：横轴见下一段（通过北极的一条母线）；斜轴暂沿用相切圈的对跖半圈。
        正轴没有单条中央经线，不画；割投影时这一圈在球体内部（柱面割入球），改画在球面上（见上方 clSphereMeridian） ---- */
     if (CL.axis !== 'normal' && CL.mode === 0) {
-      [[-Math.PI/2, Math.PI/2, 'rgba(255,96,196,0.95)', 1.9, null, '0.95'],
-       [Math.PI/2, 3*Math.PI/2, 'rgba(255,150,92,0.98)', 1.8, [4, 3], '0.98']].forEach(function(ml2){
+      var halves = [[-Math.PI/2, Math.PI/2, 'rgba(255,96,196,0.95)', 1.9, null, '0.28']];
+      if (CL.axis !== 'transverse') halves.push([Math.PI/2, 3*Math.PI/2, 'rgba(255,236,110,0.98)', 1.8, [4, 3], '0.28']);
+      halves.forEach(function(ml2){
         var ring2 = [];
-        var nHalf = 48;
+        var nHalf = 96;
         for (var zc2 = 0; zc2 <= nHalf; zc2++) { var th2 = ml2[0] + (ml2[1] - ml2[0])*zc2/nHalf; ring2.push([Math.cos(th2)*cr, Math.sin(th2)*cr, 0]); }
-        var segF2 = [], segB2 = [];
-        for (var ck = 0; ck + 1 < ring2.length; ck++) {
-          var qa2 = ring2[ck], qb2 = ring2[ck+1];
-          var ca3 = cylCls(qa2), cb3 = cylCls(qb2);
-          if (ca3 !== cb3 || ca3 === 0) continue;
-          var sa3 = W3C(qa2), sb3 = W3C(qb2);
-          if (sa3.v <= 0.05 || sb3.v <= 0.05) continue;
-          (ca3 === 1 ? segF2 : segB2).push([sa3.x, sa3.y, sb3.x, sb3.y]);
-        }
-        [[segB2, ml2[2].replace(ml2[5], '0.28'), 1.0], [segF2, ml2[2], ml2[3]]].forEach(function(gd){
-          if (!gd[0].length) return;
-          ctxC.save(); if (ml2[4]) ctxC.setLineDash(ml2[4]);
-          ctxC.beginPath();
-          for (var gi = 0; gi < gd[0].length; gi++) { ctxC.moveTo(gd[0][gi][0], gd[0][gi][1]); ctxC.lineTo(gd[0][gi][2], gd[0][gi][3]); }
-          ctxC.strokeStyle = gd[1]; ctxC.lineWidth = gd[2]; ctxC.lineJoin = 'round'; ctxC.lineCap = 'round';
-          ctxC.stroke(); ctxC.restore();
-        });
+        strokePoly(ring2, cylCls, ml2[2], ml2[3], ml2[2].replace(/0\.\d+\)$/, ml2[5] + ')'), 1.0, W3C, ml2[4]);
       });
+    }
+    /* ---- 横轴切投影的剪开线（亮黄虚线）= 通过北极的一条母线。
+       圆柱只能沿母线剪开展平；母线是平行于柱轴的直线，横轴时柱轴垂直于中央经线子午面，
+       所以这条母线过北极 (0,0,1)、方向平行于柱轴 → 垂直于 117°E，是柱面上 27°E / 153°W 那条经线的投影。
+       柱坐标里北极在 (0, −r, 0)（V = −z），母线 = (0, −r, z)，z 从顶圈到底圈 ---- */
+    if (CL.axis === 'transverse' && CL.mode === 0) {
+      var genCut = [];
+      for (var gi = 0; gi <= 24; gi++) genCut.push([0, -cr, top - (top - bot)*gi/24]);
+      strokePoly(genCut, cylCls, 'rgba(255,236,110,0.98)', 1.8, 'rgba(255,236,110,0.28)', 1.0, W3C, [4, 3]);
     }
     /* ---- 横轴（GK）：3° 分带的两条界线 114°E / 120°E 在柱面上的投影（青色虚线）。
        球面一侧用同款虚线的洋红画在地球上（见下方），虚实对应：球上洋红虚线 → 柱面青色虚线 ---- */
@@ -9992,10 +10021,10 @@ function clSync(){
 
 /* 字幕文案：按投影类别（及切 / 割）给出。key = kind 或 kind + ':' + mode；没有文案的类别不显示字幕 */
 var CL_CAPTION = {
-  'cone:1': '割圆锥就是圆锥面与球交于两条纬线，对应投影中的<i class="c-green">两条标准纬线</i>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <i class="c-cyan">105°E</i> 作<i class="c-mag">中央经线</i>，以保持图幅竖直对称，剪口落在 <i class="c-org">75°W</i>，国土整体处于扇面角向中段，这是中央经线的由来。',
-  'cyl:0:transverse': 'GK 的圆柱沿<i class="c-mag">中央经线</i>相切，剪口落在对跖经线（<i class="c-mag">117°E</i> → <i class="c-org">63°W</i>），展开后成为图幅左右边界；而实际只用中央经线两侧 <i class="c-cyan">3°</i>。',
-  'cyl:1:transverse': 'GK 的圆柱沿<i class="c-mag">中央经线</i>相切，剪口落在对跖经线（<i class="c-mag">117°E</i> → <i class="c-org">63°W</i>），展开后成为图幅左右边界；而实际只用中央经线两侧 <i class="c-cyan">3°</i>。',
-  'cone:0': '切圆锥就是圆锥面与球切于一条纬线，对应投影中的<i class="c-green">一条标准纬线</i>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <i class="c-cyan">105°E</i> 作<i class="c-mag">中央经线</i>，以保持图幅竖直对称，剪口落在 <i class="c-org">75°W</i>，国土整体处于扇面角向中段，这是中央经线的由来。'
+  'cone:1': '割圆锥就是圆锥面与球交于两条纬线，对应投影中的<i class="c-green">两条标准纬线</i>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <i class="c-cyan">105°E</i> 作<i class="c-mag">中央经线</i>，以保持图幅竖直对称，<i class="c-cut">剪开线</i>落在 <i class="c-cut">75°W</i>，国土整体处于扇面角向中段，这是中央经线的由来。',
+  'cyl:0:transverse': 'GK 的圆柱沿<i class="c-mag">中央经线</i>相切，再沿通过北极、垂直于<i class="c-mag">中央经线</i>的一条<i class="c-cut">母线</i>剪开展平；而实际只用中央经线两侧 <i class="c-cyan">3°</i>。',
+  'cyl:1:transverse': 'GK 的圆柱沿<i class="c-mag">中央经线</i>相切，<i class="c-cut">剪开线</i>落在对跖经线（<i class="c-mag">117°E</i> → <i class="c-cut">63°W</i>），展开后成为图幅左右边界；而实际只用中央经线两侧 <i class="c-cyan">3°</i>。',
+  'cone:0': '切圆锥就是圆锥面与球切于一条纬线，对应投影中的<i class="c-green">一条标准纬线</i>。圆锥必须沿一条经线剪开才能展平形成平面，中国取 <i class="c-cyan">105°E</i> 作<i class="c-mag">中央经线</i>，以保持图幅竖直对称，<i class="c-cut">剪开线</i>落在 <i class="c-cut">75°W</i>，国土整体处于扇面角向中段，这是中央经线的由来。'
 };
 var clCapKey = null;
 /* 字幕始终位于底部参数面板之上（面板高度随窗口 / 参数行数变化） */
@@ -10013,11 +10042,46 @@ function clCaption(){
   if (key === clCapKey) return;                 /* 同一条字幕不重复播放动画 */
   clCapKey = key;
   if (!key) { el.classList.remove('show'); el.innerHTML = ''; return; }
-  clCaptionType(CL_CAPTION[key]);
+  clCaptionType(CL_CAPTION[key], key);
+}
+/* 字幕末尾可展开的参考出处（不显示引文原文，只给出处与链接）。
+   key 与 CL_CAPTION 相同；cite = 出处一行，link = 链接文字 */
+var CL_CAPTION_REF = {
+  'cyl:0:transverse': {
+    cite: '<b>《工程测量》</b>　陈秀忠、常玉奎、金荣耀．清华大学出版社，2013．第 1 章，图 1-5',
+    link: '查看原文 PDF ↗',
+    url: 'https://www.tup.tsinghua.edu.cn/upload/books/yz/050819-02.pdf'
+  },
+  'cone:1': {
+    cite: '<b>《圆锥投影》</b>　ArcGIS Desktop 在线帮助（Esri）',
+    link: '查看原文 ↗',
+    url: 'https://desktop.arcgis.com/zh-cn/arcmap/latest/map/projections/conic-projections.htm'
+  }
+};
+function clRefAttach(key){
+  var el = document.getElementById('clSubtitle'), ref = CL_CAPTION_REF[key];
+  if (!el || !ref) return;
+  var btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'pp-f-btn cl-ref-btn';
+  btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'clRef');
+  btn.title = '展开/收起参考'; btn.setAttribute('aria-label', '展开参考');
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  var box = document.createElement('div');
+  box.className = 'cl-ref'; box.id = 'clRef'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<div class="cl-ref-src"><span>' + ref.cite + '</span>'
+    + '<a href="' + ref.url + '" target="_blank" rel="noopener noreferrer">' + ref.link + '</a></div>';
+  btn.addEventListener('click', function(){
+    var open = !box.classList.contains('is-open');
+    box.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? '收起参考' : '展开参考');
+    box.setAttribute('aria-hidden', String(!open));
+  });
+  el.appendChild(btn); el.appendChild(box);
 }
 /* 学校选址 stSubtitle 同款：逐字打字 + 光标；<em>…</em> 高亮随打字进度出现 */
 var CL_CAP_TIMER = 0;
-function clCaptionType(html){
+function clCaptionType(html, key){
   var el = document.getElementById('clSubtitle'); if (!el) return;
   clearInterval(CL_CAP_TIMER);
   el.classList.remove('show');
@@ -10034,6 +10098,7 @@ function clCaptionType(html){
       clearInterval(CL_CAP_TIMER);
       t.innerHTML = html;
       var c = el.querySelector('.cl-caret'); if (c) c.remove();
+      clRefAttach(key);                            /* 打字结束：字幕末尾挂上「展开参考」 */
       return;
     }
     t.innerHTML = clSliceEm(html, i);
