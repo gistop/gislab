@@ -13,11 +13,16 @@
   <div class="stage">
     <canvas id="view"></canvas>
 
-    <!-- 左上标题 -->
+    <!-- 左上标题（被 GIS Lab 的「数字高程模型」页以 ?embed=1 嵌入时隐藏） -->
     <div class="stage-head">
       <h1>等高线从哪来</h1>
       <p>水平面切过山体，交线投到平面</p>
     </div>
+    <script>
+      if (/[?&]embed=1/.test(location.search)) {
+        var h = document.querySelector('.stage-head'); if (h) h.style.display = 'none';
+      }
+    </script>
 
     <!-- 高度刻度轴 -->
     <div class="elev-axis" id="elevAxis" aria-label="高程刻度">

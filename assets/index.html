@@ -2055,6 +2055,7 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .qs-rank { display: flex; flex-direction: column; gap: 3px; max-height: 210px; overflow-y: auto; padding-right: 2px; }
 .qs-rank-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 7px; cursor: pointer; }
 .qs-rank-item:hover { background: rgb(255 255 255 / 5%); }
+.qs-rank-item.is-on { background: rgb(55 213 239 / 14%); box-shadow: inset 0 0 0 1px rgb(55 213 239 / 55%); }
 .qs-rank-item .rk { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 600 10px/1 var(--font-body); color: var(--brass); border: 1px solid rgb(226 185 121 / 40%); background: rgb(226 185 121 / 10%); }
 .qs-rank-item .rm { flex: 1; min-width: 0; }
 .qs-rank-item .rm .n { font-size: 11px; color: var(--text); }
@@ -2144,6 +2145,26 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 .st-stepsbar.st-sub-only .st-sub { margin-bottom: 0; }
 /* 透视投影页：没有右侧栏，字幕相对舞台居中；bottom 由脚本按参数面板高度设置 */
 .pp-subbar { left: 50%; }
+/* 遥感影像页：字幕贴页面底部居中，抬到底部说明条上方 */
+#rsStage { position: relative; }
+#rsStage .rs-subbar { left: 50%; bottom: 64px; max-width: calc(100% - 60px); pointer-events: none; z-index: 6; }
+/* 数字高程模型页：字幕贴页面底部居中 */
+#demStage { position: relative; }
+#demStage .dem-subbar { left: 50%; bottom: 18px; max-width: calc(100% - 60px); pointer-events: none; z-index: 6; }
+/* 栅格编辑页：字幕贴地图底部居中，避开左下角图例条 */
+#reStage .re-subbar { left: 50%; bottom: 58px; max-width: calc(100% - 60px); }
+/* 矢量编辑页：字幕贴地图区底部居中（地图带下方是统计栏） */
+.vc-mapwrap .vc-subbar { left: 50%; bottom: 16px; max-width: calc(100% - 120px); }
+/* 地图设计与排版页：字幕贴版面区底部居中 */
+.lo-board-wrap .lo-subbar { left: 50%; bottom: 18px; }
+.lo-board-wrap .lo-subbar .st-sub {
+  width: auto; max-width: 600px; padding: 9px 24px;
+  font-size: 14px; line-height: 1.65; letter-spacing: .03em;
+  background: rgb(8 11 15 / 88%); border-color: rgb(226 185 121 / 42%);
+  box-shadow: 0 10px 26px -14px rgb(0 0 0 / 80%);
+}
+/* 地图设计与排版页：字幕在版面区底部、参数条上方居中（left 50% 相对 wrap） */
+.lo-board-wrap .lo-subbar { left: 50%; bottom: 108px; }
 /* 矢量与栅格页：地图底部没有图例条和参数面板，字幕贴底居中 */
 .vrg-subbar { left: 50%; bottom: 18px; }
 /* 几何校正页：字幕挂在图面区（含左侧工具条），相对两图区域居中；bottom 固定在数据标签上方 */
@@ -3503,20 +3524,19 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   display: flex;
   background: radial-gradient(circle at 42% 40%, #11151a 0%, #0a0d11 62%, #06080b 100%);
 }
-/* 版面区：居中承载标尺 + 纸张 */
+/* 版面区：标尺像 ArcGIS Pro / CTEarth 一样钉在版面区顶部和左侧，纸张居中 */
 .lo-board-wrap {
   flex: 1 1 auto; min-width: 0;
-  display: flex; align-items: center; justify-content: center;
-  padding: 26px 196px 130px 26px;   /* 右让面板、下让参数条；纸张在剩余空间居中 */
+  position: relative;
   overflow: hidden;
+  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  cursor: grab;
+  touch-action: none;
 }
-@media (max-width: 1020px) {
-  /* 平板：面板更窄（158px+间隙），让出足够空间 */
-  .lo-board-wrap { padding: 22px 176px 118px 22px; }
-}
+.lo-board-wrap.is-panning { cursor: grabbing; }
 @media (max-width: 760px) {
   /* 手机：元素面板改为底部抽屉（默认收起，点右上按钮展开） */
-  .lo-board-wrap { padding: 16px 12px 148px 16px; max-width: 100vw; overflow: hidden; }
   .lo-stage .lo-side {
     top: auto; bottom: 92px; right: 8px; left: 8px;
     width: auto; max-height: 46%;
@@ -3527,16 +3547,16 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
 }
 .lo-board {
   position: relative;
-  /* 宽高由 JS 按纸张比例与可用空间计算 */
+  /* 宽高由 JS 计算；flex 自动居中 */
 }
-/* ---- 标尺 ---- */
-.lo-ruler { position: absolute; display: block; }
-.lo-ruler-h { left: 0; bottom: 100%; margin-bottom: 0; }
-.lo-ruler-v { top: 0; right: 100%; }
+/* ---- 标尺：钉在版面区顶部 / 左侧（不随纸张移动），刻度铺满版面区 ---- */
+.lo-ruler { position: absolute; display: block; z-index: 3; pointer-events: none; }
+.lo-ruler-h { left: 26px; top: 0; }
+.lo-ruler-v { left: 0; top: 26px; }
 .lo-ruler-corner {
-  position: absolute;
-  right: 100%; bottom: 100%;
-  width: 26px; height: 20px;
+  position: absolute; left: 0; top: 0;
+  width: 26px; height: 26px; z-index: 4;
+  background: rgb(10 13 17 / 92%);
   border-right: 1px solid rgb(255 255 255 / 9%);
   border-bottom: 1px solid rgb(255 255 255 / 9%);
 }
@@ -3770,7 +3790,6 @@ body.sidebar-collapsed .sidebar { width: 0; border-right-width: 0; }
   .lo-params .sld output { min-width: 76px; font-size: 11px; }
 }
 @media (max-width: 760px) {
-  .lo-board-wrap { padding: 12px 12px 150px 8px; }
   .lo-side {
     position: absolute; top: 10px; right: 10px;
     width: 140px; max-height: 46%;
@@ -5084,29 +5103,7 @@ body.drawer-open { overflow: hidden; }
         <div class="view" data-demo="acquire" data-sub="ac-vrg">
           <div class="map-stage vrg-stage" id="vrgStage">
 
-            <!-- 顶栏：四步进度 -->
-            <div class="vrg-steps" role="tablist" aria-label="矢量与栅格 学习步骤">
-              <button class="vrg-step" data-step="0" role="tab" aria-selected="true">
-                <span class="vrg-step-n">1</span>
-                <span class="vrg-step-t">矢量与栅格</span>
-              </button>
-              <span class="vrg-step-line" aria-hidden="true"></span>
-              <button class="vrg-step" data-step="1" role="tab" aria-selected="false">
-                <span class="vrg-step-n">2</span>
-                <span class="vrg-step-t">栅格化</span>
-              </button>
-              <span class="vrg-step-line" aria-hidden="true"></span>
-              <button class="vrg-step" data-step="2" role="tab" aria-selected="false">
-                <span class="vrg-step-n">3</span>
-                <span class="vrg-step-t">代价</span>
-              </button>
-              <span class="vrg-step-line" aria-hidden="true"></span>
-              <button class="vrg-step" data-step="3" role="tab" aria-selected="false">
-                <span class="vrg-step-n">4</span>
-                <span class="vrg-step-t">等高线</span>
-              </button>
-            </div>
-
+            <!-- 顶栏：单步（原「地形的表达」已独立成「数字高程模型」页） -->
             <!-- 主体：左画布 + 右面板 -->
             <div class="vrg-main" id="vrgMain">
 
@@ -5166,9 +5163,7 @@ body.drawer-open { overflow: hidden; }
                   </aside>
                 </div>
                 <!-- 步骤1-2：OpenLayers 真实底图（矢量 + 栅格合成一张地图） -->
-                <div class="vrg-olmap" id="vrgOlMap" hidden></div>
                 <div class="vrg-olmap" id="vrgRasMap" hidden></div>
-                <canvas class="vrg-pixcv" id="vrgPixCv" hidden aria-hidden="true"></canvas>
                 <!-- 右下角控件组（同核密度页：底图切换 + 缩放 +/- 竖排一体化胶囊）；仅步骤1-2显示 -->
                 <div class="ss-ctrl-stack vrg-ctrl-stack" id="vrgCtrlStack" hidden>
                   <div class="ss-bm" id="vrgBm" data-vrg-bm role="group" aria-label="底图切换">
@@ -5188,149 +5183,6 @@ body.drawer-open { overflow: hidden; }
                     <button class="ol-zoom-out" type="button" aria-label="缩小">−</button>
                   </div>
                 </div>
-                <!-- 步骤1：悬浮「图层列表」（类 ArcGIS Pro / QGIS：复选框 + 名称 + 齿轮展开详细设置） -->
-                <div class="vrg-float" id="vrgFloat" hidden>
-                  <div class="vrg-layers" id="vrgLayers" role="group" aria-label="图层列表">
-                    <div class="vrg-layers-head">图层</div>
-
-                    <!-- 矢量：辖区 -->
-                    <div class="vrg-lyr" data-lyr="polygon">
-                      <div class="vrg-lyr-row">
-                        <label class="vrg-chk vrg-chk-sm" for="vrgLayPolygon"><input type="checkbox" id="vrgLayPolygon" data-layer="polygon" checked><span class="vrg-chk-box" aria-hidden="true"></span><span class="vrg-chk-t">辖区</span></label>
-                        <span class="vrg-lyr-kind">面</span>
-                        <button class="vrg-gear" type="button" aria-expanded="false" aria-label="辖区 设置" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-                      </div>
-                      <div class="vrg-lyr-body" hidden><div class="vrg-lyr-meta">面 · 1 个要素</div><div class="vrg-lyr-desc">Valais（瓦莱州）边界 · geoBoundaries ADM1</div></div>
-                    </div>
-
-                    <!-- 矢量：湖泊 -->
-                    <div class="vrg-lyr" data-lyr="lake">
-                      <div class="vrg-lyr-row">
-                        <label class="vrg-chk vrg-chk-sm" for="vrgLayLake"><input type="checkbox" id="vrgLayLake" data-layer="lake" checked><span class="vrg-chk-box" aria-hidden="true"></span><span class="vrg-chk-t">湖泊</span></label>
-                        <span class="vrg-lyr-kind">面</span>
-                        <button class="vrg-gear" type="button" aria-expanded="false" aria-label="湖泊 设置" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-                      </div>
-                      <div class="vrg-lyr-body" hidden><div class="vrg-lyr-meta">面 · 4 个要素</div><div class="vrg-lyr-desc">Le Léman · Lac de Neuchâtel · Thunersee · Brienzersee（OSM）</div></div>
-                    </div>
-
-                    <!-- 矢量：道路 -->
-                    <div class="vrg-lyr" data-lyr="line">
-                      <div class="vrg-lyr-row">
-                        <label class="vrg-chk vrg-chk-sm" for="vrgLayLine"><input type="checkbox" id="vrgLayLine" data-layer="line" checked><span class="vrg-chk-box" aria-hidden="true"></span><span class="vrg-chk-t">道路</span></label>
-                        <span class="vrg-lyr-kind">线</span>
-                        <button class="vrg-gear" type="button" aria-expanded="false" aria-label="道路 设置" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-                      </div>
-                      <div class="vrg-lyr-body" hidden><div class="vrg-lyr-meta">线 · 3 个要素</div><div class="vrg-lyr-desc">A9 · A12 · A21（OSM 主干道）</div></div>
-                    </div>
-
-                    <!-- 矢量：点 -->
-                    <div class="vrg-lyr" data-lyr="point">
-                      <div class="vrg-lyr-row">
-                        <label class="vrg-chk vrg-chk-sm" for="vrgLayPoint"><input type="checkbox" id="vrgLayPoint" data-layer="point" checked><span class="vrg-chk-box" aria-hidden="true"></span><span class="vrg-chk-t">点</span></label>
-                        <span class="vrg-lyr-kind">点</span>
-                        <button class="vrg-gear" type="button" aria-expanded="false" aria-label="点 设置" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-                      </div>
-                      <div class="vrg-lyr-body" hidden><div class="vrg-lyr-meta">点 · 8 个要素</div><div class="vrg-lyr-desc">7 城镇（Brig · Visp · Sierre · Zermatt · Martigny · Sion · Monthey）+ Weisshorn 峰</div></div>
-                    </div>
-
-                    <!-- 矢量：节点（顶点） -->
-                    <div class="vrg-lyr" data-lyr="vertex">
-                      <div class="vrg-lyr-row">
-                        <label class="vrg-chk vrg-chk-sm" for="vrgVertChk"><input type="checkbox" id="vrgVertChk"><span class="vrg-chk-box" aria-hidden="true"></span><span class="vrg-chk-t">节点（顶点）</span></label>
-                        <span class="vrg-lyr-kind">顶点</span>
-                        <button class="vrg-gear" type="button" aria-expanded="false" aria-label="节点 设置" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-                      </div>
-                      <div class="vrg-lyr-body" hidden><div class="vrg-lyr-meta">顶点 · 4994 个</div><div class="vrg-lyr-desc">全部要素的坐标点：线按段拆、面按环拆</div></div>
-                    </div>
-
-                    <!-- 栅格：高程 DEM（齿轮 → 详细设置） -->
-                    <div class="vrg-lyr vrg-lyr-cog" data-lyr="cog">
-                      <div class="vrg-lyr-row">
-                        <label class="vrg-chk vrg-chk-sm" for="vrgCogChk"><input type="checkbox" id="vrgCogChk" checked><span class="vrg-chk-box" aria-hidden="true"></span><span class="vrg-chk-t">高程 DEM</span></label>
-                        <span class="vrg-lyr-kind">栅格</span>
-                        <button class="vrg-gear" type="button" aria-expanded="false" aria-controls="vrgFloatRas" aria-label="高程 DEM 设置" title="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-                      </div>
-                      <div class="vrg-lyr-body vrg-fras" id="vrgFloatRas" hidden>
-                        <div class="vrg-dem" role="group" aria-label="DEM 数据源">
-                          <span class="vrg-dem-t">DEM</span>
-                          <div class="vrg-dem-btns" id="vrgDemBtns">
-                            <button data-dem="terrarium" aria-pressed="true" title="AWS Terrarium 拼接（~6 m）">Terrarium</button>
-                            <button data-dem="copernicus" aria-pressed="false" title="Copernicus GLO-30（30 m）">Copernicus</button>
-                            <button data-dem="srtm" aria-pressed="false" title="SRTM GL1（30 m）">SRTM</button>
-                          </div>
-                        </div>
-                        <div class="vrg-dem" role="group" aria-label="直方图拉伸方式">
-                          <span class="vrg-dem-t">拉伸</span>
-                          <div class="vrg-dem-btns" id="vrgStretchBtns">
-                            <button data-stretch="linear" aria-pressed="true" title="全值域线性拉伸（min–max）">全值域</button>
-                            <button data-stretch="pct2" aria-pressed="false" title="2%–98% 线性拉伸（裁掉两端极端值）">2–98%</button>
-                            <button data-stretch="hist" aria-pressed="false" title="直方图均衡（按累积频率重新映射，色彩更丰富）">均衡</button>
-                          </div>
-                        </div>
-                        <label class="vrg-chk" for="vrgMosaicChk">
-                          <input type="checkbox" id="vrgMosaicChk">
-                          <span class="vrg-chk-box" aria-hidden="true"></span>
-                          <span class="vrg-chk-t">马赛克（不插值）</span>
-                        </label>
-                        <label class="vrg-opa" for="vrgOpaRange">
-                          <span class="vrg-opa-t">透明度</span>
-                          <input type="range" id="vrgOpaRange" min="0" max="100" step="1" value="90">
-                          <output class="vrg-opa-v" id="vrgOpaOut">90%</output>
-                        </label>
-                        <label class="vrg-chk" for="vrgPixValChk">
-                          <input type="checkbox" id="vrgPixValChk">
-                          <span class="vrg-chk-box" aria-hidden="true"></span>
-                          <span class="vrg-chk-t">显示像元值</span>
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-
-                  <button class="vrg-attbtn" id="vrgAttrBtn" type="button" aria-expanded="false" aria-controls="vrgAttr">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-                    <span>属性表</span>
-                    <i class="vrg-attbtn-n" id="vrgAttrN">16</i>
-                  </button>
-                </div>
-                <!-- 属性表面板 -->
-                <div class="vrg-attr" id="vrgAttr" hidden>
-                  <div class="vrg-attr-head">
-                    <div class="vrg-attr-tabs" id="vrgAttrTabs" role="tablist" aria-label="矢量图层">
-                      <button role="tab" data-layer="point" aria-selected="true">点</button>
-                      <button role="tab" data-layer="line" aria-selected="false">线</button>
-                      <button role="tab" data-layer="polygon" aria-selected="false">面</button>
-                    </div>
-                    <button class="vrg-attr-close" id="vrgAttrClose" type="button" title="关闭属性表" aria-label="关闭属性表">
-                      <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                    </button>
-                  </div>
-                  <div class="vrg-attr-hint">单击选中 · 双击定位到该要素</div>
-                  <div class="vrg-attr-body" id="vrgAttrBody"></div>
-                </div>
-                <!-- 步骤5：三维版（Three.js via iframe，需要 http 服务） -->
-                <iframe class="vrg3d-frame" id="vrg3dFrame" title="等高线三维演示"
-                        referrerpolicy="no-referrer" hidden></iframe>
-                <div class="vrg3d-need" id="vrg3dNeed" hidden>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 20h18M6 20l3-9 3 5 3-7 3 11"/>
-                  </svg>
-                  <h3>三维等高线需要本地服务</h3>
-                  <p>Three.js 用 ES module 加载，<code>file://</code> 下浏览器会拦截。</p>
-                  <p>双击 <code>scripts\start.vbs</code> 从本地服务打开页面，就能看到可旋转的三维地形。</p>
-                  <p class="vrg3d-fallback">下面先用平面版代替。</p>
-                </div>
-
-                <!-- 步骤1：坐标浮动标签 -->
-                <div class="vrg-coord" id="vrgCoord" hidden>
-                  <div class="vrg-coord-row">
-                    <span class="vrg-coord-k">X</span><span class="vrg-coord-v" id="vrgCx">7.654637</span>
-                  </div>
-                  <div class="vrg-coord-row">
-                    <span class="vrg-coord-k">Y</span><span class="vrg-coord-v" id="vrgCy">45.975928</span>
-                  </div>
-                  <div class="vrg-coord-note">第 6 位小数 ≈ 10 厘米</div>
-                </div>
-
                 <!-- 步骤3：栅格化图层开关（四组：原始矢量 / 矢量转栅格 / 栅格转矢量 / 辅助参考） -->
                 <div class="vrg-rulebar" id="vrgRulebar" hidden>
                   <div class="vrg-chainhd">
@@ -5361,31 +5213,6 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </div>
 
-                <!-- 步骤4：代价 -->
-                <div class="vrg-costbar" id="vrgCostbar" hidden>
-                  <span class="vrg-cost-item">格数 <b id="vrgCostCells">—</b></span>
-                  <span class="vrg-cost-item">文件 <b id="vrgCostSize">—</b></span>
-                  <span class="vrg-cost-item">精确度 <b id="vrgCostAcc">—</b></span>
-                </div>
-
-                <!-- 步骤5：等高线 -->
-                <div class="vrg-contourbar" id="vrgContourbar" hidden>
-                  <label class="vrg-cb-row">
-                    <span>切面高度</span>
-                    <input type="range" id="vrgAlti" min="0" max="100" value="55">
-                    <output id="vrgAltiVal">900 m</output>
-                  </label>
-                  <label class="vrg-cb-row">
-                    <span>等高距</span>
-                    <input type="range" id="vrgInterval" min="0" max="3" value="2">
-                    <output id="vrgIntervalVal">225 m</output>
-                  </label>
-                  <div class="vrg-cb-btns">
-                    <button class="vrg-cbtn" id="vrgFlat" type="button">压成平面</button>
-                  </div>
-                </div>
-              </div>
-
               <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；贴地图底部居中 -->
               <div class="st-stepsbar st-sub-only vrg-subbar" id="vrgSubBar">
                 <div class="st-sub" id="vrgSub" aria-live="polite"></div>
@@ -5394,66 +5221,9 @@ body.drawer-open { overflow: hidden; }
               <!-- 右侧面板 -->
               <aside class="vrg-panel">
 
-                <!-- 步骤1：真实要素（点 / 线 / 面） -->
+                <!-- 步骤1：栅格化 -->
                 <div class="vrg-pane" data-pane="0">
-                  <div class="vrg-pane-title">真实矢量要素 <span class="vrg-src-tag" id="vrgVecSrc">点 · 线 · 面</span></div>
-                  <div class="vrg-featlist" id="vrgFeatList"></div>
-                  <div class="vrg-pane-note">
-                    每个要素 = 类型 + 一串坐标 + 属性；<br>
-                    <b>这就是矢量数据的全部</b>。
-                  </div>
-                  <div class="vrg-json-toggle" id="vrgJsonToggle">
-                    <span>看看它存成什么样</span>
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-                  </div>
-                  <pre class="vrg-json" id="vrgJson" hidden></pre>
-
-                  <!-- 两类空间数据：矢量 vs 栅格 -->
-                  <div class="vrg-ctable" role="table" aria-label="矢量与栅格对比">
-                    <div class="vrg-ct-head" role="row">
-                      <span role="columnheader">GIS 用两类空间数据描述真实世界</span>
-                    </div>
-                    <div class="vrg-ct-head vrg-ct-head2" role="row">
-                      <span role="columnheader">层级</span>
-                      <span role="columnheader">矢量</span>
-                      <span role="columnheader">栅格</span>
-                    </div>
-                    <div class="vrg-ct-row" role="row">
-                      <span role="rowheader">几何基元</span>
-                      <span role="cell">点、线、面</span>
-                      <span role="cell">像元（可聚合成点 / 线 / 面状分布）</span>
-                    </div>
-                    <div class="vrg-ct-row" role="row">
-                      <span role="rowheader">位置编码</span>
-                      <span role="cell">显式坐标：点为单坐标对，线 / 面为坐标链</span>
-                      <span role="cell">定位隐含：行列号 + 原点 + 像元大小</span>
-                    </div>
-                    <div class="vrg-ct-row" role="row">
-                      <span role="rowheader">值存储</span>
-                      <span role="cell">几何要素 + 要素属性表</span>
-                      <span role="cell">像元矩阵，逐格存属性值</span>
-                    </div>
-                  </div>
-
-                  <!-- COG 栅格参数 -->
-                  <div class="vrg-cog-block">
-                    <div class="vrg-pane-title">真实 COG 栅格 <span class="vrg-src-tag" id="vrgCogSrc">Copernicus DEM</span></div>
-                    <div class="vrg-gridinfo">
-                      <div class="vrg-gi-row"><span>尺寸</span><b id="vrgGiGrid">717 × 458</b></div>
-                      <div class="vrg-gi-row"><span>像元</span><b id="vrgGiSize">~5 m</b></div>
-                      <div class="vrg-gi-row"><span>总像元</span><b id="vrgGiCount">328,386</b></div>
-                      <div class="vrg-gi-row"><span>高程范围</span><b id="vrgGiElev">2714 – 4447 m</b></div>
-                    </div>
-                    <div class="vrg-pane-note">
-                      文件路径：<code id="vrgCogPath">assets/vrg/dem_weisshorn.tif</code>（Cloud Optimized GeoTIFF）<br>
-                      每个像元存<b>一个数</b>（高程，float32）——它就是 DEM。
-                    </div>
-                  </div>
-                </div>
-
-                <!-- 步骤2：栅格化 -->
-                <div class="vrg-pane" data-pane="1" hidden>
-                  <div class="vrg-pane-title">栅格化：同一片湖，三种分辨率</div>
+                  <div class="vrg-pane-title">湖、建筑、道路：矢量表还是栅格表？</div>
                   <div class="vrg-compare" id="vrgCompare"></div>
                   <div class="vrg-pane-note" id="vrgRuleNote">
                     矢量湖面 → 栅格：<b>像元越小，边界越精细</b>，但格数按<b>平方</b>增长。<br>
@@ -5461,51 +5231,32 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </div>
 
-                <!-- 步骤3：代价 -->
-                <div class="vrg-pane" data-pane="2" hidden>
-                  <div class="vrg-pane-title">格网越细，代价越大</div>
-                  <div class="vrg-slider-row">
-                    <label>格边长</label>
-                    <input type="range" id="vrgRes" min="0" max="100" value="50">
-                    <output id="vrgResVal">30 m</output>
-                  </div>
-                  <div class="vrg-pane-note">
-                    格边长减半 → 格数 <b>×4</b>，文件 <b>×4</b>。<br>
-                    精度涨了，但混合像元依然存在。
-                  </div>
-                  <div class="vrg-method">
-                    <div class="vrg-method-title">放大 2 倍：两种重采样的差别</div>
-                    <div class="vrg-method-btns">
-                      <button class="vrg-mbtn" data-method="nearest" aria-pressed="true">最近邻</button>
-                      <button class="vrg-mbtn" data-method="bilinear" aria-pressed="false">双线性</button>
-                    </div>
-                    <canvas id="vrgResCv" class="vrg-rescv"></canvas>
-                    <div class="vrg-method-note" id="vrgMethodNote">最近邻只抄原值，块状感</div>
-                  </div>
-                </div>
-
-                <!-- 步骤4：等高线 -->
-                <div class="vrg-pane" data-pane="3" hidden>
-                  <div class="vrg-pane-title">等高线从哪来</div>
-                  <div class="vrg-pane-note">
-                    每个格子存一个高程值——<b>这就是 DEM</b>。<br>
-                    水平面去切这座山：<b>切到的地方连成线</b>，投影到平面就是等高线。
-                  </div>
-                  <div class="vrg-gridinfo">
-                    <div class="vrg-gi-row"><span>山体最高</span><b id="vrgCtrMax">—</b></div>
-                    <div class="vrg-gi-row"><span>最低</span><b id="vrgCtrMin">—</b></div>
-                    <div class="vrg-gi-row"><span>切面高度</span><b id="vrgCtrLevel">—</b></div>
-                    <div class="vrg-gi-row"><span>等高线条数</span><b id="vrgCtrLines">—</b></div>
-                  </div>
-                  <div class="vrg-pane-note">
-                    拖<b>切面高度</b>，看这条线在山体上上下移动；<br>
-                    调<b>等高距</b>，线变密或变疏。
-                  </div>
-                </div>
-
               </aside>
             </div>
 
+          </div>
+        </div>
+
+        <!-- ============ 数据获取与生成 · 数字高程模型（原「地形的表达」独立成页） ============ -->
+        <div class="view" data-demo="acquire" data-sub="ac-dem">
+          <div class="map-stage rs-stage" id="demStage">
+            <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；贴页面底部居中 -->
+            <div class="st-stepsbar st-sub-only dem-subbar" id="demSubBar">
+              <div class="st-sub" id="demSub" aria-live="polite"></div>
+            </div>
+            <div class="rs-body" id="demBody">
+              <!-- 加载提示 -->
+              <div class="rs-loading" id="demLoading">
+                <div class="rs-spinner" aria-hidden="true"></div>
+                <span id="demLoadText">正在载入三维地形…</span>
+              </div>
+              <iframe class="rs-frame" id="dem3dFrame" title="等高线三维演示" referrerpolicy="no-referrer"></iframe>
+              <!-- 需要本地服务的提示（file:// 下无法载入 iframe） -->
+              <div class="rs-need-svc" id="dem3dNeed" hidden>
+                <h3>这个演示需要本地服务</h3>
+                <p>三维地形演示需要 http 服务打开页面（直接双击 html 文件无法加载），请用本地服务方式打开。</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -5634,6 +5385,11 @@ body.drawer-open { overflow: hidden; }
               </div>
             </div>
 
+            <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；贴页面底部居中 -->
+            <div class="st-stepsbar st-sub-only rs-subbar" id="rsSubBar">
+              <div class="st-sub" id="rsSub" aria-live="polite"></div>
+            </div>
+
             <!-- 底部说明 -->
             <div class="rs-note" id="rsNote">
               <span class="rs-note-dot"></span>
@@ -5648,6 +5404,10 @@ body.drawer-open { overflow: hidden; }
           <div class="map-stage" id="vcStage">
             <div class="vc-mapwrap" id="vcMapWrap">
               <div id="vcMap"></div>
+              <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；贴地图区底部居中 -->
+              <div class="st-stepsbar st-sub-only vc-subbar" id="vcSubBar">
+                <div class="st-sub" id="vcSub" aria-live="polite"></div>
+              </div>
               <!-- 右下角控件组（同核密度页：底图切换 + 缩放 +/− 竖排胶囊）；OL 的 .ol-zoom 由 JS 移入 -->
               <div class="ss-ctrl-stack vc-ctrl-stack" id="vcCtrlStack">
                 <div class="ss-bm" id="vcBm" role="group" aria-label="底图切换">
@@ -5782,6 +5542,10 @@ body.drawer-open { overflow: hidden; }
                   </div>
                 </div>
                 <div class="ss-legendbar" id="reLegend"></div>
+                <!-- 底部电影字幕（学校选址 .st-sub 同款：逐字打字 + 光标）；贴地图底部居中，抬到图例条上方 -->
+                <div class="st-stepsbar st-sub-only re-subbar" id="reSubBar">
+                  <div class="st-sub" id="reSub" aria-live="polite"></div>
+                </div>
                 <div class="ss-drawer" id="reDrawer">
                   <button class="ss-drawer-btn" id="reDrawerBtn" type="button" aria-expanded="false" aria-controls="reNote" aria-label="展开原理说明">
                     <svg class="ss-drawer-ico ss-ico-in" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5" stroke-dasharray="3.4 2.8"/><path d="M15.5 15.5 8.5 8.5"/><path d="M8.5 13.2V8.5h4.7"/></svg>
@@ -6261,7 +6025,6 @@ body.drawer-open { overflow: hidden; }
                     </div>
                   </div>
                 </div>
-                <div class="ss-legendbar" id="stLegend"></div>
                 <!-- 五张小地图（第 1 步：原始数据；第 2 步：因子着色。点哪张 → 主地图按该因子着色） -->
                 <div class="st-minis" id="stMinis" hidden>
                   <div class="st-mini" data-k="need" title="点击：主地图按「5–14 岁人口密度」着色"><span class="st-mini-tag" data-k="need">学龄人口</span><div class="st-mini-map" id="stMiniNeed"></div></div>
@@ -6300,7 +6063,7 @@ body.drawer-open { overflow: hidden; }
                   <button type="button" data-step="3" aria-pressed="false"><b>3</b><span>加权打分：合成综合得分</span></button>
                   <button type="button" data-step="4" aria-pressed="false"><b>4</b><span>存在问题：自己做要注意什么</span></button>
                 </div></div>
-                <div class="qs-tip" id="stTip">盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。</div>
+                <div class="qs-tip" id="stTip">盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？每个社区都将被评估。左上五张小图对应原始数据：学龄人口（按密度填色）、学校、道路、犯罪点、污染点。</div>
 
                 <div class="st-block" id="stPrep">
                   <div class="ss-panel-title">数据准备（已由系统完成）</div>
@@ -6765,12 +6528,11 @@ body.drawer-open { overflow: hidden; }
                 </div>
               </div>
               <aside class="ss-side" aria-label="网络分析参数">
-                <div class="ss-panel-title">数据 <small id="ssNetDataName">demo_city_network</small></div>
+                <div class="ss-panel-title">数据 <small id="ssNetDataName">lafayette_network (TIGER)</small></div>
                 <label class="ss-row">
                   <span>数据源</span>
                   <div class="ss-btns" id="ssNetSrc">
-                    <button data-src="demo" aria-pressed="true" title="内置虚拟城市路网（165 节点 · 319 边）">虚拟城市</button>
-                    <button data-src="lafayette" aria-pressed="false" title="拉斐特 / 西拉斐特真实路网（TIGER 道路）">拉斐特路网</button>
+                    <button data-src="lafayette" aria-pressed="true" title="拉斐特 / 西拉斐特真实路网（TIGER 道路）">拉斐特路网</button>
                   </div>
                 </label>
                 <label class="ss-row">
@@ -7012,10 +6774,14 @@ body.drawer-open { overflow: hidden; }
 
             <!-- 版面画布区（标尺 + 纸张） -->
             <div class="lo-board-wrap" id="loBoardWrap">
+              <!-- 底部电影字幕：贴版面区底部居中（不挡拖动：pointer-events none） -->
+              <div class="st-stepsbar st-sub-only lo-subbar" id="loSubBar">
+                <div class="st-sub" id="loSub" aria-live="polite"></div>
+              </div>
+              <div class="lo-ruler-corner" aria-hidden="true"></div>
+              <canvas class="lo-ruler lo-ruler-h" id="loRulerH" aria-hidden="true"></canvas>
+              <canvas class="lo-ruler lo-ruler-v" id="loRulerV" aria-hidden="true"></canvas>
               <div class="lo-board" id="loBoard">
-                <div class="lo-ruler-corner" aria-hidden="true"></div>
-                <canvas class="lo-ruler lo-ruler-h" id="loRulerH" aria-hidden="true"></canvas>
-                <canvas class="lo-ruler lo-ruler-v" id="loRulerV" aria-hidden="true"></canvas>
                 <div class="lo-paper" id="loPaper">
                   <div class="lo-guide lo-guide-v" id="loGuideV" hidden></div>
                   <div class="lo-guide lo-guide-h" id="loGuideH" hidden></div>
@@ -7060,7 +6826,7 @@ body.drawer-open { overflow: hidden; }
                 <button class="pbtn" id="loReset" type="button">复位版面</button>
               </div>
               <div class="lo-hint">
-                拖动元素移动 · 右下角缩放<br>地图框内拖动平移、滚轮缩放
+                拖动元素移动 · 空白处拖动平移页面<br>地图框内拖动平移、滚轮缩放
               </div>
             </aside>
 
@@ -7130,6 +6896,7 @@ body.drawer-open { overflow: hidden; }
       icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M12 14.5 8 10.5M12 14.5l4-4"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></svg>',
       subs: [
         { id: "ac-vrg", label: "矢量与栅格", live: true },
+        { id: "ac-dem", label: "数字高程模型", live: true },
         { id: "ac-rs", label: "遥感影像", live: true },
         { id: "ac-landsat", label: "Landsat 影像检索", live: true },
       ]
@@ -10409,8 +10176,8 @@ document.addEventListener('DOMContentLoaded', function(){
    上架前大文件迁 OSS 时改成绝对 URL：
    var WRS_SRC = "https://<你的OSS>/landsat/wrs2-data.js"; */
 var WRS_SRC = "landsat/wrs2-data.js";
-var LS_CENTER = [121.5, 31.2];   /* 上海一带，中国东部常用区域 */
-var LS_ZOOM = 5.6;
+var LS_CENTER = [35.0, 39.0];    /* 土耳其安纳托利亚一带（初始视野） */
+var LS_ZOOM = 5.2;
 
 var LS = {
   map: null, ready: false,
@@ -11579,6 +11346,10 @@ window.addEventListener('gislab:view-edit', function(){
     requestAnimationFrame(function(){
       if (VC.map) VC.map.updateSize();
     });
+    /* 底部电影字幕：仅矢量编辑页（文案与打字函数在另一脚本块，经 window 取） */
+    if (document.querySelector('.view.is-active[data-sub="edit-vec"]') && window.ssSubType && window.VC_TIP) {
+      window.ssSubType($id('vcSub'), window.VC_TIP);
+    }
   });
 });
 document.addEventListener('DOMContentLoaded', function(){
@@ -11664,51 +11435,111 @@ function layoutBoard(){
   if (!wrap || !board || !paper) return;
 
   var ps = paperSize();
-  var gut = 26;                                  /* 标尺宽度 */
-  /* 面板避让已写进 .lo-board-wrap 的 padding，这里直接用 content box */
-  var cs = getComputedStyle(wrap);
-  var padL = parseFloat(cs.paddingLeft) || 0;
-  var padR = parseFloat(cs.paddingRight) || 0;
-  var padT = parseFloat(cs.paddingTop) || 0;
-  var padB = parseFloat(cs.paddingBottom) || 0;
-  var availW = wrap.clientWidth - padL - padR - gut - 6;
-  var availH = wrap.clientHeight - padT - padB - gut - 6;
-  if (availW <= 0 || availH <= 0) return;
+  var gut = 26;                                  /* 标尺宽度（顶部横尺 / 左侧竖尺） */
+  var small = window.innerWidth <= 760;
 
-  /* 上限 2.6 px/mm：A4 横 ≈ 772×546px，完整可读又不挤 */
+  /* 覆盖层（右侧元素面板 / 底部参数条）的实际矩形，换算成 wrap 坐标系 */
+  var wr = wrap.getBoundingClientRect();
+  var side = document.querySelector('.lo-stage .lo-side');
+  var params = document.querySelector('.lo-stage .lo-params');
+  var sideX0 = null, sideY0 = null, sideY1 = null;
+  if (side && !small) {
+    var sr = side.getBoundingClientRect();
+    if (sr.width > 0) { sideX0 = sr.left - wr.left; sideY0 = sr.top - wr.top; sideY1 = sr.bottom - wr.top; }
+  }
+  var paramsTop = null;
+  if (params) {
+    var pr = params.getBoundingClientRect();
+    if (pr.height > 0) paramsTop = pr.top - wr.top;
+  }
+  /* 字幕条：先定位到「参数条上方 14px」，再让纸张避开它 */
+  var subBar = $id('loSubBar');
+  if (subBar && !small && paramsTop !== null) {
+    subBar.style.bottom = Math.round(wrap.clientHeight - paramsTop + 14) + 'px';
+    var sbr = subBar.getBoundingClientRect();
+    if (sbr.height > 0) {
+      var subTop = sbr.top - wr.top - 16;
+      paramsTop = Math.min(paramsTop, subTop);
+    }
+  } else if (subBar) {
+    subBar.style.bottom = '';
+  }
+
+  /* 可用区：标尺占顶部 gut、左侧 gut；右边不盖侧栏、下边不盖参数条 */
+  var leftLim = gut + 14, topLim = gut + 14;
+  var rightLim = (sideX0 !== null) ? sideX0 - 14 : wrap.clientWidth - 14;
+  var bottomLim = (paramsTop !== null) ? paramsTop - 12 : wrap.clientHeight - 14;
+  var availW = Math.max(80, rightLim - leftLim);
+  var availH = Math.max(60, bottomLim - topLim);
+
   var ppm = Math.min(availW / ps.w, availH / ps.h, 2.6);
+  ppm = Math.max(ppm, 0.2);
+
+  function sizeAt(k){ return { pw: Math.round(ps.w * k), ph: Math.round(ps.h * k) }; }
+  var g = sizeAt(ppm);
+  /* 纸张和侧栏面板竖直区间相交 → 再缩一点比例尺，直到不重叠 */
+  if (sideX0 !== null) {
+    var tries = 0;
+    while (tries++ < 12) {
+      /* flex 居中时的纸张范围（wrap 整块 flex 居中，左界是 wrap 左缘 0） */
+      var midX = Math.max(0, (wrap.clientWidth - g.pw) / 2);
+      var midY = Math.max(0, (wrap.clientHeight - g.ph) / 2);
+      if (!(midX + g.pw > sideX0 - 6 && midY < sideY1 && midY + g.ph > sideY0)) break;
+      ppm *= 0.92;
+      g = sizeAt(ppm);
+    }
+  }
   LO.pxPerMm = ppm;
+  LO._loSize = { pw: g.pw, ph: g.ph };
 
-  var pw = Math.round(ps.w * ppm);
-  var ph = Math.round(ps.h * ppm);
+  board.style.width = g.pw + 'px';
+  board.style.height = g.ph + 'px';
+  paper.style.width = g.pw + 'px';
+  paper.style.height = g.ph + 'px';
+  paper.style.marginLeft = '0px';
 
-  board.style.width = pw + 'px';
-  board.style.height = ph + 'px';
-  paper.style.width = pw + 'px';
-  paper.style.height = ph + 'px';
-  paper.style.marginLeft = gut + 'px';
-  board.style.height = ph + 'px';
+  /* 纸张基准位置：水平居中；垂直在「标尺下沿 → 字幕/参数条上沿」之间居中，纸张整体上移 */
+  var baseX = Math.max(0, (wrap.clientWidth - g.pw) / 2);
+  /* 垂直：在「标尺下沿 → 底部极限（字幕/参数条上沿）」之间居中；若空间不够则贴住上沿，绝不压字幕 */
+  var baseY = topLim + Math.max(0, (bottomLim - topLim - g.ph) / 2);
+  LO._loBase = { x: baseX, y: baseY };
+  applyPaperOffset();
+  LO._rulerOrigin = { x: baseX + LO.pan.x, y: baseY + LO.pan.y };
 
-  /* 标尺尺寸 */
+  /* 标尺：钉在版面区顶部 / 左侧，刻度铺满整个版面区（不随纸张平移） */
   var rh = $id('loRulerH'), rv = $id('loRulerV');
   if (rh && rv) {
+    var ww = wrap.clientWidth, wh = wrap.clientHeight;
     rh.style.left = gut + 'px';
-    rh.style.width = pw + 'px';
+    rh.style.top = '0px';
+    rh.style.width = Math.max(0, ww - gut) + 'px';
     rh.style.height = gut + 'px';
-    rv.style.top = '0px';
+    rv.style.left = '0px';
+    rv.style.top = gut + 'px';
     rv.style.width = gut + 'px';
-    rv.style.height = ph + 'px';
-    drawRulers(pw, ph, ppm);
+    rv.style.height = Math.max(0, wh - gut) + 'px';
+    drawRulers(ww - gut, wh - gut, ppm);
   }
   var o = $id('loZoomO');
   if (o) o.textContent = Math.round(ppm / 3.78 * 100) + '%';
   render();
 }
 
+/* 整体平移：纸张（含元素）用 transform 平移，标尺不动、只重画刻度 */
+LO.pan = { x: 0, y: 0 };
+function applyPaperOffset(){
+  var board = $id('loBoard');
+  if (!board) return;
+  board.style.transform = 'translate(' + Math.round(LO.pan.x) + 'px,' + Math.round(LO.pan.y) + 'px)';
+}
+
 /* ---------- 标尺：canvas 自绘（mm 刻度） ---------- */
 function drawRulers(pw, ph, ppm){
   var rh = $id('loRulerH'), rv = $id('loRulerV');
   if (!rh || !rv) return;
+  /* 刻度原点 = 纸张左上角（0mm）；标尺本身铺满版面区，所以原点由 layoutBoard 用同一公式给出 */
+  var org = LO._rulerOrigin || { x: 26, y: 26 };
+  var ox = Math.round(org.x), oy = Math.round(org.y);
   var dpr = window.devicePixelRatio || 1;
   var gut = 26;
 
@@ -11731,42 +11562,49 @@ function drawRulers(pw, ph, ppm){
   }
   var minor = step / 5;
 
-  function drawAxis(c, len, horizontal){
+  /* 刻度铺满整条标尺：0 对齐纸张左上角，往左/往上画负刻度，往右/往下画正刻度
+     （ArcGIS Pro 的标尺 0 在纸张上边/左边，纸张外的区域显示负数刻度） */
+  function drawAxis(c, lenPx, horizontal){
     c.strokeStyle = 'rgba(255,255,255,0.16)';
     c.fillStyle = 'rgba(150,158,168,0.85)';
     c.font = '9px ui-monospace, SFMono-Regular, Menlo, monospace';
     c.lineWidth = 1;
+    var origin = horizontal ? ox : oy;
+    /* 从标尺起点对应的 mm（负值）画到终点对应的 mm（正值） */
+    var mmStart = Math.floor((-origin) / ppm / minor) * minor;
+    var mmEnd = (lenPx - origin) / ppm + 0.001;
 
-    for (var mm = 0; mm <= len + 0.001; mm += minor) {
-      var pos = Math.round(mm * ppm) + 0.5;
+    for (var mm = mmStart; mm <= mmEnd; mm += minor) {
+      var pos = origin + Math.round(mm * ppm) + 0.5;
       var isMajor = Math.abs(mm % step) < 0.001;
       var isMid = !isMajor && Math.abs(mm % (step / 2)) < 0.001;
       var tick = isMajor ? gut * 0.42 : isMid ? gut * 0.28 : gut * 0.16;
 
       c.beginPath();
       if (horizontal) {
-        c.moveTo(pos, gut);
-        c.lineTo(pos, gut - tick);
+        c.moveTo(pos, 0);
+        c.lineTo(pos, tick);
       } else {
-        c.moveTo(gut, pos);
-        c.lineTo(gut - tick, pos);
+        c.moveTo(0, pos);
+        c.lineTo(tick, pos);
       }
       c.globalAlpha = isMajor ? 1 : 0.62;
       c.stroke();
 
-      if (isMajor && mm < len) {
+      if (isMajor) {
         c.globalAlpha = 0.9;
+        var lab = String(Math.round(mm));
         if (horizontal) {
           c.textAlign = 'left';
           c.textBaseline = 'top';
-          c.fillText(String(mm), pos + 2, 3);
+          c.fillText(lab, pos + 2, gut * 0.52);
         } else {
           c.save();
-          c.translate(4, pos + 2);
+          c.translate(gut * 0.52, pos + 2);
           c.rotate(-Math.PI / 2);
           c.textAlign = 'right';
           c.textBaseline = 'top';
-          c.fillText(String(mm), 0, 0);
+          c.fillText(lab, 0, 0);
           c.restore();
         }
       }
@@ -11775,16 +11613,16 @@ function drawRulers(pw, ph, ppm){
   }
 
   var ch = setup(rh, pw, gut);
-  drawAxis(ch, pw / ppm, true);
+  drawAxis(ch, pw, true);
   var cv = setup(rv, gut, ph);
-  drawAxis(cv, ph / ppm, false);
+  drawAxis(cv, ph, false);
 
   /* 底部提示单位 */
   ch.fillStyle = 'rgba(110,115,123,0.7)';
   ch.font = '8px ui-monospace, monospace';
   ch.textAlign = 'right';
   ch.textBaseline = 'bottom';
-  ch.fillText('mm', pw - 4, gut - 3);
+  ch.fillText('mm', pw - 4, gut - 2);
 }
 
 /* 图例文字随纸张缩放：小纸张上字号按比例缩小，保证 4 条图例放得下 */
@@ -12001,6 +11839,7 @@ function initMap(host){
     }
   }
   LO.map.on('move', function(){
+    if (!LO.map) return;                    /* 复位版面会销毁地图，事件可能晚到 */
     var c = LO.map.getCenter();
     LO.mapView.center = [c.lng, c.lat];
     LO.mapView.zoom = LO.map.getZoom();
@@ -12219,13 +12058,43 @@ function hideGuides(){
   if (gh) gh.hidden = true;
 }
 
-/* 点空白处取消选中 */
+/* 点空白处取消选中 + 拖动空白整体平移页面（标尺固定、刻度随纸张走，同 ArcGIS Pro） */
+function loRedrawRulers(){
+  var wrap = $id('loBoardWrap'), rh = $id('loRulerH'), rv = $id('loRulerV');
+  if (!wrap || !rh || !rv) return;
+  var base = LO._loBase; if (!base) return;
+  LO._rulerOrigin = { x: base.x + LO.pan.x, y: base.y + LO.pan.y };
+  drawRulers(wrap.clientWidth - 26, wrap.clientHeight - 26, LO.pxPerMm);
+}
+var loPan = null;
 document.addEventListener('pointerdown', function(e){
   var stage = document.querySelector('.view.is-active[data-demo="carto"]');
   if (!stage) return;
   if (e.target.closest('.lo-el') || e.target.closest('.lo-side') || e.target.closest('.lo-params')) return;
+  if (e.target.closest('.lo-board-wrap') || e.target.closest('.lo-board')) {
+    if (e.button !== 0) return;
+    loPan = { sx: e.clientX, sy: e.clientY, px: LO.pan.x, py: LO.pan.y };
+    var wrap = $id('loBoardWrap');
+    if (wrap) { wrap.classList.add('is-panning'); try { wrap.setPointerCapture(e.pointerId); } catch (err) {} }
+    return;
+  }
   if (LO.sel) { LO.sel = null; render(); }
 });
+document.addEventListener('pointermove', function(e){
+  if (!loPan) return;
+  LO.pan.x = loPan.px + (e.clientX - loPan.sx);
+  LO.pan.y = loPan.py + (e.clientY - loPan.sy);
+  applyPaperOffset();
+  loRedrawRulers();
+});
+function loPanEnd(e){
+  if (!loPan) return;
+  loPan = null;
+  var wrap = $id('loBoardWrap');
+  if (wrap) { wrap.classList.remove('is-panning'); try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} }
+}
+document.addEventListener('pointerup', loPanEnd);
+document.addEventListener('pointercancel', loPanEnd);
 
 /* ---------- 纸张切换 / 复位 ---------- */
 function setPaper(key){
@@ -12259,6 +12128,9 @@ function resetLayout(){
   var paper = $id('loPaper');
   if (paper) paper.querySelectorAll('.lo-el').forEach(function(e){ e.remove(); });
   LO.map = null; LO.mapReady = false;
+  LO.pan.x = 0; LO.pan.y = 0;
+  applyPaperOffset();
+  layoutBoard();                      /* 重算标尺原点与刻度（纸张回中） */
   render();
   syncTitle();
   setStatus('版面已复位');
@@ -12545,6 +12417,8 @@ window.addEventListener('gislab:view-carto', function(){
   requestAnimationFrame(function(){
     initLayout();
     layoutBoard();
+    /* 底部电影字幕：文案与打字函数在空间分析脚本块里（闭包），经 window 取 */
+    if (window.ssSubType && window.LO_TIP) window.ssSubType($id('loSub'), window.LO_TIP);
     if (LO.map && LO.mapReady) LO.map.resize();
     if (!LO.map) {
       var host = document.querySelector('.lo-el[data-el="mapFrame"]');
@@ -14603,6 +14477,8 @@ function init() {
   R.inited = true;
   bind();
   load('pixel');     /* 默认进像素视角（单文件，file:// 也能跑） */
+  /* 底部电影字幕：文案与打字函数在空间分析脚本块里（闭包），经 window 取 */
+  if (window.ssSubType && window.RS_SUB_TIP) window.ssSubType($id('rsSub'), window.RS_SUB_TIP);
 }
 
 /* 章节切换时初始化 */
@@ -14788,14 +14664,12 @@ function renderMain() {
   var ctx = box.ctx;
   ctx.clearRect(0, 0, box.w, box.h);
 
-  /* 步骤 1（矢量与栅格）和步骤 2（栅格化）都由 OL 地图渲染；canvas 画布清空即可 */
-  if (V.step === 0 || V.step === 1) return;
+  /* 矢量与栅格页只剩「两种表达，相互转换」一步：地图由 OL（GRD）渲染，canvas 清空即可 */
+  if (V.step === 0) return;
 
   var pad = 42;
   var poly = makePoly(V.poly);
-
-  if (V.step === 3) drawContourStep(ctx, box);
-  else drawGridStep(ctx, box, pad, poly);
+  drawGridStep(ctx, box, pad, poly);
 }
 
 function drawGridBg(ctx, box, pad, G) {
@@ -14911,80 +14785,10 @@ function drawGridStep(ctx, box, pad, poly) {
 /* ============================================================
    步骤 1：坐标列表
    ============================================================ */
-function renderCoordList() {
-  var el = $id('vrgCoordList');
-  if (!el) return;
-  el.innerHTML = '';
-  /* 经纬度映射：模型 0..1 → Weisshorn bbox（7.6831~7.7446E, 46.0847~46.1119N） */
-  V.poly.forEach(function (p, i) {
-    var lon = 7.6831417 + p[0] * 0.0614806;
-    var lat = 46.0847389 + p[1] * 0.0272028;
-    var d = document.createElement('div');
-    d.className = 'vrg-crow' + (i === V.drag ? ' is-on' : '');
-    d.innerHTML =
-      '<span class="vrg-crow-i">' + (i + 1) + '</span>' +
-      '<span class="vrg-crow-x">' + lon.toFixed(6) + '</span>' +
-      '<span class="vrg-crow-y">' + lat.toFixed(6) + '</span>';
-    el.appendChild(d);
-  });
-}
 
 /* 步骤 1：JSON 预览（真实 GeoJSON 要素） */
-function renderJson() {
-  var el = $id('vrgJson');
-  if (!el) return;
-  /* 真实数据已加载：展示第一个要素（东城区面）的 GeoJSON */
-  if (VOL.realGeo && VOL.realGeo.features && VOL.realGeo.features.length) {
-    var feats = VOL.realGeo.features;
-    var lines = [];
-    lines.push('{');
-    lines.push('  "type": "FeatureCollection",');
-    lines.push('  "features": [' + feats.length + ' 个（点 / 线 / 面）]');
-    lines.push('}');
-    lines.push('');
-    /* 第一个要素的完整 JSON（截断坐标） */
-    var f0 = feats[0];
-    var txt = JSON.stringify(f0, null, 2);
-    if (txt.length > 700) txt = txt.slice(0, 700) + '\n  …（截断）';
-    lines.push('// 示例要素：' + (f0.properties && f0.properties.name || '')) ;
-    lines.push(txt);
-    el.textContent = lines.join('\n');
-    return;
-  }
-  var coords = V.poly.map(function (p) {
-    var lon = 7.6831417 + p[0] * 0.0614806;
-    var lat = 46.0847389 + p[1] * 0.0272028;
-    return '      [' + lon.toFixed(6) + ', ' + lat.toFixed(6) + ']';
-  });
-  el.textContent =
-    '{\n' +
-    '  "type": "Feature",\n' +
-    '  "geometry": {\n' +
-    '    "type": "Polygon",\n' +
-    '    "coordinates": [\n' + coords.join(',\n') + '\n    ]\n' +
-    '  }\n' +
-    '}';
-}
 
 /* 步骤 1：坐标浮标 */
-function renderCoordFloat() {
-  var el = $id('vrgCoord');
-  if (!el) return;
-  if (V.drag < 0) { el.hidden = true; return; }
-  var p = V.poly[V.drag];
-  var lon = 7.6831417 + p[0] * 0.0614806;
-  var lat = 46.0847389 + p[1] * 0.0272028;
-  var cx = $id('vrgCx'), cy = $id('vrgCy');
-  if (cx) cx.textContent = lon.toFixed(6);
-  if (cy) cy.textContent = lat.toFixed(6);
-  /* 放在顶点旁边 */
-  var box = prepCv($id('vrgCv'));
-  if (!box) return;
-  var sp = modelToScreen(p[0], p[1], box, 42);
-  el.style.left = Math.min(box.w - 150, sp[0] + 14) + 'px';
-  el.style.top = Math.max(8, sp[1] - 54) + 'px';
-  el.hidden = false;
-}
 
 /* ============================================================
    步骤 2-4：面板读数
@@ -14995,42 +14799,8 @@ function renderPanel() {
   var r = rasterize(poly, G);
 
   if (V.step === 0) {
-    /* 步骤1 面板显示真实 COG 参数（volLoadCog 设置）；此处不再覆盖 */
-    if (!VOL.cogImage) {
-      var g1 = $id('vrgGiGrid'); if (g1) g1.textContent = G + ' × ' + G;
-      var g2 = $id('vrgGiSize'); if (g2) g2.textContent = resMeters() + ' m';
-      var g3 = $id('vrgGiCount'); if (g3) g3.textContent = String(G * G);
-    }
-  }
-  if (V.step === 1) {
     /* 栅格化：对比卡由 grdSetRes 按 3 张真实 tif 的像元数刷新 */
     if (typeof grdSetRes === 'function' && GRD.map) grdSetRes(GRD.res, true);
-  }
-  if (V.step === 2) {
-    var cells = G * G;
-    var c2 = $id('vrgCostCells'); if (c2) c2.textContent = cells.toLocaleString();
-    var c3 = $id('vrgCostSize');
-    if (c3) {
-      var kb = cells * 4 / 1024;   /* float32 */
-      c3.textContent = kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb.toFixed(0) + ' KB';
-    }
-    var c4 = $id('vrgCostAcc');
-    if (c4) c4.textContent = '±' + resMeters() + ' m';
-  }
-  if (V.step === 3) {
-    /* 面板读数 + 两个滑杆的输出 */
-    var lv = 0.02 + V.alti / 100 * 0.96;
-    var maxM = Math.round(V.demMax * 1500);
-    var minM = Math.round(V.demMin * 1500);
-    var curM = Math.round(lv * 1500);
-    var e1 = $id('vrgCtrMax'); if (e1) e1.textContent = maxM + ' m';
-    var e2 = $id('vrgCtrMin'); if (e2) e2.textContent = minM + ' m';
-    var e3 = $id('vrgCtrLevel'); if (e3) e3.textContent = curM + ' m';
-    var e4 = $id('vrgCtrLines'); if (e4) e4.textContent = String(V.contourCount || 0);
-
-    var av = $id('vrgAltiVal'); if (av) av.textContent = curM + ' m';
-    var i2 = $id('vrgIntervalVal');
-    if (i2) i2.textContent = Math.round(contourInterval() * 1500) + ' m';
   }
 }
 
@@ -15231,52 +15001,6 @@ function drawContourStep(ctx, box) {
 }
 
 /* 步骤 4：重采样对比（同一片栅格放大 2 倍，两种方法） */
-function renderResample() {
-  var cv = $id('vrgResCv');
-  if (!cv) return;
-  var box = prepCv(cv);
-  if (!box) return;
-  var ctx = box.ctx;
-  ctx.fillStyle = '#0a0d11';
-  ctx.fillRect(0, 0, box.w, box.h);
-
-  /* 源栅格：4×4，值阶梯 */
-  var N = 4, M = 4;
-  var src = [];
-  for (var j = 0; j < M; j++) {
-    src.push([]);
-    for (var i = 0; i < N; i++) src[j].push(0.2 + 0.7 * Math.sin(i * 1.1 + j * 0.7) * 0.5 + 0.25);
-  }
-
-  /* 输出 2 倍：8×8 */
-  var O = N * 2, OM = M * 2;
-  var out = [];
-  for (var j = 0; j < OM; j++) {
-    out.push([]);
-    for (var i = 0; i < O; i++) {
-      if (V.method === 'nearest') {
-        out[j].push(src[Math.floor(j / 2)][Math.floor(i / 2)]);
-      } else {
-        /* 双线性：取周围 4 个源格加权 */
-        var sx = i / 2, sy = j / 2;
-        var x0 = Math.floor(sx), y0 = Math.floor(sy);
-        var fx = sx - x0, fy = sy - y0;
-        var x1 = Math.min(N - 1, x0 + 1), y1 = Math.min(M - 1, y0 + 1);
-        var v00 = src[y0][x0], v10 = src[y0][x1], v01 = src[y1][x0], v11 = src[y1][x1];
-        out[j].push((v00 * (1 - fx) + v10 * fx) * (1 - fy) + (v01 * (1 - fx) + v11 * fx) * fy);
-      }
-    }
-  }
-
-  /* 画 */
-  var cs = box.w / O, csy = box.h / OM;
-  for (var j = 0; j < OM; j++) for (var i = 0; i < O; i++) {
-    var v = clamp(out[j][i], 0, 1);
-    var g = Math.round(30 + v * 200);
-    ctx.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')';
-    ctx.fillRect(i * cs, j * csy, cs + 0.5, csy + 0.5);
-  }
-}
 
 function renderZoom() {
   var cv = $id('vrgZoomCv');
@@ -15526,33 +15250,6 @@ function bind() {
     });
   });
 
-  /* 步骤 4 滑杆 */
-  var rs = $id('vrgRes');
-  if (rs) rs.addEventListener('input', function () {
-    V.resIdx = Number(rs.value);
-    var rv = $id('vrgResVal');
-    if (rv) rv.textContent = resMeters() + ' m';
-    /* 滑杆越大 → 格边长越小 → 格数越多（21..51） */
-    V.grid = Math.max(8, Math.min(60, Math.round(21 + V.resIdx / 100 * 30)));
-    renderAll();
-  });
-
-  /* 重采样方法 */
-  document.querySelectorAll('.vrg-mbtn').forEach(function (b) {
-    b.addEventListener('click', function () {
-      V.method = b.getAttribute('data-method');
-      document.querySelectorAll('.vrg-mbtn').forEach(function (x) {
-        x.setAttribute('aria-pressed', String(x === b));
-      });
-      var mn = $id('vrgMethodNote');
-      if (mn) mn.textContent = V.method === 'nearest'
-        ? '最近邻只抄原值，块状感；分类图必须用它'
-        : '双线性加权平均——会造出原数据里没有的值';
-      renderResample();
-      renderAll();
-    });
-  });
-
   /* 底图切换：右下控件组里的单按钮 + 向左展开面板（toggle 由全局 .ss-bm 委托处理） */
   var vrgBmBox = $id('vrgBm');
   document.querySelectorAll('#vrgBm .ss-bm-panel button').forEach(function (b) {
@@ -15603,81 +15300,20 @@ function bind() {
     if (j) j.hidden = !j.hidden;
   });
 
-  /* 步骤 5：切面高度 */
-  var al = $id('vrgAlti');
-  if (al) al.addEventListener('input', function () {
-    V.alti = Number(al.value);
-    renderAll();
-  });
-  /* 等高距 */
-  var iv = $id('vrgInterval');
-  if (iv) iv.addEventListener('input', function () {
-    V.intervalIdx = Number(iv.value);
-    renderAll();
-  });
-  /* 压成平面 */
-  var fl = $id('vrgFlat');
-  if (fl) fl.addEventListener('click', function () {
-    V.flat = !V.flat;
-    fl.setAttribute('aria-pressed', String(V.flat));
-    fl.textContent = V.flat ? '恢复立体' : '压成平面';
-    renderAll();
-  });
 }
 
 function setStep(n) {
   V.step = n;
+  if (window.vrgSubShow) window.vrgSubShow();
   document.querySelectorAll('.vrg-step').forEach(function (b) {
     b.setAttribute('aria-selected', String(Number(b.getAttribute('data-step')) === n));
   });
   document.querySelectorAll('.vrg-pane').forEach(function (p) {
     p.hidden = Number(p.getAttribute('data-pane')) !== n;
   });
-  var rb = $id('vrgRulebar'); if (rb) rb.hidden = n !== 1;
-  if (rb && n === 1) window.__vrgDrawLinks && window.__vrgDrawLinks();
-  var cb = $id('vrgCostbar'); if (cb) cb.hidden = n !== 2;
-  var ctb = $id('vrgContourbar'); if (ctb) ctb.hidden = n !== 3;
-  var ctb2 = ctb;
-  var co = $id('vrgCoord'); if (co && n !== 0) co.hidden = true;
-
-  /* 步骤 4：三维版（iframe）优先；file:// 下退回 2D 平面版 */
-  var f3 = $id('vrg3dFrame');
-  var need3 = $id('vrg3dNeed');
-  var cv2d = $id('vrgCv');
-  if (n === 3) {
-    var can3d = (location.protocol === 'http:' || location.protocol === 'https:');
-    if (can3d) {
-      if (f3) { f3.hidden = false; if (!f3.src) f3.src = 'rs-contour/index.html'; }
-      if (need3) need3.hidden = true;
-      if (cv2d) cv2d.style.visibility = 'hidden';
-      /* 外层 2D 面板与控件条都让位给 iframe 自带的完整界面 */
-      var pn = document.querySelector('.vrg-panel'); if (pn) pn.style.display = 'none';
-      var mm = document.querySelector('.vrg-main'); if (mm) mm.style.gridTemplateColumns = '1fr';
-      if (ctb2) ctb2.hidden = true;
-    } else {
-      if (f3) f3.hidden = true;
-      if (need3) need3.hidden = false;
-      if (cv2d) cv2d.style.visibility = 'visible';
-    }
-  } else {
-    if (f3) f3.hidden = true;
-    if (need3) need3.hidden = true;
-    if (cv2d) cv2d.style.visibility = 'visible';
-    var pn2 = document.querySelector('.vrg-panel'); if (pn2) pn2.style.display = '';
-    var mm2 = document.querySelector('.vrg-main'); if (mm2) mm2.style.gridTemplateColumns = '';
-  }
-
-  var anchors = [
-    '矢量是点线面，栅格是格子 —— 同一片地两种表达',
-    '同一片地，换一种烧录规则，结果差多少',
-    '格网越细，数据量按平方涨',
-    '水平面切过山体，交线投到平面就是等高线'
-  ];
-  var at = $id('vrgAnchorText'); if (at) at.textContent = anchors[n] ? anchors[n] : '';
-  var nt = $id('vrgNoteText');
-  if (nt) nt.textContent = anchors[n] ? anchors[n] : '';
+  var rb = $id('vrgRulebar'); if (rb) rb.hidden = n !== 0;
+  if (rb && n === 0) window.__vrgDrawLinks && window.__vrgDrawLinks();
   renderAll();
-  /* 步骤 1 用 OL 真实底图；2/3/4 仍用 canvas（放在所有 visibility 设置之后） */
   volSetStep(n);
 }
 
@@ -15688,14 +15324,10 @@ function setNote(t) {
 
 function renderAll() {
   renderMain();
-  renderCoordList();
-  renderJson();
-  renderCoordFloat();
   renderPanel();
   renderZoom();
-  renderResample();
   /* 步骤 1：同步到 OL 矢量图层；步骤 2 由 GRD（OL 真实 tif）渲染 */
-  if (V.step === 0) volSyncVector();
+  /* 原步骤1（矢量与栅格）的矢量同步已随该步骤删除 */
 }
 
 /* ============================================================
@@ -16038,7 +15670,6 @@ function volInit() {
     m[1] = clamp(m[1], 0.02, 0.98);
     V.poly[V.drag] = m;
     volSyncVector();
-    renderCoordList(); renderJson(); renderCoordFloat();
   });
   VOL.map.on('pointerup', function () {
     if (VOL.dragFeat) {
@@ -16046,8 +15677,7 @@ function volInit() {
       VOL.dragFeat = null;
       V.drag = -1;
       setNote('顶点已移动 —— 坐标列表里的数字就是它');
-      renderCoordList(); renderJson(); renderCoordFloat();
-      try { VOL.map.getViewport().style.cursor = ''; } catch (e) {}
+        try { VOL.map.getViewport().style.cursor = ''; } catch (e) {}
     }
   });
 
@@ -16165,7 +15795,6 @@ function volLoadReal() {
     var layers = VOL.map.getLayers();
     layers.insertAt(2, VOL.realLayer);
     renderFeatList(gj.features || []);
-    renderJson();   /* 真实数据就绪后刷新 GeoJSON 预览 */
     volBuildVertices();     /* 节点（顶点）叠加层 */
     volBindFloat();         /* 悬浮控件 */
     var an = $id('vrgAttrN');
@@ -16911,7 +16540,7 @@ function volSyncVector() {
 function volSyncGrid() {
   if (!VOL.gridSrc) return;
   VOL.gridSrc.clear();
-  if (V.step !== 1) return;
+  if (V.step !== 0) return;
   var G = V.grid;
   var poly = makePoly(V.poly);
   var s = 1 / G;
@@ -16946,11 +16575,12 @@ function volSetStep(n) {
   var rasEl = $id('vrgRasMap');
   var cv = $id('vrgCv');
   var bm = $id('vrgCtrlStack');
-  var showOl = (n === 0);   /* 步骤1（矢量与栅格 融合）用 OL */
-  var showRas = (n === 1);  /* 步骤2（栅格化）用 OL 加载真实 raster tif */
+  var showOl = false;        /* 原「矢量与栅格」OL 场景已随步骤删除 */
+  var showRas = (n === 0);  /* 栅格化（步骤1）用 OL 加载真实 raster tif */
   if (olEl) olEl.hidden = !showOl;
   if (rasEl) rasEl.hidden = !showRas;
-  if (cv) cv.style.visibility = (showOl || showRas) ? 'hidden' : 'visible';
+  /* 等高线步骤的 canvas 显隐已由 setStep 的 iframe 分支管理：这里只管 OL 两步 */
+  if (cv && (showOl || showRas)) cv.style.visibility = 'hidden';
   if (bm) bm.hidden = !(showOl || showRas);
   var draw = $id('vrgDrawer');
   if (draw) draw.hidden = !showRas;   /* 说明抽屉只在栅格化步骤显示 */
@@ -17969,20 +17599,62 @@ function init() {
   setStep(0);
 }
 
-/* 底部电影字幕：打字函数在空间分析脚本块里（闭包），经 window 取 */
-var VRG_SUB_TIP = '建筑、道路、湖泊可用矢量或栅格表示，两类数据可相互转换。';
+/* 底部电影字幕：打字函数在空间分析脚本块里（闭包），经 window 取；每个步骤各配一句 */
+var VRG_SUB_TIPS = [
+  '建筑、道路、湖泊可用矢量或栅格表示，两类数据可相互转换。',
+  '格子存高程成 DEM，水平面切山成等高线——这就是地形的表达。'
+];
 function vrgSubShow() {
-  if (window.ssSubType) window.ssSubType($id('vrgSub'), VRG_SUB_TIP);
+  var idx = (window.__VRG__ && typeof window.__VRG__.step === 'number') ? window.__VRG__.step : 0;
+  if (window.ssSubType) window.ssSubType($id('vrgSub'), VRG_SUB_TIPS[idx] || VRG_SUB_TIPS[0]);
 }
+window.vrgSubShow = vrgSubShow;   /* setStep 在另一个脚本块，经 window 调用 */
+/* 数字高程模型（独立页）：与遥感影像页同构 —— 说明抽屉 + iframe 三维演示 */
+function demInit(){
+  var stage = $id('demStage');
+  if (!stage) return;
+  /* 底部电影字幕：文案与打字函数在空间分析脚本块里（闭包），经 window 取 */
+  if (window.ssSubType && window.DEM_SUB_TIP) window.ssSubType($id('demSub'), window.DEM_SUB_TIP);
+  var frame = $id('dem3dFrame'), need = $id('dem3dNeed'), loading = $id('demLoading');
+  var can3d = (location.protocol === 'http:' || location.protocol === 'https:');
+  if (!can3d) {
+    if (need) need.hidden = false;
+    if (loading) loading.hidden = true;
+    if (frame) frame.style.display = 'none';
+    return;
+  }
+  if (need) need.hidden = true;
+  /* 已就绪的 iframe 再次进入页面：直接恢复显示，不要再走「加载中」→ 闪一下载入条
+     （iframe 只是隐藏，文档一直在，src 不变不会再触发 load） */
+  if (frame && DEM.ready && frame.getAttribute('src')) {
+    frame.style.display = '';
+    frame.classList.add('is-ready');
+    if (loading) loading.hidden = true;
+    return;
+  }
+  if (frame && frame.style.display === 'none') frame.style.display = '';
+  if (loading) { loading.hidden = false; var lt = $id('demLoadText'); if (lt) lt.textContent = '正在载入三维地形…'; }
+  frame.onload = function(){
+    DEM.ready = true;
+    setTimeout(function(){
+      if (loading) loading.hidden = true;
+      frame.classList.add('is-ready');
+    }, 120);
+  };
+  if (!frame.getAttribute('src')) frame.src = 'rs-contour/index.html?embed=1';
+}
+var DEM = window.DEM = { ready: false };
 window.addEventListener('gislab:view-acquire', function () {
   requestAnimationFrame(function () {
+    var demView = document.querySelector('.view.is-active[data-sub="ac-dem"]');
+    if (demView) demInit();
     if (!$id('vrgStage')) return;
-    init();
-    if (document.querySelector('.view.is-active[data-sub="ac-vrg"]')) vrgSubShow();
+    if (document.querySelector('.view.is-active[data-sub="ac-vrg"]')) { init(); vrgSubShow(); }
   });
 });
 document.addEventListener('DOMContentLoaded', function () {
   if (document.querySelector('.view.is-active[data-sub="ac-vrg"]')) requestAnimationFrame(function () { init(); vrgSubShow(); });
+  if (document.querySelector('.view.is-active[data-sub="ac-dem"]')) requestAnimationFrame(demInit);
 });
 window.addEventListener('resize', function () {
   if (document.querySelector('.view.is-active[data-sub="ac-vrg"]')) renderAll();
@@ -19230,20 +18902,30 @@ function kdeDrawOL(A, pts, rpx, radiusKm, res, W, H) {
   var buf = new Float32Array(cols * rows);
   var maxV = 0;
   var R2 = rpx * rpx;
-  for (var ry = 0; ry < rows; ry++) {
-    for (var cx = 0; cx < cols; cx++) {
-      var px = cx * step, py = ry * step;
-      var sum = 0;
-      for (var k = 0; k < pxs.length; k++) {
-        var dx = pxs[k][0] - px, dy = pxs[k][1] - py;
-        var d2 = dx * dx + dy * dy;
-        if (d2 > R2 * 16) continue;
-        sum += wts[k] * Math.exp(-d2 / (2 * R2));
+  /* 把每个点的影响范围（±4r）内直接累加：径向对称高斯可分离，仍按 2D 处理保证准确；
+     只在点的局部窗口里循环，避免「全屏格子 × 全部点」的 O(网格×点) 扫描（原来一帧 2~3 秒） */
+  var inv2R2 = 1 / (2 * R2);
+  var lim = 4 * rpx;                     /* 4σ 之外 exp(−8)≈0.0003，可忽略 */
+  var gaussLut = new Float32Array(256);  /* 距离平方 → 权重 的查表，省 exp */
+  for (var g = 0; g < 256; g++) gaussLut[g] = Math.exp(-(g * g) / 256 * 8);
+  for (var k = 0; k < pxs.length; k++) {
+    var cx0 = pxs[k][0], cy0 = pxs[k][1], w0 = wts[k];
+    var c0 = Math.max(0, Math.floor((cx0 - lim) / step));
+    var c1 = Math.min(cols - 1, Math.ceil((cx0 + lim) / step));
+    var r0 = Math.max(0, Math.floor((cy0 - lim) / step));
+    var r1 = Math.min(rows - 1, Math.ceil((cy0 + lim) / step));
+    for (var ry = r0; ry <= r1; ry++) {
+      var dyy = ry * step - cy0, dyy2 = dyy * dyy;
+      var rowBase = ry * cols;
+      for (var cx = c0; cx <= c1; cx++) {
+        var dxx = cx * step - cx0;
+        var d2 = dxx * dxx + dyy2;
+        if (d2 > lim * lim) continue;
+        buf[rowBase + cx] += w0 * Math.exp(-d2 * inv2R2);
       }
-      buf[ry * cols + cx] = sum;
-      if (sum > maxV) maxV = sum;
     }
   }
+  for (var bi = 0; bi < buf.length; bi++) if (buf[bi] > maxV) maxV = buf[bi];
   var off = document.createElement('canvas');
   off.width = cols; off.height = rows;
   var octx = off.getContext('2d');
@@ -21279,10 +20961,10 @@ var ST_GREEN = ST_SCORE;
 var ST_BLUE = ['#3b6ea5', '#5fb0d4', '#f2d98b', '#e0803a', '#d9534f'];
 var ST_LVL = { ELEM: '#78e1ff', MID: '#c084fc', HIGH: '#f87171', PREK: '#93a4b5', K12: '#fbbf24' };
 var ST_TIP = [
-  '盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？先看这些人口小区——每个小区都将被评估。左上五张小图是原始数据：学龄人口（按密度填色）、学校、道路、犯罪点、污染点。',
-  '五个因子分别给每个小区打分：需求（学龄密度）、竞争（现有学校服务圈）、可达性（道路密度）、安全（犯罪密度）、环境（污染点密度，越低越好）。左侧五张小图是原始数据；小图可点看单个因子，侧栏调服务半径。',
-  '就像 5 门功课考试，每门各打一个分数（先归一成 0–100），再按各门权重加权算出一个总分——这就是综合得分（犯罪、污染越低分越高）。拖滑杆改权重，看总分和右栏排行怎么变；点排行条目定位到小区。',
-  '这些数据、字段与归一都已由系统准备好。若自己动手（或让 AI 做），注意：① 数据获取：同期同口径、统一坐标系、单位对齐、许可署名；② 数据预处理：缺失与异常值（哨兵码）、去重、几何有效、只在有效样本上归一、记录筛选条件。'
+  '盐湖县要新设一所学校，多个社区都在争取，该选哪个社区？每个社区都将被评估。左上五张小图对应原始数据：学龄人口（按密度填色）、学校、道路、犯罪点、污染点。',
+  '原始数据分别对应：需求（学龄密度）、竞争（学校密度）、可达性（道路密度）、安全（犯罪密度）、环境（污染密度）。左侧五张小图可点选查看单个因子，侧栏可调服务半径。',
+  '就像这些社区进行 5 门功课考试，每门各有一个分数（先归一成 0–100，其中犯罪、污染值越低分越高），再按各门权重加权算出一个总分。拖滑杆改权重，看总分和右栏排行怎么变；点排行条目定位到小区。',
+  '恭喜你，已经完成一个 GIS 空间分析任务。但如果从零开始，明确目标后，要注意这四点：① 需要什么数据；② 数据从哪里获取；③ 数据要进行什么样的预处理；④ 采用什么样的空间分析。本课程注重 GIS 基础概念的本质与核心，目的是让你理解 GIS 各项功能背后的原理——确保你未来无论用 ArcGIS、QGIS 还是写代码，甚至用 AI，依然知道该怎么做，而不是记住某个软件里某个按钮的位置。'
 ];
 /* 第 2 步小图点选的因子：'need' | 'comp' | 'acc' | null(不单独看) */
 var ST_FOCUS = null;
@@ -21309,7 +20991,20 @@ function stSubtitle(text) {
   }, 26);
 }
 
-function stGreenFill(t) { t = Math.max(0, Math.min(0.9999, t || 0)); return ST_GREEN[Math.min(ST_GREEN.length - 1, Math.floor(t * ST_GREEN.length))]; }
+/* 综合得分连续色：唯一值 × 双线性/分段插值 —— 每个得分（0–100 整数）都有自己的颜色，
+   相邻分数只差一点深浅，既不跳档、又能看出级内高低（类似唯一值渲染：每个值是它自己的颜色） */
+function stHex(c){ return [parseInt(c.slice(1,3),16), parseInt(c.slice(3,5),16), parseInt(c.slice(5,7),16)]; }
+function stInterpColor(t){
+  t = Math.max(0, Math.min(1, t || 0));
+  var n = ST_GREEN.length - 1, x = t * n, i = Math.min(n - 1, Math.floor(x)), f = x - i;
+  var a = stHex(ST_GREEN[i]), b = stHex(ST_GREEN[i + 1]);
+  return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')';
+}
+function stGreenFill(t) { return stInterpColor(t); }
+/* ArcGIS Pro 式高亮：亮蓝青（cyan）选中描边 + 半透明填充，在冷暖得分色上都醒目 */
+var ST_SEL_LINE = '#37d5ef';
+var ST_SEL_FILL = 'rgba(55,213,239,0.55)';
+var ST_SEL_FILL_STRONG = 'rgba(55,213,239,0.72)';
 function stBlueFill(t) { t = Math.max(0, Math.min(0.9999, t || 0)); return ST_BLUE[Math.min(ST_BLUE.length - 1, Math.floor(t * ST_BLUE.length))]; }
 function stScore(f) { var s = f.get('_score'); return s == null ? 0 : s; }
 
@@ -21468,9 +21163,10 @@ function stoSetStep(n) {
   var lyWrap = document.getElementById('stLayersWrap'); if (lyWrap) lyWrap.hidden = (n !== 2 && n !== 3);
   var prepBox = document.getElementById('stPrep'); if (prepBox) prepBox.hidden = (n !== 4);
   /* 步骤联动图层：1 目标 / 4 存在问题 → 只小区轮廓；2 五个因子（学校+服务圈+小区）；3 综合得分（学校+小区） */
-  if (n === 1 || n === 4) { STO.show.schools = false; STO.show.svc = false; STO.show.tracts2 = true; }
+  if (n === 1) { STO.show.schools = false; STO.show.svc = false; STO.show.tracts2 = true; }
   if (n === 2) { STO.show.schools = true; STO.show.svc = true; STO.show.tracts2 = true; }
-  if (n === 3) { STO.show.schools = true; STO.show.svc = false; STO.show.tracts2 = true; }
+  /* 第 3、4 步：综合得分着色，不显示学校与服务圈（第 4 步地图与第 3 步一致） */
+  if (n === 3 || n === 4) { STO.show.schools = false; STO.show.svc = false; STO.show.tracts2 = true; }
   STO.show.poll = false;   /* 污染点图层默认关，用户可在图层区手动打开 */
   ST_FOCUS = null;
   document.querySelectorAll('#stMinis .st-mini').forEach(function (el) { el.classList.remove('is-on'); });
@@ -21668,13 +21364,13 @@ function drawSTminis() {
   setMiniFactorStyles();
 }
 /* 主绘制：步骤 1/3/4 → 综合得分；步骤 2 → 三因子小图（点小图可单看一个因子） */
-function stoDraw() {
+function stoDraw(skipDom) {
   var map = STO.map;
   if (!map || !STO.data || !STO.layers.tracts2) return;
   var step = STO.step;
   var tf = STO.layers.tracts2.getSource().getFeatures();
-  var introMode = (step <= 1 || step === 4);  /* 看清问题 / 问题：只给小区轮廓，不给学校/服务圈/分数 */
-  var scorMode = (step === 3);
+  var introMode = (step <= 1);  /* 第 1 步：只给小区轮廓，不给分数 */
+  var scorMode = (step === 3 || step === 4);  /* 第 3、4 步都按综合得分着色（地图一致） */
   var key = (step === 2) ? (ST_FOCUS === 'need' ? 'pop514_dens' : (ST_FOCUS === 'acc' ? 'road_density' : (ST_FOCUS === 'safe' ? 'crime_per_km2' : (ST_FOCUS === 'poll' ? 'poll_per_km2' : null)))) : null;
   var compMode = (step === 2 && ST_FOCUS === 'comp');
   stoCompute();
@@ -21721,28 +21417,28 @@ function stoDraw() {
     }
     if (introMode) {
       f.setStyle(new ol.style.Style({
-        fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.55)' : 'rgba(0,0,0,0)' }),
-        stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(210,222,236,0.55)', width: sel ? 2.2 : 1.0 }),
+        fill: new ol.style.Fill({ color: sel ? ST_SEL_FILL : 'rgba(0,0,0,0)' }),
+        stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : 'rgba(210,222,236,0.55)', width: sel ? 2.2 : 1.0 }),
         zIndex: sel ? 30 : 0
       }));
       return;
     }
     if (introMode) {
       lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px solid rgba(210,222,236,0.7)"></span>人口小区</span>' +
-        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>选中的小区</span>';
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#37d5ef"></span>选中的小区</span>';
     } else if (scorMode) {
       var t = (f.get('_score') || 0) / 100;
       var fillNow = (step === 3) ? STO.fillStep : STO.hollow;
       if (fillNow) {
         f.setStyle(new ol.style.Style({
-          fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.72)' : stGreenFill(t) }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(7,13,20,0.85)', width: sel ? 2.0 : 0.8 }),
+          fill: new ol.style.Fill({ color: sel ? ST_SEL_FILL_STRONG : stGreenFill(t) }),
+          stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : 'rgba(7,13,20,0.85)', width: sel ? 2.0 : 0.8 }),
           zIndex: sel ? 30 : 0
         }));
       } else {
         f.setStyle(new ol.style.Style({
           fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : stGreenFill(t), width: sel ? 2.4 : (0.9 + 1.4 * t) }),
+          stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : stGreenFill(t), width: sel ? 2.4 : (0.9 + 1.4 * t) }),
           zIndex: sel ? 30 : 0
         }));
       }
@@ -21750,8 +21446,8 @@ function stoDraw() {
       /* 安全聚焦：无犯罪数据小区（crime_na）单独灰色显示，不参与蓝→红着色 */
       if (key === 'crime_per_km2' && f.get('crime_na')) {
         f.setStyle(new ol.style.Style({
-          fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.55)' : 'rgba(120,130,144,0.55)' }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(255,255,255,0.10)', width: sel ? 2.0 : 0.6 }),
+          fill: new ol.style.Fill({ color: sel ? ST_SEL_FILL : 'rgba(120,130,144,0.55)' }),
+          stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : 'rgba(255,255,255,0.10)', width: sel ? 2.0 : 0.6 }),
           zIndex: sel ? 30 : 0
         }));
         return;
@@ -21761,13 +21457,13 @@ function stoDraw() {
       if (STO.hollow) {
         f.setStyle(new ol.style.Style({
           fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : col, width: sel ? 2.4 : (0.9 + 1.4 * tt) }),
+          stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : col, width: sel ? 2.4 : (0.9 + 1.4 * tt) }),
           zIndex: sel ? 30 : 0
         }));
       } else {
         f.setStyle(new ol.style.Style({
-          fill: new ol.style.Fill({ color: sel ? 'rgba(255,194,107,0.72)' : col }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(7,13,20,0.85)', width: sel ? 2.0 : 0.8 }),
+          fill: new ol.style.Fill({ color: sel ? ST_SEL_FILL_STRONG : col }),
+          stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : 'rgba(7,13,20,0.85)', width: sel ? 2.0 : 0.8 }),
           zIndex: sel ? 30 : 0
         }));
       }
@@ -21775,7 +21471,7 @@ function stoDraw() {
       /* 第 2 步总览：小区淡灰轮廓，五个因子看小图 */
       f.setStyle(new ol.style.Style({
         fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
-        stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : 'rgba(200,214,228,0.35)', width: sel ? 2.2 : 0.8 }),
+        stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : 'rgba(200,214,228,0.35)', width: sel ? 2.2 : 0.8 }),
         zIndex: sel ? 30 : 0
       }));
     } else {
@@ -21786,13 +21482,13 @@ function stoDraw() {
       if (STO.hollow) {
         f.setStyle(new ol.style.Style({
           fill: new ol.style.Fill({ color: 'rgba(0,0,0,0)' }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : col3, width: sel ? 2.4 : (inside2 ? 1.0 : 1.8) }),
+          stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : col3, width: sel ? 2.4 : (inside2 ? 1.0 : 1.8) }),
           zIndex: sel ? 30 : 0
         }));
       } else {
         f.setStyle(new ol.style.Style({
           fill: new ol.style.Fill({ color: inside2 ? 'rgba(52,211,153,0.18)' : 'rgba(240,140,60,0.35)' }),
-          stroke: new ol.style.Stroke({ color: sel ? '#ffc26b' : col3, width: sel ? 2.0 : 1.0 }),
+          stroke: new ol.style.Stroke({ color: sel ? ST_SEL_LINE : col3, width: sel ? 2.0 : 1.0 }),
           zIndex: sel ? 30 : 0
         }));
       }
@@ -21829,12 +21525,14 @@ function stoDraw() {
       '<div class="ss-stat"><span>有污染点的小区</span><b>' + pn + ' / ' + vs.length + '</b></div>' +
       '<div class="ss-stat"><span>污染点密度范围</span><b>' + pmn.toFixed(2) + ' – ' + pmx.toFixed(2) + ' 处/km²</b></div>';
   }
+  /* DOM 重建（图例 / 排行）：skipDom 时不执行，避免点击排行时重建列表导致 dblclick 丢失 */
+  if (skipDom) return;
   /* 图例 */
   var lg = document.getElementById('stLegend');
   if (lg) {
     if (introMode) {
       lg.innerHTML = '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:transparent;border:1px solid rgba(210,222,236,0.7)"></span>人口小区</span>' +
-        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#ffd166"></span>选中的小区</span>';
+        '<span class="ss-lg-item"><span class="ss-lg-dot" style="background:#37d5ef"></span>选中的小区</span>';
     } else if (scorMode) {
       var filled = (step === 3) ? STO.fillStep : STO.hollow;
       lg.innerHTML = '<span>' + (filled ? '低' : '描边：低') + '</span><span class="ss-lg-ramp" style="background:linear-gradient(90deg,' + ST_GREEN.join(',') + ')"></span><span>高 适宜性得分（暖=高）</span>' +
@@ -21871,18 +21569,41 @@ function stoDraw() {
         ((p.nearest_m || 0) / 1000).toFixed(1) + ' km</div></div>' +
         '<div class="sc">' + (p._score || 0) + '</div></div>';
     }).join('');
-    box.querySelectorAll('.qs-rank-item').forEach(function (el) {
-      el.addEventListener('click', function () {
+    /* 单击：只高亮对应小区（不移动地图）；双击：高亮并定位到该小区 */
+    /* 事件委托：stoDraw 重画时会重建列表，绑在父容器上才不会丢 */
+    if (!box._rankBound) {
+      box._rankBound = true;
+      box.addEventListener('click', function (e) {
+        var el = e.target.closest('.qs-rank-item'); if (!el) return;
         STO.sel = el.getAttribute('data-id');
-        stoDraw();
-        var f = tf.filter(function (x) { return x.get('geoid') === STO.sel; })[0];
-        if (f) {
-          map.getView().fit(f.getGeometry().getExtent(), { padding: [70, 70, 70, 70], duration: 420, maxZoom: 15 });
-          setTimeout(function () { stoPopup(f, 'siting', map.getPixelFromCoordinate(ol.extent.getCenter(f.getGeometry().getExtent()))); }, 460);
+        markRankSel();
+        /* 只重画地图（不重建排行 DOM）：否则两次点击之间节点被换掉，dblclick 不触发 */
+        stoDraw(true);
+      });
+      box.addEventListener('dblclick', function (e) {
+        var el = e.target.closest('.qs-rank-item'); if (!el) return;
+        STO.sel = el.getAttribute('data-id');
+        stoDraw(true);
+        markRankSel();
+        var tl = STO.layers.tracts2 && STO.layers.tracts2.getSource().getFeatures();
+        var f = tl && tl.filter(function (x) { return x.get('geoid') === STO.sel; })[0];
+        if (f && STO.map) {
+          STO.map.getView().fit(f.getGeometry().getExtent(), { padding: [70, 70, 70, 70], duration: 420, maxZoom: 15 });
+          setTimeout(function () { stoPopup(f, 'siting', STO.map.getPixelFromCoordinate(ol.extent.getCenter(f.getGeometry().getExtent()))); }, 460);
         }
       });
-    });
+      box.addEventListener('mouseover', function (e) { var el = e.target.closest('.qs-rank-item'); if (el && !el.title) el.title = '单击高亮 · 双击定位'; });
+    }
   }
+}
+
+/* 排行条目选中态：哪一条正在地图上高亮 */
+function markRankSel(){
+  var box = document.getElementById('stRank');
+  if (!box) return;
+  box.querySelectorAll('.qs-rank-item').forEach(function (el) {
+    el.classList.toggle('is-on', el.getAttribute('data-id') === STO.sel);
+  });
 }
 
 function stoHit(ev) {
@@ -22373,6 +22094,8 @@ function reInit() {
 
   reLoadSrc(REO.src).catch(function () {});
   reSetTool(REO.tool);   /* 默认「平移」：进页面就能拖动地图；框选时再切「矩形 / 多边形」 */
+  /* 底部电影字幕：文案与打字函数在空间分析脚本块里（闭包），经 window 取 */
+  if (window.ssSubType && window.RE_SUB_TIP) window.ssSubType($id('reSub'), window.RE_SUB_TIP);
 }
 
 window.addEventListener('gislab:view-edit', function () {
@@ -24058,7 +23781,7 @@ function clsInit() {
    ============================================================ */
 var NETO = {
   inited: false, map: null, ov: null, ready: false,
-  src: 'demo',                      /* 'demo' 虚拟城市 | 'lafayette' 真实路网（TIGER） */
+  src: 'lafayette',                 /* 现在只有真实路网（TIGER）；'demo' 虚拟城市已从数据源移除 */
   nodes: null, edges: null, adj: null,
   mode: 'sp', imp: 'km', dir: 'both', speed: 'normal',
   saTh: 5, rings: 3,
@@ -24088,7 +23811,7 @@ var NET_SRC = {
     sa: { km: 2 }, saMax: { km: 20 }
   }
 };
-function netSrcDef() { return NET_SRC[NETO.src] || NET_SRC.demo; }
+function netSrcDef() { return NET_SRC[NETO.src] || NET_SRC.lafayette; }
 /* 真实路网只有「距离」一种阻抗（无速度/通行费数据）→ 切到该源时把阻抗强制回距离并禁用其它按钮 */
 function netApplyImpAvailability() {
   var def = netSrcDef();
@@ -24385,8 +24108,8 @@ function netInit() {
   });
   NETO.map.on('moveend', function () { netDraw(); });
 
-  /* load network data */
-  netLoadSrc('demo');
+  /* load network data（数据源只有拉斐特真实路网） */
+  netLoadSrc('lafayette');
 
   /* resize：同 KDE 页 —— ResizeObserver + rAF 合并 */
   var rAF = 0;
@@ -24420,7 +24143,7 @@ function netRefreshSaDefault() {
 
 /* 切数据源：加载拓扑（网络/视野/说明/阻抗可用性/服务区阈值），重置选点与结果 */
 function netLoadSrc(srcId) {
-  var def = NET_SRC[srcId] || NET_SRC.demo;
+  var def = NET_SRC[srcId] || NET_SRC.lafayette;
   NETO.src = def.id;
   NETO.ready = false;
   NETO.nodes = null; NETO.edges = null; NETO.adj = null;
@@ -25038,6 +24761,7 @@ var SS_KDE_TIP = '由离散点生成连续密度面，可得到区域内任意�
 var SS_DIR_TIP = '标准差椭圆回答的是“这些点主要朝哪个方向延伸、重心在哪里”：椭圆的中心是点的平均中心，长轴指向点群离散程度最大的方向，长轴与短轴之比越大，方向性越强。';
 var SS_KRIG_TIP = '根据已知点推测未知点，回答的是“没测过的地方大概是多少、有多可靠”。';
 var SS_NET_TIP = '最短路径回答“从 A 到 B 怎么走最近/最快”，服务区回答“从某点出发，在限定时间或距离内能覆盖哪些范围”。';
+var LO_TIP = '对数据设置线型、填充色等样式，添加标题、图例、指北针、比例尺、注记等，这就是地图制图。';
 var GEO_SUB_TIP = '你有一个交通地图数据，位置不对，身边有正确坐标的土地利用地图数据或一台GPS，你就可以利用几何校正，把交通地图数据的位置处理好。';
 /* 学校选址 stSubtitle 同款打字机，可用于任意 .st-sub 元素；定时器挂在元素上，重复进入页面会先清掉上一段 */
 function ssSubType(el, text, html) {
@@ -25077,6 +24801,11 @@ window.ppSubShow = ppSubShow;
 window.ppSubPos = ppSubPos;
 window.ssSubType = ssSubType;
 window.GEO_SUB_TIP = GEO_SUB_TIP;
+window.LO_TIP = LO_TIP;
+window.VC_TIP = '几何画位置，属性说它是什么——矢量编辑（数字化/矢量化）本质就是照着底图描点、线、面，这也是 GIS 数据的重要来源。';
+window.RE_SUB_TIP = '栅格编辑是对矩阵元素（像元值）的修改。';
+window.DEM_SUB_TIP = '数字高程模型 DEM 其实就是一个矩阵，矩阵的每个元素是个数值，表示该像元覆盖区域的海拔高度。';
+window.RS_SUB_TIP = '遥感影像一般有 N 个波段，对应 N 层矩阵。数据发布前通常会做一些内部处理，形成不同级别的产品。';
 function ssInitSub(sub) {
   if (sub === 'ana-kde') { kdeInit(); ssSubType($id('ssKdeSub'), SS_KDE_TIP); }
   else if (sub === 'ana-dir') { dirInit(); ssSubType($id('ssDirSub'), SS_DIR_TIP); }
